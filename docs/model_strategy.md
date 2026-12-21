@@ -17,7 +17,7 @@ A role describes a job. The assigned tag identifies a model on a particular prov
 
 The two Gemma tags are separate inventory entries. Install the exact tags assigned to your provider. The optional edge helper (`gemma3:1b`) and independent Ask Model preference (`inkling-2-mini:latest`) are outside this six-tag investigation stack.
 
-These recommendations apply to the current main branch. The original v2.0.0 tag predates this change. Check saved roles in **Settings → Configuration → Models** before upgrading. Explicit provider assignments take precedence. Quality and Balanced select Gemma 4 31B for writing and repair. Constrained remains an opt-in Ornith 9B alternative for smaller hosts.
+These recommendations ship with v2.0.1. The original v2.0.0 tag predates this change. Check saved roles in **Settings → Configuration → Models** before upgrading. Explicit provider assignments take precedence. Quality and Balanced select Gemma 4 31B for writing and repair. Constrained remains an opt-in Ornith 9B alternative for smaller hosts.
 
 ## Install the expected models
 

@@ -2,7 +2,7 @@
 
 **Local AI for Splunk · Multiple models. One investigation.**
 
-Current release: [v2.0.0](https://github.com/gosplunk/LegionSPL/releases/tag/v2.0.0) · [Release notes and upgrade steps](docs/project/v2_0_0.md)
+Current release: [v2.0.1](https://github.com/gosplunk/LegionSPL/releases/tag/v2.0.1) · [Release notes and upgrade steps](docs/project/v2.0.1.md)
 
 LegionSPL is a local investigation assistant for Splunk. Ask a question in plain English and follow it from the search plan through the executed SPL to the rows behind the answer. The analyst can inspect the time range, challenge a field choice, and reproduce the result in Splunk.
 
@@ -47,7 +47,7 @@ make docker-deploy-up
 
 Open [first-run setup](http://127.0.0.1:8787/setup/first-run) on the host and create the initial administrator. Keep the UI on a trusted network. See the [setup guide](docs/runbooks/initial_setup.md) for remote access, connection checks and persistence.
 
-The commands above build the checked-out revision. For the exact published release, run `git checkout v2.0.0` after entering the repository and before building. If you are upgrading, back up the configuration and data volumes first.
+The commands above build the checked-out revision. For the exact published release, run `git checkout v2.0.1` after entering the repository and before building. If you are upgrading, back up the configuration and data volumes first.
 
 For disconnected installations, stage the images, model files, and dependencies on a connected system before transfer. The [offline investigation kit guide](packaging/customer/START_HERE.md) covers installation from a prepared kit. A Git clone alone does not include model weights.
 
@@ -194,7 +194,7 @@ Verify Splunk Search, choose **Build Data Domains**, and review the discovered s
 
 The two Gemma tags are separate inventory entries. Install the exact tags assigned to your provider. The optional edge helper (`gemma3:1b`) and independent Ask Model preference (`inkling-2-mini:latest`) are outside this six-tag investigation stack.
 
-These recommendations apply to the current main branch. The original v2.0.0 tag predates this change. Check saved roles in **Settings → Configuration → Models** before upgrading. Explicit provider assignments take precedence. Quality and Balanced select Gemma 4 31B for writing and repair. Constrained remains an opt-in Ornith 9B alternative for smaller hosts.
+These recommendations ship with v2.0.1. The original v2.0.0 tag predates this change. Check saved roles in **Settings → Configuration → Models** before upgrading. Explicit provider assignments take precedence. Quality and Balanced select Gemma 4 31B for writing and repair. Constrained remains an opt-in Ornith 9B alternative for smaller hosts.
 
 [Full model setup and pull commands](docs/model_strategy.md)
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 · December 21, 2026
+
+- Updated the expected model stack, role defaults and installation guidance. See [release notes](docs/project/v2_0_1.md).
+
 ## 2.0.0 · December 21, 2026
 
 - Replaced false first-launch alerts with a link to Connections. Saved connection and refresh failures still raise alerts.

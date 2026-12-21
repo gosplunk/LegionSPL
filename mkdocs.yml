@@ -22,6 +22,7 @@ nav:
   - Documentation Overview: project_overview.md
   - Initial Setup Guide: runbooks/initial_setup.md
   - Releases:
+      - Version 2.0.1: project/v2_0_1.md
       - Version 2.0.0: project/v2_0_0.md
       - v1.5.3 Patch Notes: project/v1_5_3_delta.md
       - v1.5.2 Highlights: project/v1_5_2_delta.md
