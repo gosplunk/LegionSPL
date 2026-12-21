@@ -1,5 +1,7 @@
 # v1.5.0 Release Highlights
 
+> Historical release notes. See [2.0.0](v2_0_0.md) for the current setup and upgrade path.
+
 This document summarizes operator-facing changes in `v1.5.0` compared with `v1.4.2`.
 
 > **Historical note:** `v1.5.1` superseded the `v1.5.0` planner default. In `v1.5.0`, planner and writer both defaulted to **`granite4:3b`**. Current production (`v1.5.1`) uses a dedicated **Ministral-3B-Reasoning planner** plus **`granite4:3b` writer**. See [v1.5.1 Release Highlights](v1_5_1_delta.md).

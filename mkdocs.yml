@@ -33,13 +33,15 @@ nav:
       - Demo Walkthrough: runbooks/demo_walkthrough.md
       - Daily Operations: runbooks/daily_ops.md
   - Platform:
-      - What Is Legion: whitepapers/project_one_page_white_paper.md
+      - What Is LegionSPL: whitepapers/project_one_page_white_paper.md
       - Technical Deep Dive: whitepapers/technical_deep_dive.md
+      - Model Roles: models-role-reference.md
+      - Field Knowledge: runbooks/customer_domain_grounding.md
       - Model Strategy: model_strategy.md
       - Splunk Integration: splunk_integration.md
   - Architecture:
       - System Design: architecture/system_design.md
-      - Two-Model SPL Pipeline: architecture/two_model_spl_pipeline.md
+      - Split-Role SPL Pipeline: architecture/two_model_spl_pipeline.md
       - Network Diagram: architecture/network_diagram.md
       - LangGraph Eval: architecture/langgraph_eval_optimization.md
   - SPL Quality:
@@ -50,7 +52,11 @@ nav:
 markdown_extensions:
   - admonition
   - pymdownx.details
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - toc:
       permalink: true
 

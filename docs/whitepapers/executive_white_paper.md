@@ -1,4 +1,7 @@
 # Executive White Paper
+
+> The model-assisted route is conditional. Supported requests can use a deterministic compiler. Use the executed query and stage evidence to identify the path taken. [Model profiles](../model_strategy.md) describe the built-in choices, which saved settings can override.
+
 ## Legion
 ### Local AI for Splunk
 
@@ -11,7 +14,7 @@ The name Legion reflects multiple specialized models working together through La
 
 Security-event triage and SOAR-driven response are roadmap capabilities. The current supported workflow provides guarded, read-only Splunk investigation; security review and case annotations do not establish an operational triage or automated response service.
 
-The current system combines deterministic safety controls with a two-model workflow, and it can optionally add a small edge-hosted helper model for low-cost routing:
+The current system combines deterministic safety controls with a multi-role workflow, and it can optionally add a small edge-hosted helper model for low-cost routing:
 - a planner interprets analyst intent and search strategy,
 - a coding-focused writer generates SPL,
 - a reviewer critiques the generated SPL,
@@ -44,7 +47,7 @@ The current build demonstrates that a local analyst augment can:
 ## 4. Architecture at a Glance
 Environment:
 - Controller: Linux host such as a Raspberry Pi or small server (orchestration, LangGraph flows, docs portal, runtime artifacts).
-- Primary LLM Host: Windows + NVIDIA 3090 running Ollama.
+- Primary inference host: an Ollama server with the assigned models installed.
 - Optional edge helper: small model on an edge device for routing or split-query hints.
 - Splunk: MCP endpoint on Splunk management interface.
 

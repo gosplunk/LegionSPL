@@ -1,5 +1,7 @@
 # SPL Quality Pass Runbook
 
+> Scope: recorded inventory, hardware and measurements reflect the documented lab run. Check the saved assignments and installed inventory on your own provider before using these results.
+
 ## Purpose
 - Validate SPL-writing quality against your live Splunk dataset.
 - Compare SOC analyst baseline SPL vs model-written SPL.

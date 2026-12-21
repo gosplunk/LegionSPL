@@ -1,40 +1,26 @@
-# Splunk App Install
+# Install the Splunk companion
 
-Install `agent_smith` to local Splunk Enterprise.
+The Splunk app is **Legion Cases**, directory `agent_smith`. Its version is independent of the LegionSPL controller. The packaged app declares **1.1.10** in this checkout. The Makefile defaults to 1.1.1 and the packager rejects mismatches, so pass the app version explicitly.
 
-## Package
+## Build and inspect
 
-```bash
-make splunk-app-package
-```
-
-Produces `dist/agent_smith-<version>.tgz`.
-
-## Install
+From the repository root on the build machine:
 
 ```bash
-make splunk-app-install-local
-# or manually:
-sudo -u splunk /opt/splunk/bin/splunk install app dist/agent_smith-*.tgz -update 1
-sudo -u splunk /opt/splunk/bin/splunk restart
+make splunk-app-package SPLUNK_APP_VERSION=1.1.10
+tar -tzf dist/agent_smith-1.1.10.tgz | head
 ```
 
-## Verify
+The package records the source commit and a file manifest. Its build metadata targets Splunk Enterprise 10.0.1 on Linux x86_64 with CPython 3.9. A successful package build does not establish compatibility with another platform.
 
-1. Open http://127.0.0.1:8000
-2. Apps → Legion → Investigate
-3. Confirm iframe loads Legion sidecar at `127.0.0.1:8787`
+## Install and verify
 
-## Prerequisites
+On an authorized local Splunk host, back up any existing installation and schedule a restart. The local target uses the splunk account and the configured Splunk home.
 
-- `Splunk_MCP_Server` app enabled
-- Legion sidecar running (`make docker-deploy-up`)
-- MCP bearer token configured in sidecar `config/ui.env` (not in Splunk app `default/`)
+```bash
+make splunk-app-install-local SPLUNK_APP_VERSION=1.1.10
+```
 
-## Troubleshooting
+Restart Splunk during the maintenance window. In Splunk Web, open **Legion Cases**. The default view is Cases. Select **Investigate** for the console launcher.
 
-| Issue | Check |
-|-------|-------|
-| Blank iframe | Sidecar up? `curl http://127.0.0.1:8787/login` |
-| 404 in Splunk nav | `splunk btool check` and app enable state |
-| MCP failures | Token in ui.env; `mcp` role on token user |
+The supplied view points to `http://127.0.0.1:8787/` in the browser. For a remote controller, verify the actual destination before relying on the embedded view. When embedding is blocked, open the trusted controller URL directly. Configure Splunk MCP through the controller’s **Settings → Configuration → Connections**. Keep credentials out of the app package.

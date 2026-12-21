@@ -1,9 +1,17 @@
-# Daily Ops Checklist (Lab)
+# Daily operations
+
+## Check a running 2.0 instance
+
+Start with the [health check](health_check.md). Inspect the last successful environment refresh and use a known question with fixed time bounds to check the data path. Record the executed SPL and result differences before changing any settings. A deployment rebuild is unnecessary for a routine status check.
+
+## Lab validation workflows
+
+> Lab record. Host names, model choices, paths, results and procedures below refer to the original lab. Some require private fixtures or workers. For a new installation, follow the [current setup guide](../runbooks/initial_setup.md).
 
 Use this checklist for routine daily operation in the sandbox.
 
 For runtime/operator checks in the web UI, also review:
-- `Control Center -> Users`
+- `Settings → Users`
 - `artifacts/audit/query_runs.jsonl`
 
 ## 1) Fast Status Check (No Live Queries)

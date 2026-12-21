@@ -54,9 +54,9 @@ make docker-deploy-up-nvidia
 ```
 
 Fresh Docker deployments do not create a reusable default login. Open
-`http://127.0.0.1:8787/setup/first-run` and create the initial operator account.
+`http://127.0.0.1:8787/setup/first-run` and create the initial administrator account.
 After login, enter the Docker runtime endpoints and MCP credential through
-`Control Center -> Configuration`.
+`Settings → Configuration → Connections`.
 
 Python venv for `make check`:
 

@@ -1,5 +1,7 @@
 # Next Release Plan
 
+> Design record. This page describes proposed or experimental work. For shipping behavior, see the [2.0 guide](https://gosplunk.github.io/LegionSPL/project/v2_0_0/).
+
 Target release: `v1.3.2`
 Status: planned
 

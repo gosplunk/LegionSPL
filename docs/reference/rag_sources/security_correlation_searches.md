@@ -278,7 +278,7 @@ index=* action=failure
 | stats count by user, src
 | where count > 10
 
-# ⚠️ AVOID in MCP - tstats with 'by' clause fails validation
+# ⚠️ Lab observation: grouping failed validation in one MCP tool version
 # | tstats count from datamodel=Authentication.Authentication 
 #   where Authentication.action=failure by Authentication.user
 ```

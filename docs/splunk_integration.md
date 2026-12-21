@@ -1,11 +1,17 @@
 # Splunk Integration
 
-## Current Endpoint Details
+## Verify a new connection
+
+Use **Settings → Configuration → Connections**. Set the management and MCP addresses for the intended instance and save its bearer credential. Verify authenticated tool discovery, then run the [first investigation](first-investigation.md) against an index that account can read. Compare the results with Splunk using the same role and time window.
+
+An HTTP response establishes reachability only. A JSON-RPC error in a successful HTTP response is still a failed operation. Check the returned tool result before drawing conclusions. The March 2026 observations below describe a specific lab and its tool inventory.
+
+## Example endpoint
 - Splunk host IP: `<splunk-host-ip>`
 - Management/API port: `8089`
 - MCP endpoint: `https://<splunk-host-ip>:8089/services/mcp`
 
-## Current Status
+## Historical lab status
 - Network connectivity from controller to Splunk is confirmed.
 - Unauthenticated checks showed expected auth/verb behavior:
   - `GET /services/mcp` -> `405 Method not allowed`
@@ -13,14 +19,14 @@
 - Authenticated lab bearer probe succeeded at transport/auth layer:
   - `POST /services/mcp` -> `200` with JSON-RPC error `Method 'None' not found` (expected when no method is supplied).
 
-## Interpretation of Current Auth Error
+## Interpretation of the lab authentication response
 The earlier auth error still proved:
 - Pi reached Splunk host
 - Port 8089 was reachable
 - API endpoint responded
 - Authentication flow was being processed
 
-Current interpretation after authenticated probe:
+Lab interpretation after authenticated probe:
 - Bearer auth format is accepted by the endpoint in this lab.
 - Next requirement is sending a valid JSON-RPC method payload (read-only first).
 
@@ -75,7 +81,7 @@ Notes:
 - Tool inventory in this environment differs slightly from the static docs list.
 - We should treat `tools/list` output as runtime source of truth for implementation.
 
-## Current LangGraph Tool Routing Coverage (Lab)
+## Lab LangGraph Tool Routing Coverage (Lab)
 - `splunk_run_query`: default read-only analytical question path.
 - `splunk_get_indexes`: index inventory wording path.
 - `splunk_get_metadata`: metadata inventory wording path (`hosts|sources|sourcetypes`).
@@ -232,7 +238,7 @@ Current limitation:
   - analytical shape
 - This reduces drift where explicitly Windows- or Linux-scoped authentication questions fall back to the generic cross-domain failed-login template.
 
-## Current Question Template Map (Baseline)
+## Lab question Template Map (Baseline)
 - Implementation location: `scripts/minimal_question_to_answer.py`
 - Template data module: `scripts/query_templates.py`
 - Template configuration now uses explicit metadata per template:

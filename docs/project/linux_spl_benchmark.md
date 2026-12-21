@@ -1,10 +1,12 @@
 # Linux Index SPL Benchmark
 
+> Scope: these checks cover specific fixtures and routes. Offline checks cannot establish live result accuracy. A template pass does not measure the SPL Writer. Record the deployment revision, role, time bounds and test data alongside results.
+
 Environment-portable benchmark for Linux dataset questions scoped to `index=linux` (auth, sudo, session, audit, inventory). Phase 1 uses data already present in the local lab Splunk instance.
 
 ## Purpose
 
-Validate that agtsmith produces near-perfect SPL for Linux-index questions:
+Measure SPL accuracy for Linux-index questions:
 
 - auth failures and successful logins
 - sudo / privilege escalation activity

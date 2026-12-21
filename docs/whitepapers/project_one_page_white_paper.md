@@ -3,7 +3,7 @@
 
 *Multiple models. One investigation.*
 
-> Release note: see [v1.5.2 Release Highlights](../project/v1_5_2_delta.md) for the short operator-facing summary of what changed in `v1.5.2`.
+> [Version 2.0.0 and upgrade steps](../project/v2_0_0.md)
 
 Legion is a local AI assistant for Splunk that brings specialized models together through LangGraph. It turns natural-language questions into searches and understandable answers, combining models with complementary strengths into one coordinated investigation workflow.
 

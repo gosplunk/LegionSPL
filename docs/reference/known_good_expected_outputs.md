@@ -1,5 +1,7 @@
 # Known-Good Expected Outputs (Lab Baseline)
 
+> Lab record. Host names, model choices, paths, results and procedures below refer to the original lab. Some require private fixtures or workers. For a new installation, follow the [current setup guide](../runbooks/initial_setup.md).
+
 Use this page to quickly validate whether core checks are behaving normally.
 
 ## 1) Connectivity Smoke Check

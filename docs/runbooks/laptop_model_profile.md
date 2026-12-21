@@ -1,5 +1,7 @@
 # Final Model Bake-off Results (RTX 1000 Ada — 6141 MiB)
 
+> Lab record. Host names, model choices, paths, results and procedures below refer to the original lab. Some require private fixtures or workers. For a new installation, follow the [current setup guide](../runbooks/initial_setup.md).
+
 Completed 2026-07-22. **Origin is disclosure only.**
 
 ## Standard test queries (5 prompts, RAG on + off)
@@ -83,7 +85,7 @@ Artifacts: `artifacts/model_eval/planner_bakeoff/planner_eval_latest.json`, `pla
 
 **Bake-off artifact winner:** `hf.co/EnlistedGhost/Ministral-3-3B-Reasoning-2512-GGUF:Q5_K_M` — first US/EU model meeting promotion threshold (59.68 avg, 100% intent, 2.7 s median). Top scorer `qwen3:30b-a3b` fails latency gate (180 s median).
 
-**Production default (v1.5.1):** `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` — same Ministral-3B-Reasoning family; the EnlistedGhost HF GGUF tag crashes Ollama on the lab host. Fallback: `ministral-3:3b`.
+**Historical default (v1.5.1):** `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` — same Ministral-3B-Reasoning family; the EnlistedGhost HF GGUF tag crashes Ollama on the lab host. Fallback: `ministral-3:3b`.
 
 ## Promoted LangGraph stack (`config/ui.env` — v1.5.1 US-primary)
 

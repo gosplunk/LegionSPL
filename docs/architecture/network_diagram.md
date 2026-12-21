@@ -7,8 +7,7 @@ flowchart LR
     U[Analyst Browser] --> UI[Legion Web UI]
     UI --> CTRL[Linux Controller Host]
     CTRL --> EDGE[Optional Edge Helper]
-    EDGE --> OLL[Windows Ollama Host]
-    CTRL --> OLL[Windows Ollama Host]
+    CTRL --> OLL[Ollama Host]
     CTRL --> MCP[Splunk MCP]
     MCP --> SPL[Splunk Platform]
     SPL --> CTRL
@@ -21,7 +20,7 @@ flowchart LR
   - authenticated UI access
 - Linux Controller Host:
   - web server, LangGraph orchestration, guardrail checks, artifact handling
-- Windows Ollama Host:
+- Ollama Host:
   - model inference
 - Optional Edge Helper:
   - small-model assist path for routing, question splitting, and low-cost prechecks
@@ -44,7 +43,7 @@ flowchart LR
 - The controller is the only system that talks to both Ollama and Splunk MCP
 - The user does not talk to Ollama or Splunk directly through the browser
 - The offline eval harness also runs from the controller side, but it is separate from the live analyst path
-- Docker deployments keep `Data Domains` hidden until Splunk MCP validates and the first environment profile build completes
+- Environment shows the first-build state before discovery. Verify Splunk Search before selecting Build Data Domains.
 
 ## Trust Boundaries
 - Browser to UI: authenticated session boundary

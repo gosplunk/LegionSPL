@@ -1,5 +1,7 @@
 # v1.5.3 Patch Notes
 
+> Historical release notes. See [2.0.0](v2_0_0.md) for the current setup and upgrade path.
+
 `v1.5.3` is a documentation delivery fix. Engine behavior is unchanged from `v1.5.2`.
 
 ## Why This Release Exists

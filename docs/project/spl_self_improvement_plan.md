@@ -1,5 +1,7 @@
 # SPL Self-Improvement Plan
 
+> Design record. This page describes proposed or experimental work. For shipping behavior, see the [2.0 guide](https://gosplunk.github.io/LegionSPL/project/v2_0_0/).
+
 **Status:** Draft plan (2026-07-28)  
 **Goal:** Robust, mostly autonomous SPL quality improvement without daily human input — using gold standards, LangGraph gates, RAG/skillpack, live MCP validation, and Playwright-driven UI loops.
 

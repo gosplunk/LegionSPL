@@ -1,11 +1,13 @@
 # Legion - System Design
 
+> The model-assisted route is conditional. Supported requests can use a deterministic compiler. Use the executed query and stage evidence to identify the path taken. [Model profiles](../model_strategy.md) describe the built-in choices, which saved settings can override.
+
 ## Purpose
 This document is the concise implementation reference for Legion. It describes the current runtime components, the control model, and the boundary between what exists today and what is planned later.
 
 ## Current Runtime
 - Controller node: Linux host, for example a Raspberry Pi or small server
-- Primary inference node: Windows host running Ollama
+- Primary inference node: a reachable Ollama host
 - Optional edge inference helper: small LLM on an edge device for lightweight routing, question splitting, and confidence pre-checks
 - Data plane: Splunk plus Splunk MCP
 - User surface: authenticated web UI, documentation portal, architecture page, and artifact browser
@@ -15,7 +17,7 @@ This document is the concise implementation reference for Legion. It describes t
 flowchart LR
     A[Analyst Question] --> B[Linux Controller Host]
     B --> C[LangGraph Orchestration]
-    C --> D[Ministral Planner + Granite Writer + Foundation-Sec Review]
+    C --> D[Ministral Planner + Ornith Writer + Foundation-Sec Review]
     D --> E[Deterministic Policy Gate]
     E --> F[Splunk MCP]
     F --> G[Splunk Data]
@@ -35,7 +37,7 @@ flowchart LR
 - Calls Splunk MCP and assembles the analyst response
 - Serves documentation and artifacts
 
-### Windows Ollama Host
+### Ollama Host
 - Runs the assigned LLM roles
 - Provides remote inference over LAN
 
@@ -59,9 +61,9 @@ flowchart LR
 - Every investigation and follow-up pivot can be reopened from saved state without rerunning Splunk
 - The Investigation Drawer and Case Workspace both render this durable case memory as analyst workflow state rather than transient browser state
 
-## Active Model Roles (v1.5.1 defaults)
+## Active Model Roles (v2.0.0 defaults)
 - Planner: Ministral-3B-Reasoning (`TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M`; fallback `ministral-3:3b`)
-- SPL Writer / Repair: Granite 4 (`granite4:3b`)
+- SPL Writer / Repair: Ornith 1.5 35B-A3B (`hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M`)
 - Security Reviewer: Foundation-Sec-8B
 - Peer Reviewer 1 when needed: Gemma 3 (`gemma3:4b`)
 - Peer Reviewer 2 when needed: Gemma 3 (`gemma3:4b`)

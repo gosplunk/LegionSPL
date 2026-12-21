@@ -1,5 +1,7 @@
 # Splunk App Roadmap (Fork)
 
+> Design record. This page describes proposed or experimental work. For shipping behavior, see the [2.0 guide](https://gosplunk.github.io/LegionSPL/project/v2_0_0/).
+
 Upstream base: **v1.5.1** (`gosplunk/agtsmith`)
 
 ## Goal

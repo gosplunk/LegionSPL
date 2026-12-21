@@ -1,4 +1,21 @@
-# Screenshot Capture
+# Screenshot capture
+
+## Current documentation images
+
+Use an isolated instance with a new configuration volume and no production data. Confirm the release badge, open the alert panel and resolve unexpected failures before capture. On a blank installation, verify Setup required and the link to Connections. Leave that genuine state intact.
+
+Capture the following pages at 1550 × 960 after loading settles. Save PNGs under `docs/images/current/`.
+
+| Page | File |
+| --- | --- |
+| `/login` with empty credentials | `login.png` |
+| `/mcp` with a new chat | `investigation.png` |
+| `/configure?section=models` | `models.png` |
+| `/configure?section=environment` | `environment.png` |
+
+Review all images for tokens, personal details and site-specific information. The older manifest workflow below produces different filenames and does not replace these four images automatically.
+
+## Historical capture workflow
 
 Automated UI captures for README and release notes.
 

@@ -1,5 +1,7 @@
 # Model Lab operator walkthrough
 
+> Scope: recorded inventory, hardware and measurements reflect the documented lab run. Check the saved assignments and installed inventory on your own provider before using these results.
+
 The controller is implemented and locally testable. **Real base-versus-QLoRA native acceptance remains BLOCKED.** No production service or GPU worker was deployed by this campaign. HANDOFF.md owns current status; INTEGRATION_EVIDENCE.md records verified remote identities and access gaps.
 
 ## Independent acceptance and recovery

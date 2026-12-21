@@ -22,7 +22,7 @@ unavailable instead of marking Ollama offline.
 ### Distributed deployment
 
 Install the node agent beside each Ollama instance, then register each node in
-**Configuration → Connect → Inference Nodes**. A typical layout is:
+**Configuration → Connections → Inference Nodes**. A typical layout is:
 
 ```text
 Splunk host  <--MCP--  Legion controller

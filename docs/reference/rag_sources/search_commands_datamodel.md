@@ -37,7 +37,7 @@ Data models organize raw data into a structured, hierarchical format that makes 
 
 ## MCP (Model Context Protocol) Considerations
 
-When executing data model searches via Splunk MCP, be aware of these limitations:
+These results describe one MCP integration. Grouped tstats searches are valid SPL. Check the tool version, permissions and data model on your instance.
 
 ### Working MCP Queries
 
@@ -72,7 +72,7 @@ When executing data model searches via Splunk MCP, be aware of these limitations
 **CRITICAL:** The tstats `by` clause causes validation errors in MCP regardless of field count:
 
 ```spl
-# ❌ FAILS in MCP - ANY by clause fails
+# ❌ FAILS in MCP - grouping failed in this lab
 | tstats count from datamodel=Authentication by Authentication.user
 
 # ❌ FAILS in MCP - by with _time

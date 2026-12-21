@@ -1,6 +1,17 @@
-# Demo Walkthrough (Lab V1)
+# Demo walkthrough
 
-Use this runbook when presenting the current SOC assistant to another learner.
+## Reproducible 2.0 demonstration
+
+1. Pick an accessible index and a completed calendar day. Run the [reference search](../first-investigation.md) under the demonstration account before presenting.
+2. Ask for the count by sourcetype. Show the time bounds and the actual executed SPL before opening the result table.
+3. Ask for the percentage contributed by each sourcetype. Check each percentage against its count divided by the total. Point out whether the writer ran or a compiled route supplied the query.
+4. For an empty result, check the time window and permissions. Do not use a general chat response as evidence.
+
+## Earlier lab demonstration
+
+> Lab record. Host names, model choices, paths, results and procedures below refer to the original lab. Some require private fixtures or workers. For a new installation, follow the [current setup guide](../runbooks/initial_setup.md).
+
+Use this runbook when presenting the earlier lab workflow to another learner.
 
 ## Demo Goal
 Show an end-to-end, read-only, agentic SOC flow with:

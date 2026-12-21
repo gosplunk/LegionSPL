@@ -1,10 +1,12 @@
 # Internal Indexes SPL Benchmark
 
+> Scope: these checks cover specific fixtures and routes. Offline checks cannot establish live result accuracy. A template pass does not measure the SPL Writer. Record the deployment revision, role, time bounds and test data alongside results.
+
 Environment-portable benchmark for Splunk platform ops questions scoped to `_internal`, `_audit`, and `_introspection`. Phase 1 uses data already present on every Splunk instance—no synthetic ingest required.
 
 ## Purpose
 
-Validate that agtsmith produces near-perfect SPL for internal-index questions:
+Measure SPL accuracy for internal-index questions:
 
 - sourcetype and host inventory in `_internal`
 - scheduler, splunkd, forwarder, and license telemetry

@@ -1,5 +1,7 @@
 # Internal SPL Quality Program — Phase 3 (Deferred)
 
+> Design record. This page describes proposed or experimental work. For shipping behavior, see the [2.0 guide](https://gosplunk.github.io/LegionSPL/project/v2_0_0/).
+
 Phase 3 work starts **only after Phase 2 SLOs are met**:
 
 - 100% template-path pass rate on `benchmarks/internal_spl_oracles.json`

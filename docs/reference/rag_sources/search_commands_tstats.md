@@ -28,7 +28,7 @@ Tstats is a powerful command that searches data model acceleration indexes, prov
 
 ## MCP (Model Context Protocol) Limitations
 
-**CRITICAL:** When using tstats via Splunk MCP, the `by` clause is NOT supported:
+Splunk [supports grouping with tstats](https://help.splunk.com/en/splunk-enterprise/spl-search-reference/10.4/search-commands/tstats). The following failures were observed with a particular MCP validation path. Compare the same query in Splunk and through the configured tool before changing your search.
 
 ### Working MCP Queries
 ```spl
@@ -42,18 +42,18 @@ Tstats is a powerful command that searches data model acceleration indexes, prov
 | tstats count values(Authentication.action) from datamodel=Authentication
 ```
 
-### Failing MCP Queries (Validation Error)
+### Grouping failures observed in the lab
 ```spl
-# ❌ ANY by clause causes "string indices must be integers" error
+# ❌ This lab returned "string indices must be integers" error
 | tstats count from datamodel=Authentication by Authentication.user
 
-# ❌ by with _time also fails
+# Lab case: time grouping
 | tstats count from datamodel=Authentication by _time span=1h
 
-# ❌ Multiple by fields fail
+# Lab case: multiple grouping fields
 | tstats count from datamodel=Authentication by Authentication.user, Authentication.action
 
-# ❌ by with WHERE clause fails
+# Lab case: grouping after filtering
 | tstats count from datamodel=Authentication WHERE Authentication.action IN (success, failure) by Authentication.action
 ```
 

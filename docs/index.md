@@ -1,4 +1,4 @@
-# LegionSPL documentation
+# LegionSPL 2.0 documentation
 
 [First investigation](first-investigation.md) · [Initial setup](runbooks/initial_setup.md)
 

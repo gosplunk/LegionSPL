@@ -1,5 +1,7 @@
 # v1.4.0 Release Highlights
 
+> Historical release notes. See [2.0.0](v2_0_0.md) for the current setup and upgrade path.
+
 This document summarizes the operator-facing changes introduced in `v1.4.0` compared with `v1.3.5`.
 
 ## Why This Matters

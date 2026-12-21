@@ -1,5 +1,7 @@
 > Current operator surface: Training Studio delivery, deployed from `/home/operator/LegionSPL-training-studio`. The historical monitoring-only restrictions below are superseded for pinned Granite managed v1.0.2; Jupiter training remains unverified. Preserve these historical results.
 
+> Lab record. Host names, model choices, paths, results and procedures below refer to the original lab. Some require private fixtures or workers. For a new installation, follow the [current setup guide](../runbooks/initial_setup.md).
+
 # Private Training Control
 
 Open https://192.0.2.247:9443/training using the existing administrator login.

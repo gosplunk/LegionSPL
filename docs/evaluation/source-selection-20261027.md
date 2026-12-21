@@ -1,5 +1,7 @@
 # Source-selection evaluation — 2026-10-27
 
+> Lab record. Host names, model choices, paths, results and procedures below refer to the original lab. Some require private fixtures or workers. For a new installation, follow the [current setup guide](../runbooks/initial_setup.md).
+
 The canonical handoff owns deployment status. The architecture and frozen acceptance criteria explain the implementation. This report distinguishes offline graph execution, authenticated product verification against native Splunk, and the external qualified laboratory.
 
 ## Frozen baseline and independent truth

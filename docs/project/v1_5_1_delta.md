@@ -1,5 +1,7 @@
 # v1.5.1 Release Highlights
 
+> Historical release notes. See [2.0.0](v2_0_0.md) for the current setup and upgrade path.
+
 This document summarizes operator-facing changes in `v1.5.1` compared with `v1.5.0`.
 
 ## Why This Release Matters

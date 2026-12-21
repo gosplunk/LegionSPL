@@ -1,10 +1,12 @@
 # Live Domain SPL Benchmark
 
+> Scope: these checks cover specific fixtures and routes. Offline checks cannot establish live result accuracy. A template pass does not measure the SPL Writer. Record the deployment revision, role, time bounds and test data alongside results.
+
 Environment-portable SPL benchmark methodology that renders gold queries from the live environment profile at runtime — never from hardcoded `index=linux` fixtures.
 
 ## Purpose
 
-Validate that agtsmith's SPL pipeline (`map_question_to_template` → `template_to_query_args` → `apply_environment_query_constraints`) produces queries grounded in **actual** indexes and sourcetypes present in the deployment, compared against profile-resolved gold oracles.
+Validate that the template-based SPL pipeline (`map_question_to_template` → `template_to_query_args` → `apply_environment_query_constraints`) produces queries grounded in **actual** indexes and sourcetypes present in the deployment, compared against profile-resolved gold oracles.
 
 ## Architecture
 
@@ -184,7 +186,7 @@ Wire this into `validate_query_args` and the benchmark runner.
 | `apply_environment_query_constraints()` | Profile → agtsmith SPL (should match gold index resolution) |
 | Benchmark artifacts | Timestamped snapshots for regression comparison |
 
-To add a new environment: refresh the profile (`make environment-profile` or MCP inventory), re-run the benchmark. No fixture edits required.
+To add a new environment: refresh the profile (`make env-profile-build` or MCP inventory), re-run the benchmark. No fixture edits required.
 
 ### 6. RAG/skillpack should embed profile-rendered examples
 

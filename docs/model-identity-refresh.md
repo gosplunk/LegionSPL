@@ -1,5 +1,7 @@
 # Offline model discovery and identity maintenance
 
+> Scope: recorded inventory, hardware and measurements reflect the documented lab run. Check the saved assignments and installed inventory on your own provider before using these results.
+
 ## Reusable logo catalog — 2026-10-22
 
 For curated family/publisher/parent identity maintenance and portable offline export, use [the catalog guide](model-logo-catalog.md). `model_logo_catalog.py validate`, `gallery` and `export` never contact endpoints, alter assignments, import selectable models or refresh the top-100 snapshot. The existing network-enabled top-100 refresh remains separate and explicit. Reviewed source evidence is in `assets/legion/models/family-evidence-20261022.json` and `docs/new-model-logo-source-review-20261022.json`; source and weight licensing are distinct from artwork permission.

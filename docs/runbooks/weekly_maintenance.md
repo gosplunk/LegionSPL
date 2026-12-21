@@ -1,5 +1,7 @@
 # Weekly Maintenance Checklist (Lab)
 
+> Lab record. Host names, model choices, paths, results and procedures below refer to the original lab. Some require private fixtures or workers. For a new installation, follow the [current setup guide](../runbooks/initial_setup.md).
+
 Use this checklist once per week to keep artifact storage and baselines healthy.
 
 ## 1) Refresh Current Reports First

@@ -2,9 +2,11 @@
 
 Named tags link Configuration page UI iterations to screenshots, tests, and artifact manifests.
 
+The v2.0.0 configuration page uses `configure-ui-p4`. This internal identifier is independent of the application release.
+
 ## Tag convention
 
-Format: `configure-ui-p{N}` where N is the phase gate (0–3).
+Format: `configure-ui-p{N}` where N is the phase gate (0–4).
 
 | Tag | Phase | Description |
 |-----|-------|-------------|
@@ -12,12 +14,13 @@ Format: `configure-ui-p{N}` where N is the phase gate (0–3).
 | `configure-ui-p1` | 1 | Sticky footer, dropdown pickers, dynamic Next Action |
 | `configure-ui-p2` | 2 | Four Setup Lanes layout with hash routing |
 | `configure-ui-p3` | 3 | Core-only toggle, pull-missing UX, polish |
+| `configure-ui-p4` | 4 | Connections, Models, Environment and Advanced settings |
 
 During active development use `configure-ui-dev` (default env override).
 
 ## Surfaces
 
-- **UI badge** — `#cfg-ui-tag` on `/configure` hero
+- **Internal marker** — `#cfg-ui-tag` is visually hidden on `/configure`
 - **API** — `configure_ui_tag` in `GET /api/config/runtime`
 - **Screenshots** — `docs/images/screenshots/{SCREENSHOT_VERSION}/agtsmith-*-configure-*.png`
 - **Manifest** — `artifacts/configure_ui/{tag}/manifest.json`
@@ -45,5 +48,6 @@ git tag -a configure-ui-p1 -m "Configure UI Phase 1 gate"
 | `configure-ui-p1` | 1.5.1 | `v1.5.2-config-p1` | 2026-07-27 | Sticky footer, dropdowns, dynamic Next Action |
 | `configure-ui-p2` | 1.5.1 | `v1.5.2-config-p2` | 2026-07-27 | Four Setup Lanes with hash routing |
 | `configure-ui-p3` | 1.5.1 | `v1.5.2-config-p3` | 2026-07-27 | Core-only toggle, pull-missing UX, polish |
+| `configure-ui-p4` | 4 | Connections, Models, Environment and Advanced settings |
 
 Update this table when each phase gate passes.

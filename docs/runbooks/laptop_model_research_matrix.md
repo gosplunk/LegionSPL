@@ -1,8 +1,10 @@
 # Laptop Model Research Matrix (RTX 1000 Ada — 6141 MiB VRAM)
 
+> Lab record. Host names, model choices, paths, results and procedures below refer to the original lab. Some require private fixtures or workers. For a new installation, follow the [current setup guide](../runbooks/initial_setup.md).
+
 Generated during model bake-off Phase 0. **Origin is disclosure only** — not a scoring filter.
 
-**Current production defaults (`v1.5.1`):** Ministral-3B-Reasoning planner, `granite4:3b` writer/repair, `gemma3:4b` peers, Foundation-Sec-8B review/summary. See `docs/model_strategy.md`.
+**Historical defaults (`v1.5.1`):** Ministral-3B-Reasoning planner, `granite4:3b` writer/repair, `gemma3:4b` peers, Foundation-Sec-8B review/summary. See `docs/model_strategy.md`.
 
 ## VRAM budget
 

@@ -1,11 +1,13 @@
 # Split-Role SPL Pipeline
 
+> The model-assisted route is conditional. Supported requests can use a deterministic compiler. Use the executed query and stage evidence to identify the path taken. [Model profiles](../model_strategy.md) describe the built-in choices, which saved settings can override.
+
 ## Overview
 
-Legion uses a split-role path for SPL generation and security review (`v1.5.1` US-primary defaults):
+Legion uses a split-role path for SPL generation and security review (`v2.0.0` built-in defaults):
 
 - `Planner`: `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` (FR / Mistral AI)
-- `SPL Writer` / `Query Repair`: `granite4:3b` (US / IBM)
+- `SPL Writer` / `Query Repair`: `hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M`
 - `Peer Review`: `gemma3:4b` (US / Google)
 - `Security Review / Evidence Review / Final Summary`: `hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest` (US / Foundation)
 
@@ -18,7 +20,7 @@ The goal is simple:
 - trust deterministic validation more than either model
 
 In the UI, the live workflow view is available from:
-- `Control Center -> LangGraph Graph`
+- `/langgraph-graph`
 
 ## Node Flow
 
@@ -27,7 +29,7 @@ flowchart LR
     A[Analyst Question] --> R[Optional Edge Router<br/>Small LLM]
     R --> B[Planner Node<br/>Ministral-3B-Reasoning]
     A -->|edge helper disabled| B
-    B --> C[Writer Node<br/>Granite 4]
+    B --> C[Writer Node<br/>Ornith 1.5 35B-A3B]
     C --> D[Reviewer Node<br/>Foundation-Sec]
     D -->|clean approval| G[Deterministic Validation]
     D -->|contested or revised| E[Peer Review 1<br/>Gemma 3]
@@ -107,8 +109,8 @@ Primary environment variables:
 ```bash
 OLLAMA_MODEL_QUERY_PLANNER=TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M
 OLLAMA_MODEL_QUERY_PLANNER_FALLBACK=ministral-3:3b
-OLLAMA_MODEL_QUERY_WRITER=granite4:3b
-OLLAMA_MODEL_QUERY_REPAIR=granite4:3b
+OLLAMA_MODEL_QUERY_WRITER=hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M
+OLLAMA_MODEL_QUERY_REPAIR=hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M
 OLLAMA_MODEL_SECURITY_REVIEWER=hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest
 OLLAMA_MODEL_EVIDENCE_REVIEWER=hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest
 OLLAMA_MODEL_PEER_REVIEWER=gemma3:4b

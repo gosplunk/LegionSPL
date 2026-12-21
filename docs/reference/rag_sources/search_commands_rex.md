@@ -86,7 +86,7 @@ index=main
 Extract multiple occurrences into a multivalue field:
 
 ```spl
-# Extract all IP addresses (default max_match=1)
+# Extract all IPv4-shaped matches with max_match=0. The default returns one.
 index=main
 | rex field=_raw "(?<all_ips>\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})" max_match=0
 

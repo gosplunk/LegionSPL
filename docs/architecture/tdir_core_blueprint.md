@@ -1,5 +1,7 @@
 # Core TDIR Blueprint (Splunk + Current Lab Stack)
 
+> Design record. This page describes proposed or experimental work. For shipping behavior, see the [2.0 guide](https://gosplunk.github.io/LegionSPL/project/v2_0_0/).
+
 ## Objective
 Describe the existing read-only investigation and case-enrichment components that can support a future TDIR workflow. Security-event triage and SOAR-driven response remain roadmap capabilities; current severity/risk annotations are investigation aids.
 

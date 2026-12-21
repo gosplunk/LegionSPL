@@ -1,4 +1,7 @@
 # Technical Deep Dive
+
+> The model-assisted route is conditional. Supported requests can use a deterministic compiler. Use the executed query and stage evidence to identify the path taken. [Model profiles](../model_strategy.md) describe the built-in choices, which saved settings can override.
+
 ## Legion
 ### Local AI for Splunk
 
@@ -60,7 +63,7 @@ The important control boundary is simple:
 LangGraph is the orchestration layer that lives on the controller. It is the workflow engine for the investigation pipeline.
 
 The current UI exposes a direct workflow view at:
-- `Control Center -> LangGraph Graph`
+- `/langgraph-graph`
 
 In this project, LangGraph is responsible for:
 - maintaining shared investigation state
@@ -84,17 +87,17 @@ LangGraph no longer works alone for continuity. The live product now persists a 
 - the Investigation Timeline can show how evidence and confidence changed over time
 
 ## 4. Current Model Architecture
-The current SPL path is intentionally split across specialized roles (`v1.5.1` defaults).
+The current SPL path is intentionally split across specialized roles (`v2.0.0` defaults).
 
 Primary model roles:
 - `Planner`: `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` (fallback: `ministral-3:3b`)
-- `SPL Writer` / `Query Repair`: `granite4:3b`
+- `SPL Writer` / `Query Repair`: `hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M`
 - `Security Review / Evidence Review / Continuation Review / Final Summary`: `hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest`
 - `Peer Review`: `gemma3:4b` (both peer slots)
 
 Current reasoning for that split:
 - Ministral-3B-Reasoning is better at intent interpretation and structured search planning
-- Granite 4 is better at practical SPL composition and repair under RAG grounding
+- The writer generates SPL from the plan and field context when model generation is selected
 - Foundation-Sec is better at security-oriented critique, evidence judgment, continuation decisions, and analyst-facing security summaries
 - Gemma 3 provides US peer diversity when writer and security reviewer disagree
 - deterministic validation is still trusted more than any model
@@ -250,7 +253,7 @@ That workflow:
 This keeps optimization local, reviewable, and measurable. The repository is not a hidden prompt cache. It is an explicit analyst-facing control surface for reusable environment-specific SPL patterns.
 
 ## 8. Configuration Surface
-The current runtime is intentionally configurable from the Control Center rather than being hidden in source code alone.
+The current runtime is intentionally configurable under Settings → Configuration rather than being hidden in source code alone.
 
 Primary model configuration now includes:
 - `OLLAMA_MODEL_QUERY_PLANNER`
@@ -296,7 +299,7 @@ The final response is designed to expose:
 - reviewer notes and caveats
 - returned evidence
 
-The Control Center graph page now also exposes:
+The LangGraph page now also exposes:
 - the canonical graph
 - the active topology after current flags are applied
 - the latest executed path from the newest multi-model run artifact
@@ -306,10 +309,10 @@ The Control Center graph page now also exposes:
 Current implemented state:
 - authenticated web UI
 - first-run credential bootstrap
-- local user management from Configuration
+- administrator account management under Settings → Users
 - query audit logging
 - controller-hosted LangGraph orchestration
-- two-model SPL generation path
+- multi-role SPL generation path
 - conditional peer review
 - deterministic validation before Splunk execution
 - Splunk MCP read-only execution
@@ -345,7 +348,7 @@ What exists now:
 
 What that means in practice:
 - the LangGraph path can now be evaluated as an offline subsystem, not only through ad hoc prompt checks
-- the two-model flow can be compared across different stage layouts
+- the multi-role flow can be compared across different stage layouts
 - reviewer, peer review, evidence review, summary, and repair stages can be measured empirically
 - live MCP-backed gold-corpus generation has been confirmed against the current environment
 - a minimal live topology eval has been confirmed against the current environment

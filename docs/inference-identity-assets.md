@@ -1,5 +1,7 @@
 # Bundled inference visual identities
 
+> Scope: recorded inventory, hardware and measurements reflect the documented lab run. Check the saved assignments and installed inventory on your own provider before using these results.
+
 LegionSPL serves every identity asset locally. Opening Settings does not request
 logos, avatars or metadata from Hugging Face, a CDN or another image host.
 Identity is presentation metadata: it never establishes installation, assignment,

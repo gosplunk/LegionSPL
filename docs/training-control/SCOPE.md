@@ -1,5 +1,7 @@
 ## 2026-10-28: private Training Control delivery (separate approved scope)
 
+> Lab record. Host names, model choices, paths, results and procedures below refer to the original lab. Some require private fixtures or workers. For a new installation, follow the [current setup guide](../runbooks/initial_setup.md).
+
 This scope does **not** change the prior orchestrator's six-accepted/two-blocked eight-outcome history or invent campaign numbering. Private implementation: `/home/operator/LegionSPL-training-private`, a separate clone with no remote and a rejecting pre-push hook. Nothing was pushed or publicly packaged. Live runtime source `45449897ec034129b29e38a9d6c1c1f431593310`, image `sha256:2e8f441accb23db26f70abde2683f8f0ee0ea6198cd9499f08c75c25c56195e4` (full digest in private `docs/training-control/deployment.json`). Later documentation/source-delivery commits do not alter that image.
 
 Entry: <http://192.0.2.247:8787/training> or existing <https://192.0.2.247:9443/training>, Settings → Training Control, ordinary admin authentication. Existing Model Lab, Lab Control, Synthetic Data, Companion and case routes remain. HTTPS verified with the established `/app/config/companion/ca.pem`; no trust bypass or routing change. UI and lab worker were rebuilt/recreated under `/tmp/legion-ui-deploy.lock`; Model Lab API, PostgreSQL, synthetic worker and query gateway containers were preserved.

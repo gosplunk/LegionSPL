@@ -1,5 +1,7 @@
 # Phase 1 — Live Validation Checklist
 
+> Lab record. Host names, model choices, paths, results and procedures below refer to the original lab. Some require private fixtures or workers. For a new installation, follow the [current setup guide](../runbooks/initial_setup.md).
+
 Complete these on the host (requires sudo for Docker group and Splunk app install).
 
 ## 1. Docker access

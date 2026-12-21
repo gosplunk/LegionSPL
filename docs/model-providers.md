@@ -7,7 +7,7 @@ There is no native Amazon Bedrock integration or Bedrock control.
 
 ## Connect vLLM
 
-1. Open **Settings → Connections → Model providers → Add connection**.
+1. Open **Settings → Configuration → Connections → Model providers → Add connection**.
 2. Select the **vLLM** runner card, give the connection a name, and enter the
    existing server's base URL, for example `http://vllm-host:8000/v1`. A reverse
    proxy prefix works: `https://inference.example/team/v1`. If the final `/v1`

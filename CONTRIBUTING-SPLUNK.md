@@ -21,7 +21,7 @@ make spl-hardening-benchmark   # when MCP configured
 ## Validation before app package
 
 ```bash
-make splunk-app-package
+make splunk-app-package SPLUNK_APP_VERSION=1.1.10
 # inspect tarball — no passwords.conf with real secrets in default/
-make splunk-app-install-local
+make splunk-app-install-local SPLUNK_APP_VERSION=1.1.10
 ```

@@ -1,5 +1,7 @@
 # Runtime Values And Formats
 
+> Lab record. Host names, model choices, paths, results and procedures below refer to the original lab. Some require private fixtures or workers. For a new installation, follow the [current setup guide](../runbooks/initial_setup.md).
+
 This reference explains the format of the values Legion expects without embedding any live lab secrets or machine-specific addresses.
 
 ## Endpoint Format Examples
@@ -34,4 +36,3 @@ Authorization: Bearer <splunk_mcp_token>
 - These are examples only.
 - Real values belong in `config/ui.env`.
 - Do not commit live tokens or environment-specific addresses.
-
