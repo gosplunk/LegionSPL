@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2 · December 21, 2026
+
+- Reuse Gemma 4 31B for Peer Reviewer 2 and Continuation Reviewer. The default investigation stack now needs five distinct tags. [Upgrade notes](docs/project/v2_0_2.md)
+
 ## 2.0.1 · December 21, 2026
 
 - Updated the expected model stack, role defaults and installation guidance. See [release notes](docs/project/v2_0_1.md).

@@ -17,7 +17,7 @@ A role describes a job. The assigned tag identifies a model on a particular prov
 
 On one Ollama host, install `gemma4:31b-it-q4_K_M` once for all Gemma roles. The shorter `gemma4:31b` can resolve to a different build. The optional edge helper (`gemma3:1b`) and independent Ask Model preference (`inkling-2-mini:latest`) are outside this five-tag investigation stack.
 
-The main branch uses one Gemma build. In v2.0.1, select `gemma4:31b-it-q4_K_M` for Peer Reviewer 2 and Continuation Reviewer to avoid a second Gemma download. Check saved roles in **Settings → Configuration → Models** before upgrading. Explicit provider assignments take precedence. Quality and Balanced select Gemma 4 31B for writing and repair. Constrained remains an opt-in Ornith 9B alternative for smaller hosts.
+Version 2.0.2 uses one Gemma build. When upgrading from v2.0.1, select `gemma4:31b-it-q4_K_M` for Peer Reviewer 2 and Continuation Reviewer to avoid a second Gemma download. Check saved roles in **Settings → Configuration → Models** before upgrading. Explicit provider assignments take precedence. Quality and Balanced select Gemma 4 31B for writing and repair. Constrained remains an opt-in Ornith 9B alternative for smaller hosts.
 
 ## Install the expected models
 

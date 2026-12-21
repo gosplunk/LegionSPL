@@ -26,7 +26,7 @@ export AGTSMITH_GID=$(id -g)
 make docker-deploy-up
 ```
 
-For the exact Gemma 4 31B release, run `git checkout v2.0.1` before building. To reproduce the earlier release defaults, run `git checkout v2.0.0` before building. The standard target does not require local GPU access. Use `make docker-deploy-up-nvidia` only on a prepared NVIDIA host.
+For the exact Gemma 4 31B release, run `git checkout v2.0.2` before building. To reproduce the earlier release defaults, run `git checkout v2.0.0` before building. The standard target does not require local GPU access. Use `make docker-deploy-up-nvidia` only on a prepared NVIDIA host.
 
 Open [first-run setup](http://127.0.0.1:8787/setup/first-run) on the controller. From a different computer use the controller’s trusted address instead of loopback. Create the first administrator, then sign in. A previously initialized configuration volume retains its users. Do not reset that volume to troubleshoot a login.
 
