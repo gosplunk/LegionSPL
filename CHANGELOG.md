@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0 · December 21, 2026
+
+- Replaced false first-launch alerts with a link to Connections. Saved connection and refresh failures still raise alerts.
+- Marked Ask Model as unassigned before provider setup.
+- Recaptured login, investigation, model and environment screens. See [upgrade steps](docs/project/v2_0_0.md).
+
 ## December 21, 2026 · Public source refresh
 
 - Updated the investigation workspace, model assignments and environment configuration.

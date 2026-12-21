@@ -1,5 +1,7 @@
 # LegionSPL
 
+[Version 2.0.0](docs/project/v2_0_0.md)
+
 Ask a question in plain English, inspect the SPL, and compare the answer with the rows Splunk returned. LegionSPL coordinates local models through LangGraph and uses Splunk MCP for read-only investigations.
 
 [Setup guide](docs/runbooks/initial_setup.md) · [First investigation](docs/first-investigation.md) · [Documentation site](https://gosplunk.github.io/LegionSPL/) · [Changes](CHANGELOG.md)
@@ -40,4 +42,4 @@ In **Settings → Configuration**, start with **Connections**, assign the instal
 
 ## Source and compatibility
 
-This public snapshot follows application revision `6c269154`. The application still displays v1.5.3. Existing `AGTSMITH_` configuration names and the Splunk app identifier are retained for compatibility. Private workers, site credentials, training datasets and internal evaluation records are excluded. Research scripts that depend on those inputs require separate fixtures.
+Version 2.0.0 builds on application revision `6c269154` and updates first-run health checks. Existing `AGTSMITH_` configuration names and the Splunk app identifier are retained for compatibility. Private workers, site credentials, training datasets and internal evaluation records are excluded. Research scripts that depend on those inputs require separate fixtures.

@@ -62,7 +62,8 @@
     const issues = checks.filter(c => c.status === 'error' || c.status === 'warning').sort((a, b) => ranks[b.status] - ranks[a.status]);
     const passed = checks.filter(c => c.status === 'pass');
     const unknown = checks.filter(c => c.status === 'unknown');
-    const descriptions = {checking: 'checking saved configuration', unknown: 'check incomplete, unknown, or expired', healthy: 'all applicable checks passed', warning: 'warnings need attention', error: 'blocking issues need attention'};
+    const setup = checks.find(c => c.id === 'setup');
+    const descriptions = {checking: 'checking saved configuration', unknown: setup ? 'setup required' : 'check incomplete, unknown, or expired', healthy: 'all applicable checks passed', warning: 'warnings need attention', error: 'blocking issues need attention'};
     const description = descriptions[state] + (issues.length ? ', ' + issues.length + ' active ' + (issues.length === 1 ? 'issue' : 'issues') : '');
     bell.dataset.healthStatus = state; bell.setAttribute('aria-label', 'Alerts: ' + description); bell.title = 'Alerts: ' + description;
     const count = bell.querySelector('.legion-alert-count'); count.hidden = !issues.length; count.textContent = String(issues.length);
@@ -85,8 +86,13 @@
     });
     if (unknown.length) {
       const pending = node('div', 'legion-alert-unknown');
-      pending.append(node('p', '', 'Some checks could not be completed.'));
+      if (!setup) pending.append(node('p', '', 'Some checks could not be completed.'));
       unknown.forEach(c => pending.append(node('p', '', (c.label || 'Check') + ': ' + (c.message || 'Availability unknown.'))));
+      if (setup && safeAction(setup.action)) {
+        const link = node('a', 'legion-alert-repair', setup.action.label);
+        link.href = safeAction(setup.action);
+        pending.append(link);
+      }
       body.append(pending);
     }
     if (passed.length) {
@@ -95,7 +101,7 @@
       passed.forEach(c => details.append(node('p', '', '✓ ' + c.label + (c.message ? ' — ' + c.message : ''))));
       body.append(details);
     }
-    panel.querySelector('.legion-alert-summary').textContent = state === 'healthy' ? '✓ Saved configuration checks passed' : state === 'checking' ? 'Checking…' : state === 'unknown' ? 'Status not confirmed' : issues.length + ' active ' + (issues.length === 1 ? 'issue' : 'issues');
+    panel.querySelector('.legion-alert-summary').textContent = state === 'healthy' ? '✓ Saved configuration checks passed' : state === 'checking' ? 'Checking…' : state === 'unknown' ? (setup ? 'Setup required' : 'Status not confirmed') : issues.length + ' active ' + (issues.length === 1 ? 'issue' : 'issues');
     recheckButton.disabled = Boolean(snapshot.checking);
     positionPanel();
   }

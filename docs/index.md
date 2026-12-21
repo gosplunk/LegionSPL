@@ -17,6 +17,7 @@ Start with the [project README](https://github.com/gosplunk/LegionSPL/blob/main/
 
 - **[Initial Setup Guide](runbooks/initial_setup.md)** — first-time Docker deploy, Splunk MCP, Ollama, Data Domains, first investigation
 - [Documentation Overview](project_overview.md) — reading order by role
+- [Version 2.0.0 and upgrade steps](project/v2_0_0.md)
 - [v1.5.3 Patch Notes](project/v1_5_3_delta.md) — documentation hosting fix and release notes
 
 ## Clone And Read Offline

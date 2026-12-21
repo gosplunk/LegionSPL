@@ -57,6 +57,7 @@ function walkModelsState() {
 }
 
 function walkModelAvailability(key, selection) {
+  if (!walkConnectionsHasProvider()) return 'Connect a model provider';
   if (!selection.model) return 'Unassigned';
   const fresh = walkModelFreshness();
   if (fresh === 'checking') return 'Checking…';
@@ -160,6 +161,13 @@ function walkOpenAskPicker() {
 }
 
 function walkAskUpdate() {
+  if (!walkConnectionsHasProvider()) {
+    cfg$('walk-ask-tag').textContent = 'Unassigned';
+    cfg$('walk-ask-connection').textContent = 'No saved provider';
+    cfg$('walk-ask-status').textContent = 'Connect a model provider';
+    cfg$('walk-ask-change').disabled = true;
+    return;
+  }
   const selection = walkAskDraft || walkAskSaved;
   const connection = cfgConnection(selection.connection_id);
   cfg$('walk-ask-tag').textContent = selection.model_id || 'Unassigned';

@@ -1,4 +1,4 @@
-# Legion
+# LegionSPL
 ## Documentation Overview
 
 **Local AI for Splunk** · *Multiple models. One investigation.*
@@ -10,7 +10,7 @@ The name Legion reflects multiple specialized models working together through La
 This page is the reader's starting point. It does not try to explain the whole platform again. It tells you which document to read next based on what you need.
 
 ## Start Here
-If you want the short explanation of what changed in `v1.5.3`, read:
+- [Version 2.0.0 and upgrade steps](project/v2_0_0.md)
 - [v1.5.3 Patch Notes](project/v1_5_3_delta.md)
 
 If you want the short explanation of what changed in `v1.5.2`, read:

@@ -187,6 +187,8 @@ def environment_check(snapshot: dict) -> tuple[dict, dict]:
         'stale': ('warning', 'The last successfully published environment profile has exceeded its freshness limit.'),
         'fresh': ('pass', 'The last successfully published environment profile is fresh.'),
     }[freshness['profile_freshness']]
+    if snapshot.get('initial_setup') and not present:
+        state, message = 'unknown', 'After connecting Splunk, build Data Domains in Environment.'
     coverage = (env.get('discovery_coverage') or {}).get('status')
     if env.get('refresh_state') == 'error':
         state, message = 'error', 'The latest Data Domains refresh failed. ' + message
@@ -274,6 +276,13 @@ class ConfigHealthService:
                 return
 
     def _assess(self, snapshot: dict) -> dict:
+        if snapshot.get('initial_setup'):
+            # Implicit loopback defaults are not user-configured endpoints.
+            setup = check('setup', 'unknown', 'Set up connections',
+                          'Connect a model provider and Splunk to start investigating.',
+                          'connections', 'cfg-ollama-host', 'Open Connections')
+            return dict(status='unknown', checks=[setup], issue_count=0, hosts=[], models=[],
+                        connections=[], environment={}, accuracy_validated=False)
         if snapshot.get('provider_connections') is not None:
             from scripts.model_provider_health import assess_provider_health
             return assess_provider_health(self, snapshot)

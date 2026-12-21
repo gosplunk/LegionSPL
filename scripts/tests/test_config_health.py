@@ -45,6 +45,22 @@ class ConfigHealthTests(unittest.TestCase):
         self.assertFalse(result['checking'])
         return result
 
+    def test_initial_setup_is_not_an_outage_or_a_pass(self):
+        data, service = self.service()
+        data.update(initial_setup=True, environment={})
+        service.mcp_probe = mock.Mock(return_value=dict(status='error', message='Invalid token', control='cfg-splunk-token'))
+        first = self.finish(service)
+        self.assertEqual((first['status'], first['issue_count']), ('unknown', 0))
+        self.assertEqual(first['checks'][0]['id'], 'setup')
+        service.mcp_probe.assert_not_called()
+        data['environment']['refresh_state'] = 'error'
+        self.assertEqual(self.finish(service)['status'], 'error')
+        data['environment'].clear()
+        data['initial_setup'] = False
+        saved = self.finish(service)
+        self.assertEqual(saved['status'], 'error')
+        self.assertTrue(any(c['id'] == 'splunk-mcp' and c['status'] == 'error' for c in saved['checks']))
+
     def test_checking_then_healthy_no_badge_and_cache_deduplicates(self):
         data, service = self.service()
         first = service.get()

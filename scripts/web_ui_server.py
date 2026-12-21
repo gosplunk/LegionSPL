@@ -4242,7 +4242,13 @@ def _saved_health_snapshot() -> dict[str, Any]:
                       ENV_PROFILE_AUTO_REFRESH_ENABLED="1" if get_env_profile_auto_refresh_enabled() else "0",
                       ENV_PROFILE_REFRESH_INTERVAL_MINUTES=str(get_env_profile_refresh_interval_minutes()))
         assignments = {key: get_model_assignment(key) for key in (*MODEL_ASSIGNMENT_KEYS, *MODEL_PULL_EXTRA_KEYS)}
-        snapshot = {"values": values, "assignments": assignments,
+        _, saved = parse_env_file(UI_ENV_PATH)
+        setup_keys = ("OLLAMA_HOST", MODEL_PROFILE_ENV_KEY, *EXPECTED_MODEL_KEYS, *CONFIG_MODEL_EXTRA_KEYS,
+                      "MODEL_ROLE_ASSIGNMENTS", "SPLUNK_MCP_URL", "SPLUNK_LAB_BEARER_TOKEN", "SPLUNK_BASE_URL")
+        initial_setup = (not NodeRegistry().registry_path.is_file()
+                         and values.get("EDGE_LLM_ENABLED") != "1"
+                         and not any(saved.get(k) or os.getenv(k) for k in setup_keys))
+        snapshot = {"initial_setup": initial_setup, "values": values, "assignments": assignments,
                 "environment": _environment_health_input(),
                 "nodes": [node.public_dict() for node in NodeRegistry().list()]}
         from scripts.model_provider_settings import connection_snapshot, role_descriptors
@@ -12521,7 +12527,7 @@ APP_HTML = r"""<!doctype html>
   <script src="/brand/orb-activity.js?v=polish10" defer></script>
   <script src="/brand/orb.js?v=login-constellation17" defer></script>
   <link rel="stylesheet" href="/brand/health-alerts.css?v=settings1" />
-  <script src="/brand/health-alerts.js?v=settings2" defer></script>
+  <script src="/brand/health-alerts.js?v=settings3" defer></script>
 <link rel="stylesheet" href="/brand/investigation-trail.css?v=option2-1"><script src="/brand/mcp-response.js?v=readability1"></script><script src="/brand/investigation-view.js?v=readability1"></script><script src="/brand/investigation-trail.js?v=finding-preview1"></script><script src="/brand/investigation-output-info.js?v=output-info1"></script><link rel="stylesheet" href="/brand/investigation-workspace.css?v=findings4"><script defer src="/brand/companion-actions.js?v=1.1.0"></script>
 <script src="/brand/investigation-workspace.js?v=readability1" defer></script>
 </head>
@@ -14430,7 +14436,7 @@ DOCS_SHELL_HTML = """<!doctype html>
   <script src=\"/brand/orb-activity.js?v=polish10\" defer></script>
   <script src=\"/brand/orb.js?v=login-constellation17\" defer></script>
   <link rel=\"stylesheet\" href=\"/brand/health-alerts.css?v=settings1\" />
-  <script src=\"/brand/health-alerts.js?v=settings2\" defer></script>
+  <script src=\"/brand/health-alerts.js?v=settings3\" defer></script>
 </head>
 <body class=\"legion-console\" data-smith-user="{onboarding_user}" data-smith-role="{onboarding_role}">
   <div class=\"app-shell\" id=\"app-shell\">
@@ -18602,7 +18608,7 @@ def _configure_page_body() -> str:
 </div>
 <script src="/brand/settings-provider-switch.js?v=1"></script>
 <script src="/brand/settings-connections.js?v=3"></script>
-<script src="/brand/settings-models.js?v=3"></script>
+<script src="/brand/settings-models.js?v=4"></script>
 <script src="/brand/settings-walkthrough.js?v=3"></script>
 <script>
   const cfg$ = (id) => document.getElementById(id);
