@@ -26,13 +26,17 @@ from spl_autonomy_manifest import build_manifest
 from spl_plan_compiler import COMPILER_VERSION, compile_analytical_plan
 from spl_query_schema import ANALYTICAL_PLAN_VERSION
 from spl_semantic_coverage import evaluate_semantic_coverage
+from generate_profile_scenarios import (
+    ARTIFACT_SCHEMA_VERSION,
+    SCENARIO_EVALUATOR_VERSION,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SCENARIO_DIR = PROJECT_ROOT / "benchmarks" / "scenario_splits" / "generated"
 DEFAULT_OUT_ROOT = PROJECT_ROOT / "artifacts" / "benchmark" / "generated_scenarios"
 ALLOWED_SPLITS = {"train", "dev"}
 ROLLOUT_MODES = {"observe", "prefer", "enforce"}
-EVALUATOR_VERSION = "1.0"
+EVALUATOR_VERSION = SCENARIO_EVALUATOR_VERSION
 DEFAULT_MIN_EVIDENCE_CASES = 12
 DEFAULT_MIN_EVIDENCE_PLATFORMS = 3
 DEFAULT_MIN_EVIDENCE_PER_PLATFORM = 2
@@ -338,6 +342,11 @@ def _load_scenarios(path: Path, split: str) -> list[dict[str, Any]]:
     payload = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict) or payload.get("split") != split:
         raise ValueError(f"scenario_split_mismatch:{split}")
+    if int(payload.get("schema_version", 0) or 0) != ARTIFACT_SCHEMA_VERSION:
+        raise ValueError(
+            "scenario_schema_migration_required:"
+            f"expected={ARTIFACT_SCHEMA_VERSION}:actual={payload.get('schema_version')}"
+        )
     rows = payload.get("scenarios", [])
     if not isinstance(rows, list):
         raise ValueError("scenario_rows_required")
@@ -345,6 +354,161 @@ def _load_scenarios(path: Path, split: str) -> list[dict[str, Any]]:
     if any(str(row.get("split", "")) != split for row in scenarios):
         raise ValueError(f"mixed_scenario_split:{split}")
     return scenarios
+
+
+def _legacy_output_projection_default(contract: dict[str, Any]) -> dict[str, Any]:
+    """A v1 snapshot without literal projection has the unchanged empty default.
+
+    Only this additive field is normalized. Nonempty current projections and
+    all original fields remain subject to exact snapshot comparison.
+    """
+    if isinstance(contract, dict) and contract.get("version") == "1.0" and "output_projection" not in contract:
+        return {**contract, "output_projection": []}
+    return contract
+
+
+def _compatible_added_literal_dimensions(
+    scenario: dict[str, Any], stored: dict[str, Any], current: dict[str, Any],
+) -> bool:
+    """Allow serialized snapshots to gain independently checked field metadata.
+
+    This is snapshot compatibility only. Every old requirement remains exact;
+    the unchanged reference must additionally satisfy the full current contract.
+    It supplies no live-answer or independent correctness assessment.
+    """
+    stored_other = {k: v for k, v in _legacy_output_projection_default(stored).items() if k != "required_literals"}
+    current_other = {k: v for k, v in current.items() if k != "required_literals"}
+    if stored_other != current_other:
+        return False
+    old_literals = stored.get("required_literals", [])
+    new_literals = current.get("required_literals", [])
+    if not isinstance(old_literals, list) or not isinstance(new_literals, list):
+        return False
+    old_position = 0
+    added = []
+    for literal in new_literals:
+        if old_position < len(old_literals) and literal == old_literals[old_position]:
+            old_position += 1
+        else:
+            added.append(literal)
+    if old_position != len(old_literals) or not added:
+        return False
+    if any(not isinstance(item, dict) or set(item) != {"kind", "required", "source", "value"}
+           or item["kind"] != "literal_dimension" or item["required"] is not True
+           or item["source"] != "analyst_text" or not isinstance(item["value"], str)
+           or not item["value"] for item in added):
+        return False
+    try:
+        coverage = evaluate_semantic_coverage(
+            question=str(scenario.get("question", "")),
+            analytical_plan=scenario.get("reference_plan", {}),
+            query_args=_query_args(scenario, str(scenario.get("reference_spl", ""))),
+            requirement_contract=current,
+        )
+    except Exception:
+        return False
+    return bool(coverage.get("passed"))
+
+
+def _scenario_expectation_findings(scenario: dict[str, Any]) -> list[str]:
+    """Validate independent fixture expectations before scoring a candidate."""
+    from analyst_requirements import build_analyst_requirement_contract
+
+    findings: list[str] = []
+    plan = scenario.get("reference_plan", {})
+    plan = plan if isinstance(plan, dict) else {}
+    analysis = plan.get("analysis", {}) if isinstance(plan.get("analysis"), dict) else {}
+    expected = scenario.get("expected_semantics", {})
+    expected = expected if isinstance(expected, dict) else {}
+    constraints = scenario.get("expected_constraints", {})
+    constraints = constraints if isinstance(constraints, dict) else {}
+    stored_contract = _legacy_output_projection_default(scenario.get("analyst_requirement_contract", {}))
+    current_contract = build_analyst_requirement_contract(
+        str(scenario.get("question", ""))
+    ).to_dict()
+    if stored_contract != current_contract and not _compatible_added_literal_dimensions(
+        scenario, stored_contract, current_contract,
+    ):
+        findings.append("requirement_contract_snapshot_mismatch")
+    if list(expected.get("dimensions", [])) != list(analysis.get("dimensions", [])):
+        findings.append("expected_dimensions_mismatch")
+    if list(expected.get("output_fields", [])) != list(analysis.get("output_fields", [])):
+        findings.append("expected_output_fields_mismatch")
+    expected_measures = [
+        (
+            str(item.get("function", "")),
+            str(item.get("field", "")),
+            str(item.get("name", "")),
+        )
+        for item in expected.get("measures", [])
+        if isinstance(item, dict)
+    ]
+    plan_measures = [
+        (
+            str(item.get("function", "")),
+            str(item.get("field", "")),
+            str(item.get("name", "")),
+        )
+        for item in analysis.get("measures", [])
+        if isinstance(item, dict)
+    ]
+    if expected_measures != plan_measures:
+        findings.append("expected_measures_mismatch")
+    family_contract = expected.get("family_contract", {})
+    family_contract = family_contract if isinstance(family_contract, dict) else {}
+    if [item[0] for item in plan_measures] != list(
+        family_contract.get("measure_functions", [])
+    ):
+        findings.append("family_measure_contract_mismatch")
+    for contract_key, analysis_key in (
+        ("time_bin", "time_bin"),
+        ("ratio", "ratios"),
+        ("intersection", "intersections"),
+        ("ranking", "ranking"),
+        ("post_aggregation_threshold", "post_aggregation_predicates"),
+    ):
+        expected_present = bool(family_contract.get(contract_key, False))
+        actual_present = bool(analysis.get(analysis_key))
+        if expected_present != actual_present:
+            findings.append(f"family_{contract_key}_contract_mismatch")
+    if list(constraints.get("required_output_fields", [])) != list(
+        analysis.get("output_fields", [])
+    ):
+        findings.append("required_output_fields_mismatch")
+
+    forbidden = str(constraints.get("forbidden_platform", "")).strip().casefold()
+    selected_platforms = {
+        str(item.get("platform", "")).strip().casefold()
+        for item in constraints.get("dataset_platforms", [])
+        if isinstance(item, dict) and str(item.get("platform", "")).strip()
+    }
+    if forbidden and forbidden in selected_platforms:
+        findings.append(f"forbidden_platform_selected:{forbidden}")
+
+    delta = scenario.get("mutation_delta", {})
+    delta = delta if isinstance(delta, dict) else {}
+    delta_kind = str(delta.get("kind", ""))
+    execution = plan.get("execution", {}) if isinstance(plan.get("execution"), dict) else {}
+    locks = current_contract.get("dataset_locks", {})
+    locks = locks if isinstance(locks, dict) else {}
+    if delta_kind == "time_window_changed" and (
+        str(execution.get("earliest", "")) != str(delta.get("earliest", ""))
+        or str(execution.get("latest", "")) != str(delta.get("latest", ""))
+        or str(current_contract.get("time", {}).get("earliest", ""))
+        != str(delta.get("earliest", ""))
+    ):
+        findings.append("time_shift_delta_missing")
+    if delta_kind == "explicit_dataset_scope_removed" and (
+        locks.get("indexes") or locks.get("sourcetypes")
+    ):
+        findings.append("scope_removal_delta_missing")
+    if delta_kind == "platform_excluded" and forbidden != str(
+        delta.get("platform", "")
+    ).strip().casefold():
+        findings.append("platform_exclusion_delta_mismatch")
+    if not delta_kind:
+        findings.append("mutation_delta_missing")
+    return findings
 
 
 def _query_args(scenario: dict[str, Any], query: str) -> dict[str, Any]:
@@ -378,6 +542,8 @@ def _failure_class(findings: list[str]) -> str:
 
 def _static_result(scenario: dict[str, Any]) -> dict[str, Any]:
     findings: list[str] = []
+    expectation_findings = _scenario_expectation_findings(scenario)
+    findings.extend(f"benchmark_expectation:{item}" for item in expectation_findings)
     plan = scenario["reference_plan"]
     reference_spl = str(scenario["reference_spl"])
     try:
@@ -404,6 +570,7 @@ def _static_result(scenario: dict[str, Any]) -> dict[str, Any]:
             query_args=args,
             safety_ok=policy_ok,
             safety_reason=policy_reason,
+            requirement_contract=scenario.get("analyst_requirement_contract"),
         )
     except Exception as exc:
         coverage = {"passed": False, "score": 0.0, "error": f"{type(exc).__name__}:{exc}"}
@@ -421,6 +588,7 @@ def _static_result(scenario: dict[str, Any]) -> dict[str, Any]:
         "policy_ok": policy_ok,
         "dataset_routing_ok": dataset_ok,
         "semantic_coverage_passed": bool(coverage.get("passed")),
+        "mutation_expectation_passed": not expectation_findings,
         "semantic_coverage_score": float(
             coverage.get(
                 "static_score",
@@ -588,6 +756,8 @@ def _live_result(
 
     started = time.monotonic()
     findings: list[str] = []
+    expectation_findings = _scenario_expectation_findings(scenario)
+    findings.extend(f"benchmark_expectation:{item}" for item in expectation_findings)
     output: dict[str, Any] = {}
     candidate_plan: dict[str, Any] = {}
     reset_mcp_timeout_events()
@@ -761,6 +931,20 @@ def _live_result(
 
     if mode == "enforce" and source in {"", "legacy", "compatibility"}:
         findings.append(f"semantic_enforce_source_invalid:{source or 'missing'}")
+    candidate_validation = output.get("semantic_candidates", {})
+    candidate_validation = (
+        candidate_validation if isinstance(candidate_validation, dict) else {}
+    )
+    selected_validation = candidate_validation.get("selected_candidate", {})
+    selected_validation = (
+        selected_validation if isinstance(selected_validation, dict) else {}
+    )
+    parser_validation = selected_validation.get("parser_validation", {})
+    parser_validation = parser_validation if isinstance(parser_validation, dict) else {}
+    result_validation = selected_validation.get("live_evidence", {})
+    result_validation = result_validation if isinstance(result_validation, dict) else {}
+    repair_validation = candidate_validation.get("repair", {})
+    repair_validation = repair_validation if isinstance(repair_validation, dict) else {}
     return {
         "id": scenario["id"],
         "group_id": scenario["group_id"],
@@ -789,6 +973,7 @@ def _live_result(
         "dataset_routing_ok": routing_ok,
         "legacy_dataset_routing_ok": legacy_routing_ok,
         "semantic_coverage_passed": semantic_passed,
+        "mutation_expectation_passed": not expectation_findings,
         "semantic_coverage_score": float(
             coverage.get(
                 "static_score",
@@ -810,6 +995,26 @@ def _live_result(
             else []
         ),
         "query_budget": output.get("query_budget", {}),
+        "phase4_validation": {
+            "version": str(candidate_validation.get("version", "")),
+            "decision": str(selected_validation.get("validation_decision", "")),
+            "blocked": bool(candidate_validation.get("blocked")),
+            "parser_status": str(parser_validation.get("status", "not_reported")),
+            "parser_available": bool(parser_validation.get("available")),
+            "parser_passed": bool(parser_validation.get("passed")),
+            "result_status": str(result_validation.get("status", "not_reported")),
+            "result_passed": bool(result_validation.get("accepted")),
+            "expected_fields": list(result_validation.get("expected_fields", [])),
+            "missing_fields": list(result_validation.get("missing_fields", [])),
+            "zero_status": str(
+                (selected_validation.get("zero_classification", {}) or {}).get(
+                    "status", "not_applicable"
+                )
+            ),
+            "repair_eligible": bool(repair_validation.get("eligible")),
+            "repair_attempted": bool(repair_validation.get("attempted")),
+            "repair_applied": bool(repair_validation.get("applied")),
+        },
         "timeout_events": timeout_events,
     }
 
@@ -822,7 +1027,14 @@ def _mutation_retention(results: list[dict[str, Any]]) -> float:
     mutated = [row for row in results if row.get("mutation") != "base"]
     if not mutated:
         return 100.0
-    return _pct(sum(1 for row in mutated if row.get("passed")), len(mutated))
+    return _pct(
+        sum(
+            1
+            for row in mutated
+            if row.get("passed") and row.get("mutation_expectation_passed", True)
+        ),
+        len(mutated),
+    )
 
 
 def _aggregate(
@@ -892,6 +1104,56 @@ def _aggregate(
                 }
             )
         },
+    }
+    phase4_rows = [
+        row.get("phase4_validation", {})
+        for row in results
+        if isinstance(row.get("phase4_validation"), dict)
+        and str(row.get("phase4_validation", {}).get("version", ""))
+    ]
+    parser_available = [row for row in phase4_rows if row.get("parser_available")]
+    repair_attempted = [row for row in phase4_rows if row.get("repair_attempted")]
+    query_counts = [
+        int((row.get("query_budget", {}) or {}).get("used", 0) or 0)
+        for row in results
+        if isinstance(row.get("query_budget"), dict)
+    ]
+    summary["phase4_validation"] = {
+        "reported_count": len(phase4_rows),
+        "parser_available_count": len(parser_available),
+        "parser_pass_rate_pct": _pct(
+            sum(1 for row in parser_available if row.get("parser_passed")),
+            len(parser_available),
+        ),
+        "parser_unavailable_count": sum(
+            1 for row in phase4_rows if row.get("parser_status") == "SPL_PARSE_UNAVAILABLE"
+        ),
+        "result_schema_pass_rate_pct": _pct(
+            sum(1 for row in phase4_rows if row.get("result_passed")),
+            len(phase4_rows),
+        ),
+        "repair_attempt_count": len(repair_attempted),
+        "repair_success_rate_pct": _pct(
+            sum(1 for row in repair_attempted if row.get("repair_applied")),
+            len(repair_attempted),
+        ),
+        "blocked_bad_candidate_count": sum(
+            1 for row in phase4_rows if row.get("blocked")
+        ),
+        "zero_classifications": {
+            status: sum(1 for row in phase4_rows if row.get("zero_status") == status)
+            for status in sorted(
+                {
+                    str(row.get("zero_status"))
+                    for row in phase4_rows
+                    if str(row.get("zero_status", ""))
+                }
+            )
+        },
+        "average_query_executions": (
+            round(statistics.mean(query_counts), 3) if query_counts else 0.0
+        ),
+        "maximum_query_executions": max(query_counts, default=0),
     }
     gates = {
         "routing_accuracy_at_least_95": summary["routing_accuracy_pct"] >= 95.0,

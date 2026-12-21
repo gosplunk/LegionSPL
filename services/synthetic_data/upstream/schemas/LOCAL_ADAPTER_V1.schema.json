@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:legionlab:local-adapter:1",
+  "title": "LegionLab local compatibility envelope; NOT the shared SPLJudge contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "benchmark_use_class",
+    "data_family_id",
+    "difficulty",
+    "environment",
+    "events",
+    "fixture_hash",
+    "generator_version",
+    "mutations",
+    "operation",
+    "oracle",
+    "oracle_hash",
+    "provenance",
+    "reference_spl",
+    "request",
+    "required_output",
+    "scenario_id",
+    "schema_version",
+    "seed",
+    "typed_field_contract"
+  ],
+  "properties": {
+    "seed": {
+      "type": "string"
+    },
+    "oracle_hash": {
+      "type": "string"
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "environment": {
+      "type": "object"
+    },
+    "required_output": {
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "legionlab.local-adapter/1"
+    },
+    "mutations": {
+      "type": "array"
+    },
+    "benchmark_use_class": {
+      "enum": [
+        "TRAINING_GENERATION",
+        "DEVELOPMENT",
+        "PROMOTION",
+        "CONFIRMATION",
+        "DISPOSABLE_QUALIFICATION"
+      ]
+    },
+    "data_family_id": {
+      "type": "string"
+    },
+    "typed_field_contract": {
+      "type": "object"
+    },
+    "scenario_id": {
+      "type": "string"
+    },
+    "fixture_hash": {
+      "type": "string"
+    },
+    "oracle": {
+      "type": "array"
+    },
+    "difficulty": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "request": {
+      "type": "string"
+    },
+    "reference_spl": {
+      "type": "string"
+    },
+    "generator_version": {
+      "type": "string"
+    },
+    "operation": {
+      "type": "object"
+    },
+    "events": {
+      "type": "array"
+    }
+  }
+}

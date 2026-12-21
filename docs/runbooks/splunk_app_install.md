@@ -22,13 +22,13 @@ sudo -u splunk /opt/splunk/bin/splunk restart
 ## Verify
 
 1. Open http://127.0.0.1:8000
-2. Apps → A.G.E.N.T. Smith → Investigate
-3. Confirm iframe loads agtsmith sidecar at `127.0.0.1:8787`
+2. Apps → Legion → Investigate
+3. Confirm iframe loads Legion sidecar at `127.0.0.1:8787`
 
 ## Prerequisites
 
 - `Splunk_MCP_Server` app enabled
-- agtsmith sidecar running (`make docker-deploy-up`)
+- Legion sidecar running (`make docker-deploy-up`)
 - MCP bearer token configured in sidecar `config/ui.env` (not in Splunk app `default/`)
 
 ## Troubleshooting

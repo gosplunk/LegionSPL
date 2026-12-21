@@ -1,0 +1,32 @@
+[Unit]
+Description=LegionSPL SPL QLoRA Model Lab controller
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=operator
+Group=devshare
+WorkingDirectory=/home/operator/LegionSPL
+EnvironmentFile=/home/operator/LegionSPL/config/ui.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+# API-only. Add --execute only after worker/native trust is verified.
+ExecStart=/home/operator/LegionSPL/.venv/bin/python -m spl_qlora_model_lab --db /home/operator/LegionSPL/artifacts/model_lab/ledger.sqlite3 serve --port 8798
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/operator/LegionSPL/artifacts/model_lab
+CPUQuota=75%
+MemoryMax=512M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

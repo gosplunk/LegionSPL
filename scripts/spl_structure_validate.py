@@ -8,6 +8,7 @@ from typing import Any
 
 from environment_profile import load_environment_profile
 from sourcetype_cards import load_cards
+from query_policy import forbidden_query_command, initial_query_command
 
 
 def _profile_sourcetypes(profile: dict[str, Any]) -> set[str]:
@@ -40,15 +41,18 @@ def validate_structure(
     text = " ".join(str(query or "").split())
     if not text:
         return False, "empty_query"
-    if not text.lower().startswith("search "):
+    if forbidden_query_command(text):
+        return False, "blocked_command"
+    command, leading_separator = initial_query_command(text)
+    if command != "search" and not (command == "tstats" and leading_separator):
         return False, "must_start_with_search"
     lowered = text.lower()
-    if re.search(r"\b(collect|sendalert|outputlookup|delete)\b", lowered):
-        return False, "blocked_command"
     if "xmlwineventlog" in lowered and any(x in lowered for x in ("auth.log", "linux_secure", "syslog")):
         cross_platform = intent.lower() in {
             "failed_login_activity",
             "cross_platform_auth_failures",
+            "successful_login_activity",
+            "cross_platform_auth_successes",
         } or ("windows" in question.lower() and "linux" in question.lower()) or "| append" in lowered
         if not cross_platform:
             return False, "platform_mix_windows_linux"
@@ -58,7 +62,11 @@ def validate_structure(
     if sourcetypes and known:
         for st in sourcetypes:
             if st.lower() not in known:
-                return False, f"invented_sourcetype:{st}"
+                # Cached profile/cards are not a complete inventory. Absence
+                # cannot establish that either the user or model invented a
+                # dataset, and it is not evidence of an unsafe command.
+                origin = "explicit_request" if st in extract_sourcetypes(question) else "candidate"
+                return False, f"unverified_sourcetype:{origin}:{st}"
     if intent.lower() in {"failed_logins", "authentication_failures"}:
         if "xmlwineventlog" in lowered and "eventcode=4625" not in lowered.replace(" ", ""):
             return False, "windows_failed_login_missing_eventcode"
@@ -76,7 +84,7 @@ def structure_score_penalty(query: str, *, intent: str = "", question: str = "")
     ok, reason = validate_structure(query, intent=intent, question=question)
     if ok:
         return 0.0
-    if reason.startswith("invented_sourcetype"):
+    if reason.startswith(("invented_sourcetype", "unverified_sourcetype")):
         return 25.0
     if reason.startswith("platform_mix"):
         return 20.0

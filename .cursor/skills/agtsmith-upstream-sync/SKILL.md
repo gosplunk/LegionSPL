@@ -11,7 +11,7 @@ description: >-
 ## Remotes
 
 ```bash
-git remote add upstream https://github.com/gosplunk/agtsmith.git  # once
+git remote add upstream https://github.com/gosplunk/LegionSPL.git  # once
 git fetch upstream
 git rebase upstream/main
 ```

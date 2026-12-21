@@ -1,0 +1,25 @@
+{
+  "node": {
+    "id": "gaming-pc",
+    "display_name": "Gaming PC",
+    "listen_host": "127.0.0.1",
+    "listen_port": 11435
+  },
+  "auth": {
+    "token": "replace-with-a-random-token-of-at-least-24-characters"
+  },
+  "ollama": {
+    "url": "http://127.0.0.1:11434"
+  },
+  "telemetry": {
+    "gpu": "auto",
+    "cpu": "auto",
+    "logs": "auto",
+    "systemd_unit": "ollama.service",
+    "docker_container": "ollama"
+  },
+  "tls": {
+    "cert": "",
+    "key": ""
+  }
+}

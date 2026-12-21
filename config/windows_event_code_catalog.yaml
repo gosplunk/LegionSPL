@@ -7,6 +7,7 @@ tier: 1
 entries:
   - event_codes: ["4625"]
     name: "Failed Logon"
+    authentication_outcome: failure
     channel: Security
     intent: windows_auth_failures
     mitre: ["T1110"]
@@ -22,6 +23,7 @@ entries:
 
   - event_codes: ["4624"]
     name: "Successful Logon"
+    authentication_outcome: success
     channel: Security
     intent: windows_successful_logons
     mitre: ["T1078"]

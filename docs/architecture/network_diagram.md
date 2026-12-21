@@ -4,7 +4,7 @@ This document is the topology view. It is intentionally short. Read it when you 
 
 ```mermaid
 flowchart LR
-    U[Analyst Browser] --> UI[A.G.E.N.T. Smith Web UI]
+    U[Analyst Browser] --> UI[Legion Web UI]
     UI --> CTRL[Linux Controller Host]
     CTRL --> EDGE[Optional Edge Helper]
     EDGE --> OLL[Windows Ollama Host]

@@ -137,7 +137,7 @@ class PostExecutionDiagnosticsTests(unittest.TestCase):
         mock_diag,
         mock_run,
     ) -> None:
-        def diag_result(_query, *, tool_args, label, query_budget=None):
+        def diag_result(_query, *, tool_args, label, query_budget=None, analyst_question=None):
             ok = label in {"base_events", "extraction_fallback_probe"}
             return {
                 "label": label,
@@ -176,10 +176,9 @@ class PostExecutionDiagnosticsTests(unittest.TestCase):
                 ],
             },
         )
-        self.assertTrue(out["retry_applied"])
-        self.assertEqual(out["retry_reason"], "extraction_fallback_succeeded")
-        retry_query = out["retry_plan"]["tool_args"]["query"]
-        self.assertIn("| rex field=_raw", retry_query)
+        self.assertFalse(out["retry_applied"])
+        self.assertEqual(out["retry_plan"], {})
+        self.assertIn("| rex field=_raw", mock_diag.call_args_list[-1].args[0])
         self.assertEqual(
             [call.kwargs["label"] for call in mock_diag.call_args_list],
             ["base_events", "required_native_fields", "extraction_fallback_probe"],

@@ -45,6 +45,11 @@ class SplDomainKnowledgeTests(unittest.TestCase):
         matches = match_patterns(question, intent="top_indexes")
         self.assertTrue(matches)
         self.assertIn(matches[0][0].id, {"index_volume_ranking", "template_top_indexes"})
+        resolution = resolve_domain_knowledge(question, intent="top_indexes")
+        self.assertIsNotNone(resolution)
+        assert resolution is not None
+        self.assertTrue(resolution.query.lower().startswith("| tstats "))
+        self.assertIn("not index=_*", resolution.query.lower())
 
     def test_internal_health_scopes_internal_index(self) -> None:
         question = "Show Splunk internal sourcetype volume in the last 24 hours"

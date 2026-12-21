@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import copy
+import re
 
 from typing import Any, Literal
 
@@ -34,6 +35,10 @@ MULTI_MODEL_NODE_PROGRESS: dict[str, dict[str, Any]] = {
         "label": "Planning investigation approach...",
         "note": "The planner is interpreting intent and building a bounded search plan.",
     },
+    "environment_grouped_count": {
+        "pct": 60, "title": "Verify and count events", "label": "Checking the selected population...",
+        "note": "Splunk verifies the mapped fields and counts events within the original window.",
+    },
     "field_bind": {
         "pct": 30,
         "title": "Field binding",
@@ -52,6 +57,12 @@ MULTI_MODEL_NODE_PROGRESS: dict[str, dict[str, Any]] = {
         "label": "Verifying native fields...",
         "note": "Index-scoped live evidence determines whether native fields, spath, or rex should be used.",
     },
+    "discovery_step": {
+        "pct": 34,
+        "title": "Source discovery",
+        "label": "Testing the next source-evidence question...",
+        "note": "One permitted bounded probe resolves an explicit uncertainty; retained evidence determines whether another action is useful.",
+    },
     "domain_knowledge": {
         "pct": 35,
         "title": "Domain knowledge",
@@ -60,14 +71,20 @@ MULTI_MODEL_NODE_PROGRESS: dict[str, dict[str, Any]] = {
     },
     "writer": {
         "pct": 36,
-        "title": "SPL drafting",
-        "label": "Drafting SPL query...",
+        "title": "Build SPL",
+        "label": "Building SPL...",
         "note": (
             "Before drafting, the plan is grounded to real indexes/sourcetypes: keyword scoring "
             "blends with semantic embedding retrieval (nomic-embed-text), optionally enriched by a "
             "lightweight edge classifier hint. The writer then turns the grounded plan into "
             "read-only Splunk SPL or MCP tool args."
         ),
+    },
+    "regex_extraction": {
+        "pct": 40,
+        "title": "Regex Extraction",
+        "label": "Validating Regex SME extraction...",
+        "note": "The Regex SME generates typed extraction patterns; deterministic validation and assembly complete before final SPL validation.",
     },
     "spl_validate": {
         "pct": 42,
@@ -173,15 +190,22 @@ MULTI_MODEL_NODE_PROGRESS: dict[str, dict[str, Any]] = {
     },
 }
 
+# The runtime rail condenses the separate specialist nodes into one visible stage.
+REGEX_GRAPH_NODES: tuple[str, ...] = (
+    "detect_regex_slots", "resolve_regex_sme", "generate_regex", "validate_regex", "assemble_regex_slots",
+)
 # stage_logs entries use slightly different stage ids than graph node names.
 MULTI_MODEL_STAGE_LOG_PROGRESS: dict[str, dict[str, Any]] = {
     "guardrail": MULTI_MODEL_NODE_PROGRESS["guardrail"],
     "planner": MULTI_MODEL_NODE_PROGRESS["planner"],
+    "environment_grouped_count": MULTI_MODEL_NODE_PROGRESS["environment_grouped_count"],
     "field_bind": MULTI_MODEL_NODE_PROGRESS["field_bind"],
     "field_discovery": MULTI_MODEL_NODE_PROGRESS["field_discovery"],
     "field_strategy": MULTI_MODEL_NODE_PROGRESS["field_strategy"],
+    "discovery_step": MULTI_MODEL_NODE_PROGRESS["discovery_step"],
     "domain_knowledge": MULTI_MODEL_NODE_PROGRESS["domain_knowledge"],
     "writer": MULTI_MODEL_NODE_PROGRESS["writer"],
+    "regex_extraction": MULTI_MODEL_NODE_PROGRESS["regex_extraction"],
     "spl_validate": MULTI_MODEL_NODE_PROGRESS["spl_validate"],
     "reviewer": MULTI_MODEL_NODE_PROGRESS["security_review"],
     "peer_review_1": MULTI_MODEL_NODE_PROGRESS["peer_review"],
@@ -226,6 +250,8 @@ def _normalize_progress(entry: dict[str, Any] | None) -> dict[str, Any]:
 
 def progress_for_multi_model_node(node_id: str) -> dict[str, Any]:
     key = str(node_id or "").strip()
+    if key in REGEX_GRAPH_NODES:
+        key = "regex_extraction"
     return _normalize_progress(MULTI_MODEL_NODE_PROGRESS.get(key))
 
 
@@ -364,6 +390,7 @@ _SECURITY_QUESTION_PHRASES: tuple[str, ...] = (
     "failed logon",
     "auth failure",
     "authentication failure",
+    "failed authentication",
     "brute force",
     "credential access",
     "privilege escalation",
@@ -380,6 +407,19 @@ _SECURITY_QUESTION_PHRASES: tuple[str, ...] = (
 )
 
 
+def _is_event_record_request(question: str) -> bool:
+    """A leading record population is different from inventory with records."""
+    match = re.match(
+        r"(?i)^(?:please\s+)?(?:in\s+(?:the\s+)?(?:historical\s+)?[A-Za-z0-9_.:-]+\s+dataset,\s*)?"
+        r"(?:show|find|list|return)\s+(?:(?:first|up\s+to)\s+[1-9]\d*\s+)?"
+        r"((?:[A-Za-z][\w-]*\s+){0,4})(?:events|records)\b", str(question).strip(),
+    )
+    inventory_objects = {"index", "indexes", "indices", "sourcetype", "sourcetypes",
+                         "count", "counts", "number", "tally", "statistics", "stats",
+                         "volume", "volumes", "inventory"}
+    return bool(match and not (set(match.group(1).casefold().split()) & inventory_objects))
+
+
 def is_inventory_question(question: str) -> bool:
     """Detect index/metadata/inventory questions from analyst wording alone."""
     q = str(question or "").strip().lower()
@@ -387,6 +427,10 @@ def is_inventory_question(question: str) -> bool:
         return False
     if any(phrase in q for phrase in _INVENTORY_INDEX_PHRASES):
         return True
+    # "Show events in index=..." requests records. The phrase "events in"
+    # alone is not evidence of inventory, even with a literal dataset clause.
+    if _is_event_record_request(q):
+        return False
     # "index"/"indexes" substring check plus typo tolerance (e.g. "idexes", "indexs")
     # so misspelled inventory questions ("which idexes do I have access to?") are
     # still recognized instead of falling through to a security/auth classification.
@@ -417,7 +461,8 @@ def is_security_question(question: str) -> bool:
         return True
     if "logon" in q and any(term in q for term in ("fail", "failed", "failure", "invalid", "denied")):
         return True
-    return False
+    from spl_summary_authority import requests_security_interpretation
+    return requests_security_interpretation(question)
 
 
 def _intent_profile(intent: str) -> ReviewProfile | None:
@@ -436,13 +481,46 @@ def classify_review_profile(
     *,
     template_intent: str | None = None,
     planner_intent: str | None = None,
+    requirement_contract: dict[str, Any] | None = None,
 ) -> ReviewProfile:
     """Classify investigation review profile (metadata / operational / security).
 
-    Priority: template intent → pattern rules → planner intent fallback.
-    Template grounding overrides a mismatched planner intent.
+    Priority: explicit event analysis → template intent → pattern rules → planner intent.
+    Inventory fallback templates cannot turn event analysis into inventory.
     """
+    q = str(question or "").strip()
+    # Complete ingest-owned record intent outranks a contradictory metadata
+    # proposal. This changes review relevance only, never source/query authority.
+    contract=requirement_contract if isinstance(requirement_contract,dict) else {}
+    if any(d.get("kind") == "rex" for d in contract.get("derivations", [])):
+        return "security" if is_security_question(q) else "operational"
+    population=contract.get('population_authority') or {}
+    import hashlib
+    if (population.get('question_sha256')==hashlib.sha256(q.encode()).hexdigest()
+            and (population.get('native_event_population_complete') is True
+                 or any(item.get('kind')=='raw_search_term' and item.get('required',True)
+                        for item in contract.get('required_literals',[])))):
+        return 'security' if is_security_question(q) else 'operational'
+    # A fallback inventory template is an implementation choice, not authority
+    # to turn an explicit numeric analysis into metadata-only evidence review.
+    numeric_analysis = re.match(
+        r"(?i)^(?:please\s+)?(?:(?:show|return|calculate)\s+(?:the\s+)?)?"
+        r"(?:sum|average|avg|minimum|min|maximum|max)(?:\s+of)?\s+[A-Za-z_][\w.]*\b",
+        q,
+    )
+    if numeric_analysis and not is_inventory_question(q):
+        return "security" if is_security_question(q) else "operational"
     template_profile = _intent_profile(template_intent or "")
+    if template_profile == "metadata" and not is_inventory_question(q):
+        from semantic_coverage_concepts import requested_concept
+        concept = requested_concept(q)
+        # The leading object must be event records, not indexes/sourcetypes
+        # that happen to have events. Literal source clauses later in the
+        # question constrain a population; they do not request inventory.
+        if concept or _is_event_record_request(q):
+            return ("security" if is_security_question(q)
+                    or (concept and concept.concept_id == "AUTHENTICATION_ACTIVITY")
+                    else "operational")
     if template_profile is not None:
         return template_profile
 
@@ -499,7 +577,8 @@ JOURNEY_UI_STEPS: list[dict[str, str]] = [
     {"node": "field_discovery", "label": "Field Discovery"},
     {"node": "field_strategy", "label": "Field Strategy"},
     {"node": "domain_knowledge", "label": "Domain Knowledge"},
-    {"node": "writer", "label": "SPL Writer"},
+    {"node": "writer", "label": "Build SPL"},
+    {"node": "regex_extraction", "label": "Regex Extraction"},
     {"node": "spl_validate", "label": "SPL Validate"},
     {"node": "security_review", "label": "Security Review"},
     {"node": "peer_review", "label": "Peer Review 1"},
@@ -521,7 +600,8 @@ PLAYBOOK_NODES: list[dict[str, Any]] = [
     {"node": "ingest_question", "label": "Ingest", "kind": "linear"},
     {"node": "guardrail", "label": "Guardrail", "kind": "linear"},
     {"node": "planner", "label": "Planner", "kind": "linear"},
-    {"node": "writer", "label": "SPL Writer", "kind": "linear"},
+    {"node": "writer", "label": "Build SPL", "kind": "linear"},
+    {"node": "regex_extraction", "label": "Regex Extraction", "kind": "linear"},
     {
         "kind": "branch",
         "branch_id": "writer_route",
@@ -560,6 +640,7 @@ PLAYBOOK_NODE_ORDER: list[str] = [
     "field_strategy",
     "domain_knowledge",
     "writer",
+    "regex_extraction",
     "spl_validate",
     "security_review",
     "peer_review",
@@ -587,7 +668,8 @@ PLAYBOOK_FLOW_NODES: list[dict[str, Any]] = [
     {"id": "field_discovery", "label": "Field Discovery", "kind": "process"},
     {"id": "field_strategy", "label": "Field Strategy", "kind": "process"},
     {"id": "domain_knowledge", "label": "Domain Knowledge", "kind": "process"},
-    {"id": "writer", "label": "SPL Writer", "kind": "process"},
+    {"id": "writer", "label": "Build SPL", "kind": "process"},
+    {"id": "regex_extraction", "label": "Regex Extraction", "kind": "process"},
     {"id": "dec_writer", "label": "Review profile?", "kind": "decision"},
     {
         "id": "spl_validate",
@@ -742,6 +824,7 @@ PLAYBOOK_PHASES: list[dict[str, Any]] = [
             "field_strategy",
             "domain_knowledge",
             "writer",
+            "regex_extraction",
         ],
     },
     {
@@ -820,6 +903,7 @@ PLAYBOOK_NODE_BRANCH: dict[str, str] = {
     "field_strategy": "trunk",
     "domain_knowledge": "trunk",
     "writer": "trunk",
+    "regex_extraction": "trunk",
     "dec_writer": "gate",
     "spl_validate": "operational",
     "security_review": "security",
@@ -878,6 +962,7 @@ def _build_swimlane_layout() -> dict[str, dict[str, int]]:
         "field_strategy": {"x": LANE_CORE_X, "y": BUS_FIELD_STRATEGY_Y},
         "domain_knowledge": {"x": LANE_CORE_X, "y": BUS_DOMAIN_KNOWLEDGE_Y},
         "writer": {"x": LANE_CORE_X, "y": BUS_WRITER_Y},
+        "regex_extraction": {"x": LANE_OP_X, "y": BUS_WRITER_Y},
         "dec_writer": {"x": LANE_CORE_X, "y": BUS_PROFILE_GATE_Y},
     }
     layout["spl_validate"] = {"x": LANE_OP_X, "y": BUS_PROFILE_Y}
@@ -919,7 +1004,8 @@ PLAYBOOK_TIMING_SOURCE: dict[str, str] = {
     "field_strategy": "field_strategy",
     "domain_knowledge": "domain_knowledge",
     "writer": "writer",
-    "dec_writer": "writer",
+    "regex_extraction": "regex_extraction",
+    "dec_writer": "regex_extraction",
     "spl_validate": "spl_validate",
     "security_review": "security_review",
     "dec_security": "security_review",
@@ -1072,12 +1158,14 @@ def _build_swimlane_edges(layout: dict[str, dict[str, int]]) -> list[dict[str, A
         _edge(layout, "field_discovery", "field_strategy"),
         _edge(layout, "field_strategy", "domain_knowledge"),
         _edge(layout, "domain_knowledge", "writer"),
+        _edge(layout, "writer", "regex_extraction", anchor_from="right", anchor_to="left"),
         _edge(
             layout,
-            "writer",
+            "regex_extraction",
             "dec_writer",
             anchor_from="bottom",
-            anchor_to="top",
+            anchor_to="right",
+            waypoints=[{"x": LANE_OP_X, "y": BUS_PROFILE_GATE_Y}],
         ),
         _edge(
             layout,
@@ -1354,7 +1442,7 @@ PLAYBOOK_EDGES: list[dict[str, Any]] = _build_swimlane_edges(PLAYBOOK_LAYOUT)
 # Visual decision gates map to LangGraph conditional source nodes for topology checks.
 PLAYBOOK_DECISION_SOURCES: dict[str, str] = {
     "dec_guardrail": "guardrail",
-    "dec_writer": "writer",
+    "dec_writer": "regex_extraction",
     "dec_security": "security_review",
     "dec_validate": "validate_final_plan",
     "dec_evidence": "post_execution",
@@ -1363,7 +1451,7 @@ PLAYBOOK_DECISION_SOURCES: dict[str, str] = {
 # Edges that exist only for visual grouping (process -> its decision diamond).
 PLAYBOOK_VISUAL_TRUNK_EDGES: set[tuple[str, str]] = {
     ("guardrail", "dec_guardrail"),
-    ("writer", "dec_writer"),
+    ("regex_extraction", "dec_writer"),
     ("security_review", "dec_security"),
     ("validate_final_plan", "dec_validate"),
     ("post_execution", "dec_evidence"),
@@ -1381,9 +1469,10 @@ def playbook_topology_from_build_graph() -> list[dict[str, Any]]:
         {"from": "field_discovery", "to": "field_strategy", "branch": "trunk"},
         {"from": "field_strategy", "to": "domain_knowledge", "branch": "trunk"},
         {"from": "domain_knowledge", "to": "writer", "branch": "trunk"},
-        {"from": "writer", "to": "spl_validate", "label": "Operational", "branch": "operational", "profiles": ["operational"]},
-        {"from": "writer", "to": "validate_final_plan", "label": "Metadata", "branch": "metadata", "profiles": ["metadata"]},
-        {"from": "writer", "to": "security_review", "label": "Security", "branch": "security", "profiles": ["security"]},
+        {"from": "writer", "to": "regex_extraction", "branch": "trunk"},
+        {"from": "regex_extraction", "to": "spl_validate", "label": "Operational", "branch": "operational", "profiles": ["operational"]},
+        {"from": "regex_extraction", "to": "validate_final_plan", "label": "Metadata", "branch": "metadata", "profiles": ["metadata"]},
+        {"from": "regex_extraction", "to": "security_review", "label": "Security", "branch": "security", "profiles": ["security"]},
         {"from": "spl_validate", "to": "validate_final_plan", "branch": "operational", "profiles": ["operational"]},
         {"from": "security_review", "to": "validate_final_plan", "label": "Approved", "branch": "security", "profiles": ["security"]},
         {"from": "security_review", "to": "peer_review", "label": "Peer review", "branch": "security", "profiles": ["security"]},
@@ -1496,6 +1585,7 @@ PLAYBOOK_NODE_ICONS: dict[str, str] = {
     "field_strategy": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z",
     "domain_knowledge": "M12 3L2 8.5l10 5.5 8.5-4.68V17h2V8.5L12 3zM6 13.18v4.34L12 21l6-3.48v-4.34L12 16.5l-6-3.32z",
     "writer": "M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z",
+    "regex_extraction": "M9 3H5v18h4v-2H7V5h2V3zm6 0v2h2v14h-2v2h4V3h-4zM10 9h4v6h-4z",
     "dec_writer": "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
     "spl_validate": "M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C8.01 14 6 11.99 6 9.5S8.01 5 10.5 5 15 7.01 15 9.5 12.99 14 10.5 14z",
     "security_review": "M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z",
@@ -1595,6 +1685,7 @@ JOURNEY_TIMING_MS_KEYS: dict[str, list[str]] = {
     "field_strategy": ["field_strategy"],
     "domain_knowledge": ["domain_knowledge"],
     "writer": ["writer"],
+    "regex_extraction": ["regex_extraction", *REGEX_GRAPH_NODES],
     "spl_validate": ["spl_validate"],
     "security_review": ["security_review"],
     "peer_review": ["peer_review_1"],
@@ -1625,8 +1716,15 @@ NODE_ACTIVE_ROLE: dict[str, str] = {
     "field_bind": "grounding",
     "field_discovery": "",
     "field_strategy": "",
+    "discovery_step": "",
     "domain_knowledge": "",
     "writer": "writer",
+    "regex_extraction": "regex_sme",
+    "detect_regex_slots": "",
+    "resolve_regex_sme": "",
+    "generate_regex": "regex_sme",
+    "validate_regex": "",
+    "assemble_regex_slots": "",
     "spl_validate": "analyst",
     "security_review": "security",
     "peer_review": "peers",
@@ -1711,10 +1809,17 @@ WORKFLOW_STAGE_TO_JOURNEY_NODE: dict[str, str] = {
     "field_bind": "field_bind",
     "field_discovery": "field_discovery",
     "field_strategy": "field_strategy",
+    "discovery_step": "field_strategy",
     "domain_knowledge": "domain_knowledge",
     "query_writer": "writer",
     "writer": "writer",
     "spl_writer": "writer",
+    "regex_extraction": "regex_extraction",
+    "detect_regex_slots": "regex_extraction",
+    "resolve_regex_sme": "regex_extraction",
+    "generate_regex": "regex_extraction",
+    "validate_regex": "regex_extraction",
+    "assemble_regex_slots": "regex_extraction",
     "spl_validate": "spl_validate",
     "security_reviewer": "security_review",
     "reviewer": "security_review",
@@ -1769,6 +1874,9 @@ GRAPH_NODE_DURATION_FIELDS: dict[str, str] = {
     "summarize": "summarize_duration_ms",
     "finalize": "finalize_duration_ms",
 }
+
+for _regex_node in REGEX_GRAPH_NODES:
+    GRAPH_NODE_DURATION_FIELDS[_regex_node] = _regex_node + "_duration_ms"
 
 
 def journey_node_for_graph_node(node_id: str) -> str:
@@ -1909,6 +2017,7 @@ MCP_DETERMINISTIC_JOURNEY_SKIP: frozenset[str] = frozenset(
         "field_discovery",
         "field_strategy",
         "domain_knowledge",
+        "regex_extraction",
         "spl_validate",
         "security_review",
         "peer_review",
@@ -1991,6 +2100,11 @@ def journey_rail_state_from_result(
     profile = str(result.get("review_profile", "")).strip()
     for node in skipped_nodes_for_profile(profile):
         skipped.add(node)
+    regex_used = bool(result.get("regex_needed") or result.get("regex_slots") or result.get("regex_results"))
+    if isinstance(stage_logs, list):
+        regex_used = regex_used or any(isinstance(entry, dict) and entry.get("stage") == "regex_extraction" for entry in stage_logs)
+    if not regex_used:
+        skipped.add("regex_extraction")
     if packaging_skipped:
         skipped.add("package_response")
 

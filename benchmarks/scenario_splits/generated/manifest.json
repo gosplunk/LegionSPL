@@ -1,8 +1,19 @@
 {
+  "analyst_requirement_version": "1.0",
+  "analytical_plan_version": "1.1",
   "artifacts": {
-    "dev": "dev.json",
-    "holdout": "holdout.json",
-    "train": "train.json"
+    "dev": {
+      "path": "dev.json",
+      "persistence": "checked_in"
+    },
+    "holdout": {
+      "path": "holdout.json",
+      "persistence": "ephemeral_ignored"
+    },
+    "train": {
+      "path": "train.json",
+      "persistence": "checked_in"
+    }
   },
   "assignment": {
     "dev_percent": 15,
@@ -28,7 +39,7 @@
     "time_bin_anomaly",
     "top_n_cardinality"
   ],
-  "generator_version": "1.0",
+  "generator_version": "2.0",
   "groups_by_split": {
     "dev": [
       "composition_3243b2796ac8d4a2",
@@ -105,11 +116,14 @@
   ],
   "protected_eval21_generation_input": false,
   "scenario_count": 324,
-  "schema_version": 1,
+  "scenario_evaluator_version": "2.0",
+  "schema_version": 2,
+  "semantic_coverage_version": "1.1",
   "source": {
-    "composition_library_sha256": "0c06a9d51ee956103a5e4df3d7defd4ed2cdff3b391bd7429289c42b7b2ba3b2",
+    "composition_library_sha256": "5af8a898531eee30df46456882382cf6da10b2ae5e23a896257be51adb9f8ee3",
     "profile_sha256": "16bd1ebefbede26de6ab320c975ce599d086bcbc4cc7293a5de618e927b8f34d"
   },
+  "spl_plan_compiler_version": "1.1",
   "split_counts": {
     "dev": 42,
     "holdout": 72,

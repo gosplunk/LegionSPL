@@ -1,0 +1,24 @@
+[Unit]
+Description=Legion companion scoped Splunk HTTPS gateway
+After=network.target
+
+[Service]
+Type=simple
+User=legion-companion-proxy
+Group=legion-companion-proxy
+ExecStart=/usr/bin/python3 /usr/local/lib/legion-companion/tls_gateway.py --config /etc/legion-companion-gateway/gateway.json
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

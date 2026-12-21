@@ -1,0 +1,54 @@
+{
+  "schema_version": "ornith_native_sft_probe_config_v1",
+  "probe_mode": true,
+  "training_host": null,
+  "training_host_sources_allowed": [
+    "this config file",
+    "AGTSMITH_SFT_TRAINING_HOST environment variable",
+    "explicit user-provided host"
+  ],
+  "minimum_hardware": {
+    "gpu_count": 4,
+    "gpu_vram_gib_each": 80,
+    "system_ram_gib": 384,
+    "local_nvme_total_gib": 2048,
+    "preferred_gpu_model": "NVIDIA H100 80GB",
+    "preferred_interconnect": "NVLink/NVSwitch"
+  },
+  "model": {
+    "repository": "ornith-ai/Ornith-1.5-35B-A3B",
+    "revision": "10fbf86fed7ecee4a061f8b499a618f46001cac1",
+    "dtype": "bfloat16",
+    "architecture": "Qwen3_5MoeForConditionalGeneration"
+  },
+  "storage_layout": {
+    "root": "/mnt/local-nvme/agtsmith-sft",
+    "base": "/mnt/local-nvme/agtsmith-sft/base/ornith-1.5-35b-a3b-10fbf86f",
+    "probe": "/mnt/local-nvme/agtsmith-sft/probe/v1",
+    "future_runs": "/mnt/local-nvme/agtsmith-sft/future-runs"
+  },
+  "framework": {
+    "python": "3.11.14",
+    "torch": "2.9.1",
+    "cuda": "12.8",
+    "transformers": "5.8.1",
+    "accelerate": "1.12.0",
+    "tokenizers": "0.22.1",
+    "safetensors": "0.6.2",
+    "attention": "sdpa",
+    "distributed": "fsdp2",
+    "reshard_after_forward": true
+  },
+  "safety": {
+    "allow_full_weight_download_on_project_host": false,
+    "base_checkpoint_immutable": true,
+    "optimizer_construction_allowed": false,
+    "optimizer_step_allowed": false,
+    "maximum_backward_calls": 1,
+    "backward_requires_stage_a_pass": true,
+    "protected_case_reads_allowed": 0,
+    "max_sequence_length": 4096,
+    "packing": false,
+    "truncation": "reject"
+  }
+}

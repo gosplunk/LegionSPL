@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:legionlab:environment:v1",
+  "title": "Environment Composition V1, independent of SPLJudge Scenario V1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generator_version",
+    "environment_id",
+    "spec",
+    "use_class",
+    "entities",
+    "activities",
+    "observations",
+    "sources",
+    "tasks",
+    "fixture_hash",
+    "environment_hash"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "legionlab.environment/1"
+    },
+    "environment_id": {
+      "type": "string",
+      "pattern": "^env1_[a-f0-9]{24}$"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 3
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "seed",
+        "anchor",
+        "mode",
+        "layout",
+        "use_class",
+        "activity_count"
+      ]
+    },
+    "fixture_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "environment_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

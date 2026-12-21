@@ -1,0 +1,111 @@
+{
+  "schema_version": "LEGION_GRANITE_DISPOSABLE_SMOKE_PROPOSAL_V1",
+  "status": "PROPOSAL_ONLY_NOT_AUTHORIZED_TO_EXECUTE",
+  "safe_to_authorize_now": false,
+  "blocking_gate": "Candidate nf4-reference-state-v2 needs separately authorized fresh full-load identity and repeatability verification; original STOP remains",
+  "host": "operator@192.0.2.141",
+  "gpu": "AMD Radeon RX7600S gfx1102 / device0",
+  "model": "ibm-granite/granite-4.2-3b",
+  "revision": "e459acceac81e5fe67c07d9cfc72329a332e7eb1",
+  "quantization": {
+    "type": "NF4",
+    "double_quant": true,
+    "source_dtype": "bfloat16",
+    "compute_dtype": "bfloat16",
+    "storage_dtype": "uint8",
+    "blocksize": 64,
+    "nested_blocksize": 256,
+    "reference_manifest_sha256": "0d9fe46f512e72ec92af1afc4d61574db5d69308dff12b088618bfdf86da6a67",
+    "reconstruction": "Only after nf4-reference-state-v2 passes unchanged original1763-tensor identity and repeatability gates"
+  },
+  "adapter": {
+    "parent": "parent1121 in disposable in-memory clone",
+    "parent_sha256": "9693845a16482b95b8af63c575ffb8d85bb6b00c2ca2732b78404e147267f549",
+    "r": 8,
+    "alpha": 16,
+    "dropout": 0,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "only_lora_trainable": true,
+    "parent_file_must_remain_unchanged": true
+  },
+  "data": {
+    "profile": "legion-granite42-short512-v1.0.1",
+    "release": "curriculum-0.3.2-20261026",
+    "export_manifest_sha256": "ecd0b83a95d9532a9b8078fb04b822dc0e70a47020403b2730619ca803c9e812",
+    "train_sha256": "ada0407dfa815249867483cb409a5d135fac1a4fdb0c608270463adc280f1a57",
+    "selection": [
+      {
+        "id": "splc.full.prose.fields.conflicting-schema",
+        "tokens": 152
+      },
+      {
+        "id": "splc.full.prose.efficiency.tstats-fields",
+        "tokens": 204
+      },
+      {
+        "id": "splc.full.efficiency.tag-correlation",
+        "tokens": 419
+      },
+      {
+        "id": "splc.combining.lookup-preserve",
+        "tokens": 492
+      }
+    ],
+    "split": "train",
+    "max_complete_tokens": 512,
+    "maximum_selected_tokens": 492,
+    "microbatch": 1,
+    "accumulation": 4,
+    "packing": false,
+    "truncation": false,
+    "padding": "Existing profile length-based mask; genuine EOS plus newline supervised",
+    "loss": "Unshifted accepted labels, native ForCausalLMLoss performs the shift",
+    "loss_source_sha256": "1e76aa69766bca9835b71991c4c73822b7cb540fe6d92b57700afb5802d3885c",
+    "answers": "Unchanged query/clarification/explanation; no JSON wrapping"
+  },
+  "execution": {
+    "seed": 17,
+    "gradient_checkpointing": true,
+    "use_reentrant": false,
+    "attention": "sdpa",
+    "use_cache": false,
+    "autocast": "bfloat16",
+    "optimizer": "fresh torch AdamW",
+    "learning_rate": 2e-05,
+    "weight_decay": 0,
+    "gradient_clip_norm": 1.0,
+    "scheduler": "none; qualification-only fixed LR for one substantive optimizer update",
+    "forward_backward_microbatches_max": 4,
+    "optimizer_steps_max": 1,
+    "inference_generation_calls": 0,
+    "model_loads_max": 1,
+    "checkpoint_publication": false,
+    "adapter_file_overwrite": false,
+    "retry_after_oom": false,
+    "original_30update_cosine_recipe_modified": false
+  },
+  "resource_limits": {
+    "wall_seconds": 180,
+    "cpu_threads": 4,
+    "cpu_rss_max_bytes": 12884901888,
+    "native_vram_min_free_bytes": 536870912,
+    "native_vram_total_bytes": 8573157376,
+    "native_vram_max_used_bytes": 8036286464,
+    "pytorch_allocator_fraction_cap": 0.85,
+    "artifact_max_bytes": 67108864,
+    "gpu_idle_required": true,
+    "existing_worker_lock_required": true,
+    "abort_on_nonfinite_or_oom_or_margin_breach": true
+  },
+  "exit_checks": [
+    "Exact original1763 frozen-backbone identity before adapter load; exact parent initialization",
+    "Finite loss and nonzero finite LoRA gradients on each of four microbatches",
+    "At most one optimizer update, finite LoRA parameters and frozen base byte hashes unchanged",
+    "Use explicit reviewed PEFT base-layer key mapping; reject missing/extra/unmapped frozen tensors",
+    "Record native/torch peak memory and return to idle; no training-capacity claim beyond this exact smoke"
+  ],
+  "scope": "Disposable functional qualification only, no scientific campaign/closed-child resumption or model improvement claim"
+}

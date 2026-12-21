@@ -21,7 +21,7 @@ Reuse the same harness: update `internal_spl_oracles.json`, run `make internal-s
 
 ## Track 3B — Lab data generator
 
-**Data source:** [`config/lab_data_events.yaml`](../../config/lab_data_events.yaml) via [`scripts/lab_data_generate.py`](../../scripts/lab_data_generate.py).
+**Data source:** [`config/lab_data_events.yaml`](https://github.com/gosplunk/LegionSPL/blob/main/config/lab_data_events.yaml) via [`scripts/lab_data_generate.py`](https://github.com/gosplunk/LegionSPL/blob/main/scripts/lab_data_generate.py).
 
 Use when internal indexes have zero or sparse signal for a Tier 1 sourcetype cluster. Generate minimal HEC payloads only for gaps identified by `discover_internal_index_catalog.py` (`data_present: false`).
 
@@ -35,7 +35,7 @@ Expand beyond internal indexes to Tier 2 operational sourcetypes (auth, web, clo
 
 ## Track 3D — BOTSv3 inventory at scale
 
-**Data source:** [`scripts/botsv3_catalog.py`](../../scripts/botsv3_catalog.py) and existing BOTSv3 hardening cases.
+**Data source:** [`scripts/botsv3_catalog.py`](https://github.com/gosplunk/LegionSPL/blob/main/scripts/botsv3_catalog.py) and existing BOTSv3 hardening cases.
 
 Security and cross-domain inventory SPL at scale. Reuse `run_*_spl_accuracy.py` + oracle JSON + failure taxonomy—no new architecture.
 

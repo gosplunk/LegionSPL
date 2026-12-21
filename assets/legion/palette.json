@@ -1,0 +1,18 @@
+{
+  "canvas": "#0B1016",
+  "surface": "#141D27",
+  "raised": "#1D2A38",
+  "border": "#34495C",
+  "text": "#E8F0F7",
+  "secondary": "#A6B6C7",
+  "cyan": "#49D9F9",
+  "blue": "#438CFF",
+  "success": "#57C995",
+  "warning": "#F2BE63",
+  "error": "#F07878",
+  "light_canvas": "#F4F7FA",
+  "light_text": "#141D27",
+  "light_accent": "#006B85",
+  "application_theme_source": "legion.css :root --aurora-*",
+  "legacy_palette_scope": "Public branding and the deliberately restored Runtime rail; authenticated components use Aurora semantic tokens."
+}

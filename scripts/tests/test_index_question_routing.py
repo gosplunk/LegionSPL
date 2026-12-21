@@ -4,15 +4,18 @@
 from __future__ import annotations
 
 import importlib
+import os
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 DEFAULT_INDEX_QUESTION = "Which indexes have data in the last hour?"
-FAILED_LOGIN_QUESTION = "Show failed login activity in the last 24 hours"
+# This fixture deliberately supplies no applicable authentication evidence.
+FAILED_LOGIN_QUESTION = "Show Windows failed login activity in the last 24 hours"
 OPERATIONAL_QUESTION = "Show top source IPs in apache access logs in the last 24 hours"
 DEFAULT_MODEL_SECURITY = "hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest"
 DEFAULT_MODEL_ANALYST = "TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M"
@@ -57,10 +60,9 @@ class IndexQuestionRoutingTests(unittest.TestCase):
         template = self.map_question_to_template(DEFAULT_INDEX_QUESTION)
         args = self.template_to_query_args(template, DEFAULT_INDEX_QUESTION, apply_environment=False)
         query = str(args.get("query", ""))
-        self.assertIn("stats", query.lower())
+        self.assertIn("tstats", query.lower())
         self.assertIn("by index", query.lower())
-        self.assertNotIn("tstats", query.lower())
-        self.assertTrue(query.lower().startswith("search "))
+        self.assertTrue(query.lower().startswith("| tstats "))
         self.assertEqual(args.get("earliest_time"), "-1h")
         self.assertEqual(args.get("latest_time"), "now")
         self.assertEqual(self.infer_time_window(DEFAULT_INDEX_QUESTION), ("-1h", "now"))
@@ -145,7 +147,9 @@ class ReviewProfileRoutingIntegrationTests(unittest.TestCase):
 
         self.mm = mm
 
-    def test_multi_model_execution_uses_fresh_profile_before_live_inventory_query(self) -> None:
+    def test_time_explicit_inventory_executes_live_instead_of_profile(self) -> None:
+        from analyst_requirements import build_analyst_requirement_contract
+
         structured = {
             "results": [{"index": "main", "count": 5}],
             "total_rows": 1,
@@ -154,12 +158,13 @@ class ReviewProfileRoutingIntegrationTests(unittest.TestCase):
         }
         state = {
             "question": DEFAULT_INDEX_QUESTION,
+            "analyst_requirement_contract": build_analyst_requirement_contract(DEFAULT_INDEX_QUESTION).to_dict(),
             "validation_ok": True,
             "final_plan": {
                 "selected_tool": "splunk_run_query",
                 "intent": "top_indexes",
                 "tool_args": {
-                    "query": "search index=* NOT index=_* | stats count by index",
+                    "query": "search (index=* NOT index=_*) | stats count as count by index | fields index count",
                     "earliest_time": "-1h",
                     "latest_time": "now",
                     "row_limit": 20,
@@ -170,15 +175,16 @@ class ReviewProfileRoutingIntegrationTests(unittest.TestCase):
             self.mm,
             "profile_inventory_structured_results",
             return_value=structured,
-        ), patch.object(
+        ) as profile, patch.object(
             self.mm,
             "run_splunk_query_args",
-            side_effect=AssertionError("fresh profile inventory should avoid live MCP"),
-        ):
+            return_value={"structured": {"results": [{"index": "live", "count": 9}], "total_rows": 1}},
+        ) as live, patch("semantic_candidate_select.reserve_query", return_value=(True, {})):
             result = self.mm.run_tool_node(state)
 
-        self.assertTrue(result["splunk_data"]["profile_first"])
-        self.assertEqual(result["splunk_data"]["structured"]["results"], structured["results"])
+        profile.assert_not_called()
+        live.assert_called_once()
+        self.assertEqual(result["splunk_data"]["structured"]["results"], [{"index": "live", "count": 9}])
 
     def _run_with_fake_ollama(
         self,
@@ -186,15 +192,47 @@ class ReviewProfileRoutingIntegrationTests(unittest.TestCase):
         *,
         planner_intent: str | None = None,
         expect_security: bool = False,
-        expect_analyst: bool = False,
-    ) -> tuple[dict, list[str], list[dict]]:
-        models_called: list[str] = []
+        expect_writer_model: bool = True,
+    ) -> tuple[dict, list[tuple[str, str]], list[dict]]:
         progress_events: list[dict] = []
+        roles_called: list[str] = []
+        role_model_calls: list[tuple[str, str]] = []
+        role_models = {
+            "OLLAMA_MODEL_QUERY_PLANNER": DEFAULT_MODEL_ANALYST,
+            "OLLAMA_MODEL_QUERY_PLANNER_FALLBACK": "fixture-planner-fallback",
+            "OLLAMA_MODEL_QUERY_WRITER": "fixture-writer",
+            "OLLAMA_MODEL_QUERY_REPAIR": "fixture-writer",
+            "OLLAMA_MODEL_ANALYST_REVIEWER": DEFAULT_MODEL_ANALYST,
+            "OLLAMA_MODEL_SECURITY_REVIEWER": DEFAULT_MODEL_SECURITY,
+            "OLLAMA_MODEL_PEER_REVIEWER": "fixture-peer",
+            "OLLAMA_MODEL_PEER_REVIEWER_2": "fixture-peer-2",
+            "OLLAMA_MODEL_EVIDENCE_REVIEWER": DEFAULT_MODEL_ANALYST,
+            "OLLAMA_MODEL_FINAL_SUMMARY": DEFAULT_MODEL_ANALYST,
+        }
+        expected_role_models = {
+            "planner": DEFAULT_MODEL_ANALYST, "planner_repair": DEFAULT_MODEL_ANALYST,
+            "writer": "fixture-writer", "analyst_reviewer": DEFAULT_MODEL_ANALYST,
+            "security_reviewer": DEFAULT_MODEL_SECURITY, "peer_reviewer": "fixture-peer",
+            "peer_reviewer_2": "fixture-peer-2", "evidence_reviewer": DEFAULT_MODEL_ANALYST,
+            "security_relevance_peer": DEFAULT_MODEL_ANALYST,
+            "final_summary": DEFAULT_MODEL_ANALYST,
+        }
 
-        def fake_ollama(*, model: str, system_prompt: str, user_payload: dict) -> dict:
-            models_called.append(model)
-            prompt = system_prompt.lower()
-            if "planning model" in prompt:
+        def fake_ollama(
+            *,
+            model: str,
+            system_prompt: str,
+            user_payload: dict,
+            **_telemetry: object,
+        ) -> dict:
+            role = str(_telemetry.get("call_role", ""))
+            role_model_calls.append((role, model))
+            self.assertIn(role, expected_role_models, f"unexpected model role: {role}")
+            self.assertEqual(model, expected_role_models[role])
+            roles_called.append(role)
+            if role == "security_relevance_peer":
+                return {"verdict": "operational" if question == OPERATIONAL_QUESTION else "uncertain"}
+            if role in {"planner", "planner_repair"}:
                 from minimal_question_to_answer import map_question_to_template
 
                 tpl = map_question_to_template(question)
@@ -213,18 +251,19 @@ class ReviewProfileRoutingIntegrationTests(unittest.TestCase):
                     "reason": "test",
                     "caveats": [],
                 }
-            if "writer" in prompt and "evidence" not in prompt and "validator" not in prompt and "reviewer / critic" not in prompt:
+            if role == "writer":
                 from minimal_question_to_answer import map_question_to_template, template_to_query_args
 
                 tpl = map_question_to_template(question)
+                args = template_to_query_args(tpl, question)
                 return {
                     "selected_tool": "splunk_run_query",
-                    "tool_args": template_to_query_args(tpl, question),
+                    "tool_args": args,
                     "confidence": 0.9,
                     "reason": "test",
                     "caveats": [],
                 }
-            if "operational spl validator" in prompt:
+            if role == "analyst_reviewer":
                 return {
                     "approved": True,
                     "confidence": 0.9,
@@ -233,7 +272,7 @@ class ReviewProfileRoutingIntegrationTests(unittest.TestCase):
                     "rationale": "spl ok",
                     "caveats": [],
                 }
-            if "reviewer / critic" in prompt or "security" in prompt:
+            if role in {"security_reviewer", "peer_reviewer", "peer_reviewer_2"}:
                 return {
                     "approved": True,
                     "confidence": 0.9,
@@ -244,7 +283,7 @@ class ReviewProfileRoutingIntegrationTests(unittest.TestCase):
                     "rationale": "security ok",
                     "caveats": [],
                 }
-            if "evidence reviewer" in prompt:
+            if role == "evidence_reviewer":
                 return {
                     "confidence": 0.8,
                     "evidence_quality": "good",
@@ -253,9 +292,9 @@ class ReviewProfileRoutingIntegrationTests(unittest.TestCase):
                     "gaps": [],
                     "recommendation": "continue",
                 }
-            if "soc analyst assistant" in prompt:
+            if role == "final_summary":
                 return "- finding one\n- finding two\n- finding three\n- finding four"
-            raise AssertionError(f"unexpected model invocation: {model} / {prompt[:80]}")
+            raise AssertionError(f"unexpected model invocation: {model} / {role}")
 
         def progress_cb(*args, **kwargs) -> None:
             node = str(args[0] if args else "")
@@ -277,11 +316,40 @@ class ReviewProfileRoutingIntegrationTests(unittest.TestCase):
                 }
             )
 
-        with patch.object(self.mm, "_call_ollama_json", side_effect=fake_ollama), patch.object(
+        def fake_splunk(args: dict, **_kwargs: object) -> dict:
+            query = str(args.get("query", "")).casefold()
+            if "clientip" in query:
+                row = {
+                    "clientip": "192.0.2.10",
+                    "status": "200",
+                    "method": "GET",
+                    "count": "5",
+                }
+            else:
+                row = {"index": "main", "count": "5"}
+            return {"structured": {"results": [row], "total_rows": 1, "truncated": False}, "raw": ""}
+
+        # Dispatch the fake through the actual role boundary. Prompt prose may
+        # mention evidence in a writer instruction and is not a role identifier.
+        with self.assertRaisesRegex(AssertionError, "unexpected model role"):
+            fake_ollama(model="fixture-unknown", system_prompt="writer", user_payload={}, call_role="unknown")
+        role_model_calls.clear()
+        with patch.object(self.mm, "RAG_ENABLED", False), patch.object(
+            self.mm, "_runtime_model", side_effect=lambda key, default: role_models[key]), patch.object(
+            self.mm, "_call_ollama_json", side_effect=fake_ollama
+        ), patch.object(
             self.mm,
             "run_splunk_query_args",
-            return_value={"structured": {"results": [{"index": "main", "count": 5}], "total_rows": 1}, "raw": ""},
-        ), patch.object(
+            side_effect=fake_splunk,
+        ), patch(
+            "security_relevance_peer.call_ollama_json", side_effect=fake_ollama,
+        ), patch(
+            "minimal_question_to_answer.run_splunk_query_args", side_effect=fake_splunk,
+        ), patch(
+            "httpx.Client.send", side_effect=AssertionError("Offline routing test attempted HTTP"),
+        ) as sync_http, patch(
+            "httpx.AsyncClient.send", side_effect=AssertionError("Offline routing test attempted HTTP"),
+        ) as async_http, patch.object(
             self.mm,
             "_summarize_with_timeout",
             side_effect=AssertionError("summary model should not run"),
@@ -292,26 +360,25 @@ class ReviewProfileRoutingIntegrationTests(unittest.TestCase):
                 {"question": question},
                 progress_cb=progress_cb,
             )
+            sync_http.assert_not_called()
+            async_http.assert_not_called()
 
-        if expect_security:
-            self.assertTrue(
-                any(DEFAULT_MODEL_SECURITY in model or "Foundation-Sec" in model for model in models_called),
-                f"expected Foundation-Sec in call chain: {models_called}",
-            )
-        else:
-            self.assertFalse(
-                any(DEFAULT_MODEL_SECURITY in model or "Foundation-Sec" in model for model in models_called),
-                f"Foundation-Sec should not run: {models_called}",
-            )
-        if expect_analyst:
-            self.assertTrue(
-                any(DEFAULT_MODEL_ANALYST in model or "ministral" in model.lower() for model in models_called),
-                f"expected ministral analyst model: {models_called}",
-            )
-        return result, models_called, progress_events
+        # Check outside product exception handlers too: a mock assertion must
+        # never be masked by a legitimate model-unavailability fallback.
+        for role, model in role_model_calls:
+            self.assertIn(role, expected_role_models)
+            self.assertEqual(model, expected_role_models[role])
+        self.assertEqual("writer" in roles_called, expect_writer_model)
+        self.assertEqual("security_reviewer" in roles_called, expect_security)
+        return result, role_model_calls, progress_events
 
     def test_index_question_metadata_profile_skips_security(self) -> None:
-        result, _models, progress_events = self._run_with_fake_ollama(DEFAULT_INDEX_QUESTION)
+        result, _models, progress_events = self._run_with_fake_ollama(
+            DEFAULT_INDEX_QUESTION, expect_writer_model=False,
+        )
+        self.assertEqual(result["planner_output"]["analytical_plan_execution"]["compiler_route_selected"],
+                         "deterministic_compiler")
+        self.assertIn("stats count as count by index", result["writer_output"]["tool_args"]["query"])
         output = result.get("output", {}) if isinstance(result.get("output"), dict) else {}
         self.assertEqual(output.get("review_profile"), "metadata")
         self.assertIn("security_review", output.get("skipped_nodes") or result.get("skipped_nodes") or [])
@@ -327,29 +394,118 @@ class ReviewProfileRoutingIntegrationTests(unittest.TestCase):
         ]
         self.assertTrue(skipped_security_events)
 
-    def test_failed_login_question_security_profile_runs_security_review(self) -> None:
-        result, models_called, _events = self._run_with_fake_ollama(
+    def test_unproved_failed_login_source_does_not_call_writer_or_security_model(self) -> None:
+        result, role_model_calls, _events = self._run_with_fake_ollama(
             FAILED_LOGIN_QUESTION,
-            expect_security=True,
+            expect_security=False, expect_writer_model=False,
         )
         output = result.get("output", {}) if isinstance(result.get("output"), dict) else {}
         self.assertEqual(output.get("review_profile"), "security")
-        self.assertGreater(result.get("security_review_duration_ms", 0), 0)
-        self.assertNotIn("security_review", output.get("skipped_nodes") or [])
+        self.assertNotEqual(output.get('execution_status'), 'complete')
+        self.assertFalse(result.get('validation_ok', False))
+        self.assertFalse({'writer', 'security_reviewer', 'evidence_reviewer'} &
+                         {role for role, _model in role_model_calls})
 
-    def test_operational_question_uses_analyst_evidence_review(self) -> None:
-        result, models_called, _events = self._run_with_fake_ollama(
+    def test_unproven_operational_scope_does_not_review_nonexecuted_evidence(self) -> None:
+        result, role_model_calls, _events = self._run_with_fake_ollama(
             OPERATIONAL_QUESTION,
-            expect_analyst=True,
+            expect_writer_model=False,
         )
         output = result.get("output", {}) if isinstance(result.get("output"), dict) else {}
         self.assertEqual(output.get("review_profile"), "operational")
         self.assertIn("security_review", output.get("skipped_nodes") or [])
         evidence_output = output.get("evidence_reviewer_output") or {}
-        self.assertIn(
-            evidence_output.get("source", ""),
-            {"analyst_evidence_reviewer_model", "analyst_evidence_reviewer_model_fallback"},
-        )
+        self.assertFalse(result.get("validation_ok", False))
+        self.assertNotIn(evidence_output.get("source", ""),
+                         {"analyst_evidence_reviewer_model", "analyst_evidence_reviewer_model_fallback"})
+        self.assertFalse({'writer', 'analyst_reviewer', 'security_reviewer', 'evidence_reviewer'} &
+                         {role for role, _model in role_model_calls})
+
+    def test_grounded_native_authentication_runs_configured_specialist_after_actual_search(self) -> None:
+        from scripts.tests.test_investigation_acceptance_oracle import AbsoluteOracle
+
+        class RecordedNativeOracle(AbsoluteOracle):
+            def __init__(self):
+                super().__init__()
+                self.boundary_order = []
+
+            def evaluate(self, args):
+                result = super().evaluate(args)
+                self.boundary_order.append(('search', len(self.returned_ids)))
+                return result
+
+            def model(self, **kwargs):
+                self.boundary_order.append(('model', kwargs['call_role'], kwargs['model'],
+                    (kwargs.get('context_manifest') or {}).get('purpose')))
+                return super().model(**kwargs)
+
+        with TemporaryDirectory() as directory, patch.dict(os.environ, {
+            'AGTSMITH_AUTHENTICATION_SEMANTIC_CACHE_PATH': str(Path(directory)/'semantic.json')}):
+            scenario = RecordedNativeOracle()
+            state = scenario.run('Show failed authentication activity and explain its security significance.')
+        self.assertEqual(scenario.returned_ids, ['rare-failure-outside-initial-50'])
+        self.assertEqual(state['output']['execution_status'], 'complete')
+        analysis = state['output']['investigation']['analysis']
+        self.assertEqual(analysis['status'], 'complete')
+        specialist = [(position, call) for position, call in enumerate(scenario.boundary_order)
+                      if call[0] == 'model' and call[3] == 'security_evidence_analysis']
+        self.assertEqual(len(specialist), 1)
+        position, call = specialist[0]
+        self.assertEqual(call[1:3], ('security_reviewer', 'fixture-configured-security-specialist'))
+        query_reviews = [(index, event) for index, event in enumerate(scenario.boundary_order)
+                         if event[0] == 'model' and event[1] == 'security_reviewer' and event[3] is None]
+        self.assertEqual(len(query_reviews), 1)
+        self.assertLess(query_reviews[0][0], position)
+        self.assertTrue(any(event[0] == 'search' and event[1] == 1
+                            for event in scenario.boundary_order[:position]))
+        facts = {fact['id'] for fact in state['output']['investigation']['evidence']['facts']}
+        self.assertTrue(analysis['interpretations'])
+        self.assertTrue(all(set(row['evidence_refs']) <= facts for row in analysis['interpretations']))
+
+    def test_authorized_operational_evidence_uses_analyst_reviewer(self) -> None:
+        from analyst_execution_gate import require_analyst_query_authorized
+        question = "Sum bytes for HTTP requests in index=fixture sourcetype=fixture_http"
+        args = {"query": "search index=fixture sourcetype=fixture_http | stats sum(bytes) as total_bytes",
+                "earliest_time": "-24h", "latest_time": "now", "row_limit": 100}
+        require_analyst_query_authorized(question, args)
+        state = {"question": question, "validation_ok": True, "review_profile": "operational",
+                 "final_plan": {"selected_tool": "splunk_run_query", "tool_args": args},
+                 "splunk_data": {"structured": {"results": [{"total_bytes": 3}], "total_rows": 1}}}
+        from investigation_evidence import build_evidence_packet
+        state['investigation_evidence'] = build_evidence_packet(question, {'selected_tool': 'splunk_run_query',
+            'query_args': args, 'execution_status': 'complete', 'supported': True,
+            'spl_results_preview': [{'total_bytes': 3}], 'rows_returned': 1, 'total_rows': 1})
+        from scripts.tests.specialist_provider_fixture import unit_interpretation
+        with patch.object(self.mm, "_call_ollama_json",
+                          side_effect=lambda **kwargs: unit_interpretation(kwargs['user_payload'])) as model:
+            result = self.mm.evidence_review_node(state)
+        model.assert_called_once()
+        self.assertEqual(result["evidence_review_output"]["source"], "typed_operational_evidence_analysis")
+        self.assertEqual(result['investigation_analysis']['kind'], 'operational')
+
+    def test_numeric_analysis_does_not_inherit_inventory_template_profile(self) -> None:
+        from investigation_progress import classify_review_profile
+        cases = [
+            ("Sum bytes in index=fixture", "operational"),
+            ("Average duration in index=fixture", "operational"),
+            ("Sum bytes for suspicious process activity in index=fixture", "security"),
+            ("Which indexes have data in the last hour?", "metadata"),
+            ("Show available indexes", "metadata"),
+        ]
+        for question, expected in cases:
+            with self.subTest(question=question):
+                self.assertEqual(classify_review_profile(question, template_intent="top_indexes"), expected)
+
+    def test_inventory_cannot_silently_exclude_internal_indexes(self) -> None:
+        state = {"question": DEFAULT_INDEX_QUESTION, "validation_ok": True,
+                 "final_plan": {"selected_tool": "splunk_run_query", "intent": "top_indexes",
+                    "tool_args": {"query": "search index=* NOT index=_* | stats count by index",
+                                  "earliest_time": "-1h", "latest_time": "now", "row_limit": 20}}}
+        with patch.object(self.mm, "run_splunk_query_args") as execute:
+            result = self.mm.run_tool_node(state)
+        execute.assert_not_called()
+        self.assertFalse(result["validation_ok"])
+
 
 
 if __name__ == "__main__":

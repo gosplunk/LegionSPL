@@ -1,0 +1,332 @@
+{
+  "retrieved_on": "2026-10-22",
+  "purpose": "Primary identity/model-card metadata only; weight licenses are not artwork licenses. No models installed.",
+  "records": [
+    {
+      "model_id": "Qwen/Qwen3-8B",
+      "status": 200,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-8B",
+      "sha": "b968826d9c46dd6066d109eabc6255188de91218",
+      "author": "Qwen",
+      "base_model": [
+        "Qwen/Qwen3-8B-Base"
+      ],
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+      "status": 200,
+      "source_url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+      "sha": "0e9e39f249a16976918f6564b8830bc894c89659",
+      "author": "meta-llama",
+      "base_model": "meta-llama/Meta-Llama-3.1-8B",
+      "license": "llama3.1",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "microsoft/Phi-4-mini-instruct",
+      "status": 200,
+      "source_url": "https://huggingface.co/microsoft/Phi-4-mini-instruct",
+      "sha": "cfbefacb99257ffa30c83adab238a50856ac3083",
+      "author": "microsoft",
+      "base_model": null,
+      "license": "mit",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "status": 200,
+      "source_url": "https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "sha": "eba92302a2861cdc0098cc54bc9f17cb2c47eb61",
+      "author": "mistralai",
+      "base_model": "mistralai/Mixtral-8x7B-v0.1",
+      "license": "apache-2.0",
+      "pipeline_tag": null
+    },
+    {
+      "model_id": "mistralai/Devstral-Small-2507",
+      "status": 200,
+      "source_url": "https://huggingface.co/mistralai/Devstral-Small-2507",
+      "sha": "bd165ab26cebbcc2eea2c4ecbfc07f3ac42b3c39",
+      "author": "mistralai",
+      "base_model": [
+        "mistralai/Mistral-Small-3.1-24B-Instruct-2503"
+      ],
+      "license": "apache-2.0",
+      "pipeline_tag": null
+    },
+    {
+      "model_id": "mistralai/Codestral-22B-v0.1",
+      "status": 200,
+      "source_url": "https://huggingface.co/mistralai/Codestral-22B-v0.1",
+      "sha": "28b1c1a51dabe9d86ca8c41420ada1984632498f",
+      "author": "mistralai",
+      "base_model": null,
+      "license": "other",
+      "pipeline_tag": null
+    },
+    {
+      "model_id": "CohereForAI/c4ai-command-r-v01",
+      "status": 200,
+      "source_url": "https://huggingface.co/CohereForAI/c4ai-command-r-v01",
+      "sha": "760ddb6c203d87ebdbe3c9785b49570e1bf95585",
+      "author": "CohereLabs",
+      "base_model": null,
+      "license": "cc-by-nc-4.0",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "allenai/OLMo-2-1124-7B-Instruct",
+      "status": 200,
+      "source_url": "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct",
+      "sha": "470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "author": "allenai",
+      "base_model": [
+        "allenai/OLMo-2-1124-7B-DPO"
+      ],
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "01-ai/Yi-1.5-9B-Chat",
+      "status": 200,
+      "source_url": "https://huggingface.co/01-ai/Yi-1.5-9B-Chat",
+      "sha": "1a0fc698cf883c4f5c325f026ca79f0ebd9955a5",
+      "author": "01-ai",
+      "base_model": null,
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "databricks/dbrx-instruct",
+      "status": 401,
+      "source_url": "https://huggingface.co/api/models/databricks/dbrx-instruct"
+    },
+    {
+      "model_id": "Snowflake/snowflake-arctic-instruct",
+      "status": 200,
+      "source_url": "https://huggingface.co/Snowflake/snowflake-arctic-instruct",
+      "sha": "be318cae5aba5291208f27d30991a5150500887d",
+      "author": "Snowflake",
+      "base_model": null,
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "ai21labs/AI21-Jamba-1.5-Mini",
+      "status": 200,
+      "source_url": "https://huggingface.co/ai21labs/AI21-Jamba-1.5-Mini",
+      "sha": "5a844bbacf32cf46d9561d11622833340aa426b9",
+      "author": "ai21labs",
+      "base_model": null,
+      "license": "other",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "zai-org/GLM-4.5",
+      "status": 200,
+      "source_url": "https://huggingface.co/zai-org/GLM-4.5",
+      "sha": "cbb2c7cfb52fa128a9660cb1a7a78e017899e115",
+      "author": "zai-org",
+      "base_model": null,
+      "license": "mit",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "MiniMaxAI/MiniMax-M2",
+      "status": 200,
+      "source_url": "https://huggingface.co/MiniMaxAI/MiniMax-M2",
+      "sha": "757303d492a50514c312788b5247a4f696a4c6a3",
+      "author": "MiniMaxAI",
+      "base_model": null,
+      "license": "other",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "Zyphra/Zamba2-2.7B-instruct",
+      "status": 200,
+      "source_url": "https://huggingface.co/Zyphra/Zamba2-2.7B-instruct",
+      "sha": "699f349b3636e892b0a138e929f9d51c8684cb6f",
+      "author": "Zyphra",
+      "base_model": [
+        "Zyphra/Zamba2-2.7B"
+      ],
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "bartowski/Qwen3-8B-GGUF",
+      "status": 401,
+      "source_url": "https://huggingface.co/api/models/bartowski/Qwen3-8B-GGUF"
+    },
+    {
+      "model_id": "bartowski/Llama-3.1-8B-Instruct-GGUF",
+      "status": 401,
+      "source_url": "https://huggingface.co/api/models/bartowski/Llama-3.1-8B-Instruct-GGUF"
+    },
+    {
+      "model_id": "ibm-granite/granite-4.0-h-small",
+      "status": 200,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.0-h-small",
+      "sha": "b8c0982bab7fde4eb48110f5a069527c008fab39",
+      "author": "ibm-granite",
+      "base_model": null,
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "google/gemma-3-4b-it",
+      "status": 200,
+      "source_url": "https://huggingface.co/google/gemma-3-4b-it",
+      "sha": "093f9f388b31de276ce2de164bdc2081324b9767",
+      "author": "google",
+      "base_model": "google/gemma-3-4b-pt",
+      "license": "gemma",
+      "pipeline_tag": "image-text-to-text"
+    },
+    {
+      "model_id": "deepseek-ai/DeepSeek-R1",
+      "status": 200,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1",
+      "sha": "56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
+      "author": "deepseek-ai",
+      "base_model": null,
+      "license": "mit",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "status": 200,
+      "source_url": "https://huggingface.co/openai/gpt-oss-20b",
+      "sha": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "author": "openai",
+      "base_model": null,
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "fdtn-ai/Foundation-Sec-8B",
+      "status": 200,
+      "source_url": "https://huggingface.co/fdtn-ai/Foundation-Sec-8B",
+      "sha": "9e6bb1f70b402e55bbf68cfd7abf88458daf09b3",
+      "author": "fdtn-ai",
+      "base_model": [
+        "meta-llama/Llama-3.1-8B"
+      ],
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "tiiuae/falcon-7b-instruct",
+      "status": 200,
+      "source_url": "https://huggingface.co/tiiuae/falcon-7b-instruct",
+      "sha": "8782b5c5d8c9290412416618f36a133653e85285",
+      "author": "tiiuae",
+      "base_model": null,
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "LiquidAI/LFM2-1.2B",
+      "status": 200,
+      "source_url": "https://huggingface.co/LiquidAI/LFM2-1.2B",
+      "sha": "40f3da0d0164913923aee9462c23077868b816a3",
+      "author": "LiquidAI",
+      "base_model": null,
+      "license": "other",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "status": 200,
+      "source_url": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "sha": "31b70e2e869a7173562077fd711b654946d38674",
+      "author": "HuggingFaceTB",
+      "base_model": [
+        "HuggingFaceTB/SmolLM2-1.7B"
+      ],
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "bigcode/starcoder2-7b",
+      "status": 200,
+      "source_url": "https://huggingface.co/bigcode/starcoder2-7b",
+      "sha": "bb9afde76d7945da5745592525db122d4d729eb1",
+      "author": "bigcode",
+      "base_model": null,
+      "license": "bigcode-openrail-m",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "ornith-ai/Ornith-1.5-9B",
+      "status": 200,
+      "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B",
+      "sha": "489cb97981b8654bcfcf30ce1f94ed1b62e07b53",
+      "author": "ornith-ai",
+      "base_model": null,
+      "license": "mit",
+      "pipeline_tag": "text-generation"
+    },
+    {
+      "model_id": "MiniMaxAI/MiniMax-M1-80k",
+      "source_url": "https://huggingface.co/MiniMaxAI/MiniMax-M1-80k",
+      "status": 200,
+      "sha": "8d1494b1a260e22040d5b9b2eb332eb44500b34d",
+      "author": "MiniMaxAI",
+      "license": "apache-2.0"
+    },
+    {
+      "model_id": "microsoft/Phi-3-mini-4k-instruct",
+      "source_url": "https://huggingface.co/microsoft/Phi-3-mini-4k-instruct",
+      "status": 200,
+      "sha": "f39ac1d28e925b323eae81227eaba4464caced4e",
+      "author": "microsoft",
+      "license": "mit"
+    },
+    {
+      "model_id": "microsoft/phi-4",
+      "source_url": "https://huggingface.co/microsoft/phi-4",
+      "status": 200,
+      "sha": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25",
+      "author": "microsoft",
+      "license": "mit"
+    },
+    {
+      "model_id": "CohereLabs/c4ai-command-r-v01",
+      "source_url": "https://huggingface.co/CohereLabs/c4ai-command-r-v01",
+      "status": 200,
+      "sha": "760ddb6c203d87ebdbe3c9785b49570e1bf95585",
+      "author": "CohereLabs",
+      "license": "cc-by-nc-4.0"
+    },
+    {
+      "model_id": "ornith-ai/Ornith-1.5-9B-GGUF",
+      "status": 200,
+      "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF",
+      "sha": "abdd624b12ebf020b767fff532ff44fe552b28c3",
+      "author": "ornith-ai",
+      "base_model": null,
+      "license": "mit"
+    },
+    {
+      "model_id": "ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+      "status": 200,
+      "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+      "sha": "12393612fd4f730ff5aadc23e9b8f9648aa49ceb",
+      "author": "ornith-ai",
+      "base_model": null,
+      "license": "mit"
+    },
+    {
+      "model_id": "ornith-ai/Ornith-1.5-35B-A3B",
+      "status": 200,
+      "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B",
+      "sha": "10fbf86fed7ecee4a061f8b499a618f46001cac1",
+      "author": "ornith-ai",
+      "base_model": null,
+      "license": "mit"
+    }
+  ]
+}

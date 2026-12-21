@@ -109,8 +109,8 @@ Before calling `v1.3.2` ready, answer these directly:
 5. Are no-evidence and partial-coverage outcomes still presented conservatively?
 
 ## Relationship To Other Docs
-- [README](../../README.md): project overview and public roadmap summary
-- [Changelog](../../CHANGELOG.md): shipped changes only
+- [README](https://github.com/gosplunk/LegionSPL/blob/main/README.md): project overview and public roadmap summary
+- [Changelog](https://github.com/gosplunk/LegionSPL/blob/main/CHANGELOG.md): shipped changes only
 - [Model Strategy](../model_strategy.md): current role assignment guidance
 - [System Design](../architecture/system_design.md): current runtime architecture
 - [Initial Setup Guide](../runbooks/initial_setup.md): first-time install path

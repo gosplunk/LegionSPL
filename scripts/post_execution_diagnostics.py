@@ -115,6 +115,7 @@ def _run_diag_query(
     tool_args: dict[str, Any],
     label: str,
     query_budget: dict[str, Any] | None = None,
+    analyst_question: str | None = None,
 ) -> dict[str, Any]:
     from minimal_question_to_answer import run_splunk_query_args
     from semantic_candidate_select import reserve_query
@@ -142,6 +143,11 @@ def _run_diag_query(
         }
     started = time.time()
     try:
+        # A retry whose result can replace the analyst answer has a different
+        # authority boundary from a diagnostic-only population probe.
+        if analyst_question is not None:
+            from analyst_execution_gate import require_analyst_query_authorized
+            require_analyst_query_authorized(analyst_question, args)
         data = run_splunk_query_args(
             args,
             intent=f"post_exec_diag:{label}",
@@ -149,6 +155,11 @@ def _run_diag_query(
             timeout_seconds=15.0,
             max_attempts=1,
         )
+        if analyst_question is not None:
+            executed_args = data.get("mapped_query") if isinstance(data, dict) else None
+            if executed_args != args:
+                raise PermissionError("analyst_retry_execution_arguments_mismatch")
+            require_analyst_query_authorized(analyst_question, executed_args)
         rows = _row_count(data)
         return {
             "label": label,
@@ -181,6 +192,7 @@ def run_post_execution_diagnostics(
     field_strategy: dict[str, Any] | None = None,
     coverage_report: dict[str, Any] | None = None,
     query_budget: dict[str, Any] | None = None,
+    allow_retry: bool = True,
 ) -> dict[str, Any]:
     """Classify evidence and retry extraction only under bounded semantic rules."""
     from semantic_candidate_select import new_query_budget, score_live_evidence
@@ -271,7 +283,7 @@ def run_post_execution_diagnostics(
     retry_plan: dict[str, Any] = {}
     retry_reason = ""
 
-    if os.getenv("AGTSMITH_POST_EXEC_RETRY", "1").strip().lower() not in {"0", "false", "no"}:
+    if allow_retry and os.getenv("AGTSMITH_POST_EXEC_RETRY", "1").strip().lower() not in {"0", "false", "no"}:
         if not base_diag.get("ok"):
             retry_reason = "base_events_empty"
             live_evidence = {
@@ -330,13 +342,26 @@ def run_post_execution_diagnostics(
                             tool_args=fallback_args,
                             label="extraction_fallback_probe",
                             query_budget=budget,
+                            analyst_question=question,
                         )
                         budget = diag.get("query_budget", budget)
+                        if diag.get("ok"):
+                            from analyst_execution_gate import require_analyst_query_authorized
+                            promoted = diag.get("_splunk_data", {})
+                            promoted_args = promoted.get("mapped_query") if isinstance(promoted, dict) else None
+                            try:
+                                if promoted_args != {**fallback_args, "row_limit": min(int(fallback_args.get("row_limit", 20) or 20), 50)}:
+                                    raise PermissionError("analyst_retry_promotion_arguments_mismatch")
+                                require_analyst_query_authorized(question, promoted_args)
+                            except PermissionError as exc:
+                                diag["ok"] = False
+                                diag["error"] = str(exc)
+                                diag.pop("_splunk_data", None)
                         if diag.get("ok"):
                             retry_plan = {
                                 "selected_tool": "splunk_run_query",
                                 "intent": intent,
-                                "tool_args": fallback_args,
+                                "tool_args": promoted_args,
                                 "confidence": 0.72,
                                 "reason": "post_exec_extraction_retry",
                                 "source": "post_execution_retry",
@@ -353,7 +378,7 @@ def run_post_execution_diagnostics(
                         diag.pop("_splunk_data", None)
                         diagnostics.append(diag)
     else:
-        retry_reason = "retry_disabled"
+        retry_reason = "retry_disabled" if allow_retry else "pre_execution_validation_authoritative"
 
     if retry_applied:
         live_evidence = score_live_evidence(coverage_report, retry_data)

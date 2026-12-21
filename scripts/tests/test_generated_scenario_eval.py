@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import json
+import copy
 import sys
 import tempfile
 import time
@@ -17,10 +19,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from run_generated_scenario_eval import (  # noqa: E402
     DEFAULT_SCENARIO_DIR,
     _aggregate,
+    _compatible_added_literal_dimensions,
     _load_scenarios,
+    _legacy_output_projection_default,
     _run_bounded,
     _run_bounded_many,
     _static_result,
+    _scenario_expectation_findings,
     _timeout_result,
     run_evaluation,
 )
@@ -28,6 +33,67 @@ from minimal_question_to_answer import MCPRequestTimeout, _run_mcp_tool  # noqa:
 
 
 class GeneratedScenarioEvalTests(unittest.TestCase):
+    def test_legacy_snapshot_missing_projection_keeps_only_empty_default(self) -> None:
+        original = {"version": "1.0", "required_outputs": ["host", "events"], "required_literals": []}
+        normalized = _legacy_output_projection_default(original)
+        self.assertEqual(normalized, {**original, "output_projection": []})
+        self.assertNotIn("output_projection", original)
+        unknown_version = {**original, "version": "future"}
+        self.assertEqual(_legacy_output_projection_default(unknown_version), unknown_version)
+        for projection in ([], ["host", "events"], ["HOST", "events"], ["events", "host"]):
+            current = {**original, "output_projection": projection}
+            self.assertEqual(_legacy_output_projection_default(current), current)
+            self.assertEqual(normalized == current, projection == [])
+        changed = {**normalized, "required_outputs": ["other", "events"]}
+        self.assertNotEqual(normalized, changed)
+
+    def test_legacy_projection_compatibility_cannot_hide_current_requirements(self) -> None:
+        from analyst_requirements import build_analyst_requirement_contract
+        scenario = _load_scenarios(DEFAULT_SCENARIO_DIR / "train.json", "train")[0]
+        current = build_analyst_requirement_contract(scenario["question"]).to_dict()
+        self.assertEqual(current["output_projection"], [])
+        self.assertNotIn("requirement_contract_snapshot_mismatch", _scenario_expectation_findings(scenario))
+        for projection in (["host", "events"], ["HOST", "events"], ["events", "host"]):
+            changed = {**current, "output_projection": projection}
+            with self.subTest(projection=projection), mock.patch(
+                "analyst_requirements.build_analyst_requirement_contract",
+                return_value=mock.Mock(to_dict=lambda: changed),
+            ):
+                self.assertIn("requirement_contract_snapshot_mismatch", _scenario_expectation_findings(scenario))
+        altered = copy.deepcopy(scenario)
+        altered["analyst_requirement_contract"]["required_outputs"] = ["wrong_field"]
+        self.assertIn("requirement_contract_snapshot_mismatch", _scenario_expectation_findings(altered))
+
+    def test_serialized_snapshot_additions_require_new_candidate_proof(self) -> None:
+        from analyst_requirements import build_analyst_requirement_contract
+        from spl_plan_compiler import compile_analytical_plan
+        question = 'In index=fixture count events for each accountId.'
+        current = build_analyst_requirement_contract(question).to_dict()
+        stored = copy.deepcopy(current)
+        stored['required_literals'] = []
+        plan = {
+            'version': '1.0', 'datasets': [{'index': 'fixture'}],
+            'normalizations': [],
+            'analysis': {'dimensions': ['accountId'], 'measures': [{'function': 'count', 'name': 'events'}],
+                         'output_fields': ['accountId', 'events']},
+            'execution': {'earliest': '-7d', 'latest': 'now', 'row_limit': 100, 'materialization': 'bounded'},
+        }
+        scenario = {'question': question, 'reference_plan': plan, 'reference_spl': compile_analytical_plan(plan)}
+        self.assertTrue(_compatible_added_literal_dimensions(scenario, stored, current))
+        for replacement in ('otherField', 'accountID', ''):
+            wrong = {**scenario, 'reference_spl': scenario['reference_spl'].replace('accountId', replacement)}
+            with self.subTest(replacement=replacement):
+                self.assertFalse(_compatible_added_literal_dimensions(wrong, stored, current))
+        for key, value in (('dimensions', ['different']), ('required_outputs', ['different'])):
+            changed = {**current, key: value}
+            self.assertFalse(_compatible_added_literal_dimensions(scenario, stored, changed))
+        for replacement in ({'value': 'accountId', 'kind': 'literal_dimension', 'source': 'model', 'required': True},
+                            {'value': 'accountId', 'kind': 'literal_dimension', 'source': 'analyst_text', 'required': False},
+                            {'value': 'accountId', 'kind': 'exact_output_field', 'source': 'analyst_text', 'required': True}):
+            self.assertFalse(_compatible_added_literal_dimensions(scenario, stored, {**current, 'required_literals': [replacement]}))
+        old_with_required = {**stored, 'required_literals': [{'value': 'old', 'kind': 'exact_output_field', 'source': 'analyst_text', 'required': True}]}
+        self.assertFalse(_compatible_added_literal_dimensions(scenario, old_with_required, current))
+
     def test_bounded_worker_terminates_hung_operation(self) -> None:
         started = time.monotonic()
         result = _run_bounded(lambda: time.sleep(2.0), 0.1)
@@ -154,6 +220,16 @@ class GeneratedScenarioEvalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "train_or_dev_only"):
             _load_scenarios(DEFAULT_SCENARIO_DIR / "holdout.json", "holdout")
 
+    def test_legacy_scenario_schema_requires_explicit_migration(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "train.json"
+            path.write_text(
+                json.dumps({"schema_version": 1, "split": "train", "scenarios": []}),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "scenario_schema_migration_required"):
+                _load_scenarios(path, "train")
+
     def test_checked_in_train_and_dev_reference_plans_pass_static_gate(self) -> None:
         for split in ("train", "dev"):
             scenarios = _load_scenarios(DEFAULT_SCENARIO_DIR / f"{split}.json", split)
@@ -166,9 +242,72 @@ class GeneratedScenarioEvalTests(unittest.TestCase):
             )
             with self.subTest(split=split):
                 self.assertTrue(summary["gate_passed"])
-                self.assertGreaterEqual(summary["routing_accuracy_pct"], 95.0)
-                self.assertGreaterEqual(summary["semantic_coverage_pct"], 90.0)
-                self.assertGreaterEqual(summary["mutation_retention_pct"], 80.0)
+                self.assertEqual(summary["routing_accuracy_pct"], 100.0)
+                self.assertEqual(summary["semantic_coverage_pct"], 100.0)
+                self.assertEqual(summary["mutation_retention_pct"], 100.0)
+                self.assertEqual(summary["minimum_platform_pass_rate_pct"], 100.0)
+
+    def test_mutation_retention_requires_explicit_delta_success(self) -> None:
+        rows = [
+            {
+                "passed": True,
+                "platform": "web",
+                "mutation": "paraphrase",
+                "mutation_expectation_passed": False,
+                "dataset_routing_ok": True,
+                "semantic_coverage_passed": True,
+                "failure_class": "none",
+                "findings": [],
+            },
+            {
+                "passed": True,
+                "platform": "web",
+                "mutation": "time_shift",
+                "mutation_expectation_passed": True,
+                "dataset_routing_ok": True,
+                "semantic_coverage_passed": True,
+                "failure_class": "none",
+                "findings": [],
+            },
+        ]
+        summary = _aggregate(rows, split="dev", execution="static", mode="observe")
+        self.assertEqual(summary["mutation_retention_pct"], 50.0)
+
+    def test_phase4_reporting_metrics_do_not_participate_in_static_gates(self) -> None:
+        result = {
+            "passed": True,
+            "platform": "web",
+            "mutation": "base",
+            "dataset_routing_ok": True,
+            "semantic_coverage_passed": True,
+            "failure_class": "none",
+            "findings": [],
+        }
+        before = _aggregate([result], split="dev", execution="static", mode="observe")
+        with_phase4 = _aggregate(
+            [
+                {
+                    **result,
+                    "phase4_validation": {
+                        "version": "2.0",
+                        "parser_available": False,
+                        "parser_passed": False,
+                        "parser_status": "SPL_PARSE_UNAVAILABLE",
+                        "result_passed": False,
+                        "repair_attempted": False,
+                        "repair_applied": False,
+                        "blocked": True,
+                        "zero_status": "ZERO_UNCLASSIFIED",
+                    },
+                }
+            ],
+            split="dev",
+            execution="static",
+            mode="observe",
+        )
+        self.assertEqual(before["gates"], with_phase4["gates"])
+        self.assertTrue(before["gate_passed"])
+        self.assertTrue(with_phase4["gate_passed"])
 
     def test_both_empty_live_results_are_not_equivalence_evidence(self) -> None:
         summary = _aggregate(

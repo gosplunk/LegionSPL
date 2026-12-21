@@ -1,7 +1,7 @@
 # Core TDIR Blueprint (Splunk + Current Lab Stack)
 
 ## Objective
-Define the current production-like **core TDIR** shape we can achieve with existing components, without SOAR automation yet.
+Describe the existing read-only investigation and case-enrichment components that can support a future TDIR workflow. Security-event triage and SOAR-driven response remain roadmap capabilities; current severity/risk annotations are investigation aids.
 
 ## In Scope Now
 - Splunk as primary detection data source via MCP tools.

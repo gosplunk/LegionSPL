@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import json
+import io
 import sys
 import tempfile
+from contextlib import redirect_stdout
 from pathlib import Path
 import unittest
 from unittest import mock
@@ -29,12 +31,18 @@ from environment_profile import (
 from intent_field_contracts import validate_platform_sourcetype_coherence
 from query_templates import TEMPLATES
 from build_environment_profile import (
+    _build_index_sourcetype_field_inventory,
     _build_sourcetype_field_inventory,
     _field_summary_query,
 )
 
 
 class EnvironmentProfileTests(unittest.TestCase):
+    def test_environment_refresh_make_target_has_freshness_default(self) -> None:
+        makefile = (Path(__file__).resolve().parents[2] / "Makefile").read_text(encoding="utf-8")
+        self.assertIn("ENV_PROFILE_MAX_AGE_MINUTES ?= 60", makefile)
+        self.assertIn("--max-age-minutes $(ENV_PROFILE_MAX_AGE_MINUTES)", makefile)
+
     def test_field_inventory_excludes_legacy_malformed_generator_events(self) -> None:
         query = _field_summary_query(
             ["botsv3"],
@@ -95,6 +103,57 @@ class EnvironmentProfileTests(unittest.TestCase):
         self.assertEqual(meta["unknown_requested_sourcetypes"], ["not-present"])
         self.assertEqual(meta["target_count"], 2)
         self.assertEqual(run_query.call_count, 2)
+
+    def test_field_inventory_emits_completion_before_index_specific_stage(self) -> None:
+        rows = [{"index": "main", "sourcetypes": ["alpha", "beta"]}]
+        query_result = {
+            "structured": {
+                "results": [{"field": "host", "count": "2", "distinct_count": "2", "values": ["a", "b"]}]
+            }
+        }
+        output = io.StringIO()
+        with mock.patch(
+            "build_environment_profile.run_splunk_query_args",
+            return_value=query_result,
+        ), redirect_stdout(output):
+            _build_sourcetype_field_inventory(
+                rows=rows,
+                earliest_time="-24h",
+                latest_time="now",
+                existing_profile={},
+                refresh_mode="all",
+                requested_sourcetype="",
+                sample_size=25,
+                field_row_limit=20,
+            )
+            _build_index_sourcetype_field_inventory(
+                rows=rows,
+                earliest_time="-24h",
+                latest_time="now",
+                sample_size=25,
+                field_row_limit=20,
+            )
+
+        events = [
+            json.loads(line.split("] ", 1)[1])
+            for line in output.getvalue().splitlines()
+            if line.startswith("[data-domains-progress]")
+        ]
+        field_complete_index = next(
+            index
+            for index, event in enumerate(events)
+            if event["stage"] == "learn_fields" and event["status"] == "complete"
+        )
+        index_fields_start = next(
+            index
+            for index, event in enumerate(events)
+            if event["stage"] == "learn_index_fields" and event["status"] == "running"
+        )
+        self.assertLess(field_complete_index, index_fields_start)
+        self.assertEqual(events[field_complete_index]["current"], 2)
+        self.assertEqual(events[field_complete_index]["total"], 2)
+        self.assertEqual(events[index_fields_start]["current"], 0)
+        self.assertEqual(events[index_fields_start]["total"], 2)
 
     def test_extract_index_and_sourcetype_tokens(self) -> None:
         q = 'search index=linux sourcetype="access_combined" OR sourcetype=auth.log | stats count'
@@ -714,6 +773,24 @@ class EnvironmentProfileTests(unittest.TestCase):
                 profile_path=path,
             )
             self.assertIn("index=soc_cloud", rendered)
+            self.assertNotIn("index=main", rendered)
+
+    def test_single_observed_sourcetype_keeps_its_index_pair(self) -> None:
+        profile = {
+            "indexes": [{"index": "botsv3", "sourcetypes": ["osquery:results"]}],
+            "sourcetype_to_indexes": {"osquery:results": ["botsv3"]},
+        }
+        query = "search index=main sourcetype=osquery:results | stats count by process_name"
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "profile.json"
+            path.write_text(json.dumps(profile), encoding="utf-8")
+            rendered = apply_environment_query_constraints(
+                "Where did powershell.exe run?",
+                "osquery_process_activity",
+                query,
+                profile_path=path,
+            )
+            self.assertIn("index=botsv3", rendered)
             self.assertNotIn("index=main", rendered)
 
     def test_apply_environment_query_constraints_drops_sysmon_only_windows_branch_for_success_logins(self) -> None:

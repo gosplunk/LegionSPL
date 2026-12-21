@@ -15,6 +15,8 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from generate_profile_scenarios import (  # noqa: E402
+    ARTIFACT_SCHEMA_VERSION,
+    GENERATOR_VERSION,
     DEFAULT_LIBRARY_PATH,
     ScenarioGenerationError,
     assign_split,
@@ -71,6 +73,9 @@ class ProfileScenarioGeneratorTests(unittest.TestCase):
         cls.scenarios = _all_scenarios(cls.artifacts)
 
     def test_generates_all_composition_and_mutation_families(self) -> None:
+        self.assertEqual(ARTIFACT_SCHEMA_VERSION, 2)
+        self.assertEqual(GENERATOR_VERSION, "2.0")
+        self.assertEqual(self.manifest["schema_version"], ARTIFACT_SCHEMA_VERSION)
         self.assertEqual(self.manifest["domain_count"], 10)
         self.assertEqual(self.manifest["composition_group_count"], 54)
         self.assertEqual(self.manifest["scenario_count"], 324)
@@ -191,9 +196,17 @@ class ProfileScenarioGeneratorTests(unittest.TestCase):
                     if mutation_name == "time_shift":
                         self.assertEqual(
                             scenario["reference_plan"]["execution"]["earliest"],
-                            "-7d",
+                            "-24h",
                         )
-                        self.assertIn("last 7 days", scenario["question"])
+                        self.assertIn("last 24 hours", scenario["question"])
+                        self.assertEqual(
+                            scenario["mutation_delta"],
+                            {
+                                "kind": "time_window_changed",
+                                "earliest": "-24h",
+                                "latest": "now",
+                            },
+                        )
                     else:
                         self.assertEqual(
                             scenario["reference_plan"],
@@ -205,6 +218,35 @@ class ProfileScenarioGeneratorTests(unittest.TestCase):
             self.assertTrue(
                 mutations["negative_platform"]["expected_constraints"]["forbidden_platform"]
             )
+            self.assertNotEqual(
+                mutations["base"]["question"],
+                mutations["time_shift"]["question"],
+            )
+
+    def test_contracts_mutation_deltas_and_platform_exclusions_are_authoritative(self) -> None:
+        ids: set[str] = set()
+        for scenario in self.scenarios:
+            with self.subTest(scenario=scenario["id"]):
+                self.assertNotIn(scenario["id"], ids)
+                ids.add(scenario["id"])
+                self.assertEqual(scenario["expected_outcome"], "compiled_success")
+                self.assertTrue(
+                    scenario["expected_semantics"]["family_contract"][
+                        "measure_functions"
+                    ]
+                )
+                self.assertEqual(
+                    scenario["analyst_requirement_contract"]["version"],
+                    self.manifest["analyst_requirement_version"],
+                )
+                self.assertTrue(scenario["mutation_delta"]["kind"])
+                forbidden = scenario["expected_constraints"]["forbidden_platform"]
+                selected = {
+                    item["platform"]
+                    for item in scenario["expected_constraints"]["dataset_platforms"]
+                }
+                if forbidden:
+                    self.assertNotIn(forbidden, selected)
 
     def test_learning_eligibility_and_fingerprints_do_not_cross_splits(self) -> None:
         for split, payload in self.artifacts.items():
@@ -236,7 +278,7 @@ class ProfileScenarioGeneratorTests(unittest.TestCase):
         )
         self.assertEqual(second_artifacts, self.artifacts)
         self.assertEqual(second_manifest, self.manifest)
-        for split in ("train", "dev", "holdout"):
+        for split in ("train", "dev"):
             checked_in = json.loads(
                 (GENERATED_DIR / f"{split}.json").read_text(encoding="utf-8")
             )

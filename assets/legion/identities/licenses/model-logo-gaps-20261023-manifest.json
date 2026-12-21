@@ -1,0 +1,18 @@
+{
+  "classification": "unofficial AI-generated reinterpretations",
+  "status": "staged, not integrated",
+  "assets": {
+    "intel-neuralchat.png": {
+      "sha256": "5da8d1c7acafd343a1138f131ebf6ceb3fa1ef7f0a296e754892b4986e048c32"
+    },
+    "ibm-granite.png": {
+      "sha256": "1e706a09107c65443ff50625ec2dc259e49a6904d89282b9ca554e2cb318a045"
+    },
+    "zyphra-zamba.png": {
+      "sha256": "2a963aebc6abacc860083acec5afc8452ebad71b490730bf5fbf7ca2453778c1"
+    },
+    "poolside-laguna.png": {
+      "sha256": "5604996d2cdbb24d047e33320c211094e838c161c7de4e8c74241e51a0097d1d"
+    }
+  }
+}

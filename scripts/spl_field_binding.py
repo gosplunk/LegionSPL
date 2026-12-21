@@ -20,6 +20,57 @@ from question_intelligence import (
 from sourcetype_cards import card_for_sourcetype, cards_for_question, format_cards_context
 
 
+def constrain_query_to_explicit_dataset_locks(query: str, requirement_contract: Any = None) -> str:
+    """Clamp the initial search population to the analyst's explicit locks.
+
+    Environment and template hints can list every index serving a sourcetype. They
+    are useful context, but cannot expand an explicit analyst population. This
+    only rewrites the leading search population; requested multi-index locks are
+    emitted intact.
+    """
+    text = str(query or "").strip()
+    if not text or requirement_contract is None:
+        return text
+    try:
+        from analyst_requirements import parse_analyst_requirement_contract
+        contract = parse_analyst_requirement_contract(requirement_contract)
+    except Exception:
+        contract = None
+    if contract is None:
+        return text
+    locks = getattr(contract, "dataset_locks", None)
+    indexes = [str(v).strip() for v in getattr(locks, "indexes", ()) if str(v).strip()]
+    sourcetypes = [str(v).strip() for v in getattr(locks, "sourcetypes", ()) if str(v).strip()]
+    if not indexes and not sourcetypes:
+        return text
+    if not re.match(r"(?is)^search\s+", text):
+        return text
+    pipe = re.search(r"\|", text)
+    head_end = pipe.start() if pipe else len(text)
+    head = text[:head_end]
+    tail = text[head_end:]
+
+    def expr(field: str, values: list[str]) -> str:
+        terms = [f'{field}="{v}"' for v in values]
+        return terms[0] if len(terms) == 1 else "(" + " OR ".join(terms) + ")"
+
+    if indexes:
+        index_expr = expr("index", indexes)
+        pattern = r"\(\s*index\s*=.*?\)|index\s*=\s*(?:\"[^\"]+\"|'[^']+'|[^\s|)]+)"
+        if re.search(pattern, head, flags=re.IGNORECASE | re.DOTALL):
+            head = re.sub(pattern, index_expr, head, count=1, flags=re.IGNORECASE | re.DOTALL)
+        else:
+            head = re.sub(r"(?is)^(search\s+)", r"\1" + index_expr + " ", head, count=1)
+    if sourcetypes:
+        st_expr = expr("sourcetype", sourcetypes)
+        pattern = r"\(\s*sourcetype\s*=.*?\)|sourcetype\s*=\s*(?:\"[^\"]+\"|'[^']+'|[^\s|)]+)"
+        if re.search(pattern, head, flags=re.IGNORECASE | re.DOTALL):
+            head = re.sub(pattern, st_expr, head, count=1, flags=re.IGNORECASE | re.DOTALL)
+        else:
+            head = head.rstrip() + " " + st_expr
+    return (head + tail).strip()
+
+
 def _extract_sourcetype_hint(question: str, planner: dict[str, Any]) -> str:
     explicit = extract_explicit_sourcetype(question)
     if explicit:
@@ -123,6 +174,29 @@ def bind_fields_for_plan(
     profile = profile if isinstance(profile, dict) else load_environment_profile()
     question_earliest, question_latest = infer_time_window(question)
     intent = str(planner.get("intent", "")).strip() or map_question_to_template(question).intent
+    # Reviewed population authority precedes heuristic suggestions and MCP
+    # fallback. Every later capability probe must use this exact union.
+    from analyst_requirements import build_analyst_requirement_contract
+    from event_investigation_planning import authentication_event_scope
+    scope = authentication_event_scope(build_analyst_requirement_contract(question))
+    if scope.get('authorized'):
+        domains = [{'index': d['index'], 'sourcetype': d['sourcetype']}
+                   for d in scope['datasets']]
+        indexes = list(dict.fromkeys(d['index'] for d in domains))
+        query = 'search ' + ' OR '.join(
+            f'(index="{d["index"]}" sourcetype="{d["sourcetype"]}")' for d in domains)
+        ok, reason = validate_query_against_environment({'query': query})
+        return {
+            'intent': intent, 'candidate_domains': domains, 'indexes': indexes,
+            'index_expr': '(' + ' OR '.join(f'index="{idx}"' for idx in indexes) + ')',
+            'sourcetype': domains[0]['sourcetype'] if len(domains) == 1 else '',
+            'earliest_time': question_earliest, 'latest_time': question_latest,
+            'dataset_locks': extract_explicit_dataset_locks(question),
+            'field_hints': [], 'filters': [], 'source': 'reviewed_authentication_coverage',
+            'environment_ok': ok, 'environment_reason': reason,
+            'restriction_provenance': [{'authority': 'COVERAGE_CERTIFICATE',
+                                         'reason': 'reviewed_exact_dataset_union'}],
+        }
     sourcetype = _extract_sourcetype_hint(question, planner)
     suggested_domains = suggest_domains_for_question(
         question,
@@ -173,6 +247,25 @@ def bind_fields_for_plan(
 
     locks = extract_explicit_dataset_locks(question)
     locked_indexes = locks["indexes"]
+    from analyst_requirements import build_analyst_requirement_contract
+    contract = build_analyst_requirement_contract(question)
+    population = contract.population_authority.predicates
+    requested_indexes = list(dict.fromkeys(p.value for p in population
+        if p.field == "index" and p.operator == "="))
+    if requested_indexes and not locked_indexes:
+        locked_indexes = requested_indexes
+    whole_named_population = bool(requested_indexes and not locks["sourcetypes"]
+        and not contract.domain_hints and not contract.predicates and not contract.predicate_groups)
+    if whole_named_population:
+        # Relevance ranks field candidates; it does not authorize a smaller
+        # event population. Keep every sourcetype within the requested indexes.
+        sourcetype, card = "", None
+        candidate_domains = [
+            {"index": index, "sourcetype": st}
+            for st, indexes in sourcetype_to_indexes.items()
+            if isinstance(indexes, list)
+            for index in indexes if index in requested_indexes
+        ]
     if locked_indexes:
         index_expr = (
             f"index={locked_indexes[0]}"
@@ -224,6 +317,18 @@ def bind_fields_for_plan(
         "filters": [str(f).strip() for f in filters if str(f).strip()],
         "cards_context": format_cards_context([card], max_chars=500) if card else "",
         "source": "profile",
+        "restriction_provenance": [
+            {"field": "index", "value": index_expr,
+             "authority": "USER_EXPLICIT" if locks["indexes"] else
+                 "REQUIREMENT_DERIVED" if requested_indexes else "BINDER_INFERRED",
+             "reason": "requested_population" if requested_indexes else "ranked_dataset_candidate"},
+            *([{"field": "sourcetype", "value": sourcetype,
+                "authority": "USER_EXPLICIT" if sourcetype in locks["sourcetypes"] else "BINDER_INFERRED",
+                "reason": "explicit_lock" if sourcetype in locks["sourcetypes"] else "ranked_dataset_candidate"}]
+                if sourcetype else []),
+            *[{"field": "predicate", "value": str(value), "authority": "PLANNER_INFERRED",
+                "reason": "planner_proposal_requires_contract_validation"} for value in filters],
+        ],
     }
     if card:
         aliases = card.get("field_aliases", {})

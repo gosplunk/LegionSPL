@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "purpose": "Offline synthetic test corpus only; not a production provenance registry or indexed-data receipt.",
+  "corpus_path": "corpus_v1.json",
+  "sha256": "66cd784a2279c8c639b736f26575eae74ee1b2ff02d7e6bdb59025c4fe941b8e",
+  "case_ids": [
+    "benign_single_auth_failure",
+    "auth_distribution_with_alternatives",
+    "documented_powershell_behavior",
+    "supported_zero",
+    "not_executed",
+    "renamed_auth_fields",
+    "rare_failure_after_initial_sample",
+    "operational_application_performance",
+    "pivot_missing_network_source",
+    "adversarial_entity_text"
+  ],
+  "independent_oracle_rule": "Expected facts are producer-schema/record identity/time/count facts. A generated model proposal or accepted application flag is not an oracle.",
+  "attack_scope": "Expected T1059.001 identifies explicitly observed PowerShell behavior and needs a separately validated local definition; it is not a maliciousness verdict.",
+  "references": {
+    "audit_native": {
+      "producer": "Linux audit userspace authentication record",
+      "context": {
+        "field": "type",
+        "value": "USER_AUTH"
+      },
+      "outcome_values": {
+        "success": "success",
+        "failure": "failed"
+      },
+      "outcome_field": "res",
+      "references": [
+        "https://github.com/linux-audit/audit-userspace/blob/280cb8c07c431439ff85771988b9656780b8ef2b/lib/audit-records.h",
+        "https://github.com/linux-audit/audit-userspace/blob/280cb8c07c431439ff85771988b9656780b8ef2b/lib/audit_logging.c"
+      ]
+    },
+    "sysmon_process": {
+      "producer": "Sysmon process creation EventID1",
+      "observed_behavior_fields": [
+        "Image",
+        "CommandLine",
+        "ParentImage",
+        "ProcessGuid"
+      ],
+      "references": [
+        "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon"
+      ],
+      "scope_limit": "Process execution does not establish malicious intent."
+    },
+    "alternate_auth": {
+      "producer": "Explicit fixture-owned JSON schema; no production alias registry",
+      "context": {
+        "field": "ActivityClass",
+        "value": "authentication"
+      },
+      "outcome_field": "Verdict",
+      "failure_values": [
+        "denied"
+      ]
+    }
+  }
+}

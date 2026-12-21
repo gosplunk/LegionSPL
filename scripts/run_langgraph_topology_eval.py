@@ -28,6 +28,48 @@ def _extract_shape(query: str) -> str:
     return "unknown"
 
 
+def _runtime_metrics(result: dict[str, Any]) -> dict[str, Any]:
+    calls = result.get("actual_model_calls", []) or []
+    if not isinstance(calls, list):
+        calls = []
+    role_counts: dict[str, int] = {}
+    prompt_tokens = 0
+    output_tokens = 0
+    generation_ms = 0.0
+    load_ms = 0.0
+    for row in calls:
+        if not isinstance(row, dict):
+            continue
+        role = str(row.get("role", "model_task") or "model_task")
+        role_counts[role] = role_counts.get(role, 0) + 1
+        metrics = row.get("metrics", {}) or {}
+        if not isinstance(metrics, dict):
+            metrics = {}
+        prompt_tokens += int(metrics.get("prompt_eval_count", 0) or 0)
+        output_tokens += int(metrics.get("eval_count", 0) or 0)
+        generation_ms += float(metrics.get("eval_duration_ms", 0) or 0)
+        load_ms += float(metrics.get("load_duration_ms", 0) or 0)
+    routing = result.get("runtime_routing", {}) or {}
+    if not isinstance(routing, dict):
+        routing = {}
+    budget = result.get("query_budget", {}) or {}
+    if not isinstance(budget, dict):
+        budget = {}
+    return {
+        "model_call_count": len(calls),
+        "model_calls_by_role": role_counts,
+        "model_switch_count": int(result.get("actual_model_switch_count", 0) or 0),
+        "prompt_tokens": prompt_tokens,
+        "output_tokens": output_tokens,
+        "generation_ms": round(generation_ms, 3),
+        "load_ms": round(load_ms, 3),
+        "splunk_query_count": int(budget.get("used", 0) or 0),
+        "runtime_path": str(routing.get("primary_path", "")),
+        "runtime_overlays": list(routing.get("overlays", []) or []),
+        "routing_mode": str(routing.get("mode", "")),
+    }
+
+
 @contextmanager
 def _temporary_env(overrides: dict[str, str]):
     old = {}
@@ -101,6 +143,7 @@ def _score(reference: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
         "rows_returned": actual_rows,
         "latency_ms": total_ms,
         "skip_peer_review": bool(result.get("skip_peer_review", False)),
+        **_runtime_metrics(result),
     }
 
 
@@ -113,13 +156,15 @@ def _markdown_summary(payload: dict[str, Any]) -> str:
         "",
         "## Ranking",
         "",
-        "| Rank | Experiment | Avg Score | Support Rate | Intent Rate | Avg Latency ms | Skip Peer Rate |",
-        "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
+        "| Rank | Experiment | Avg Score | Support Rate | Intent Rate | Avg Latency ms | Avg Model Calls | Avg Load ms | Skip Peer Rate |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for idx, experiment in enumerate(payload["experiments"], start=1):
         lines.append(
             f"| {idx} | `{experiment['id']}` | {experiment['avg_score']:.2f} | {experiment['support_rate_pct']:.1f}% | "
-            f"{experiment['intent_match_rate_pct']:.1f}% | {experiment['avg_latency_ms']:.0f} | {experiment['skip_peer_rate_pct']:.1f}% |"
+            f"{experiment['intent_match_rate_pct']:.1f}% | {experiment['avg_latency_ms']:.0f} | "
+            f"{experiment['avg_model_calls']:.2f} | {experiment['avg_model_load_ms']:.0f} | "
+            f"{experiment['skip_peer_rate_pct']:.1f}% |"
         )
     return "\n".join(lines) + "\n"
 
@@ -168,6 +213,17 @@ def main() -> int:
                         "rows_returned": scored["rows_returned"],
                         "latency_ms": scored["latency_ms"],
                         "skip_peer_review": scored["skip_peer_review"],
+                        "runtime_path": scored["runtime_path"],
+                        "runtime_overlays": scored["runtime_overlays"],
+                        "routing_mode": scored["routing_mode"],
+                        "model_call_count": scored["model_call_count"],
+                        "model_calls_by_role": scored["model_calls_by_role"],
+                        "model_switch_count": scored["model_switch_count"],
+                        "prompt_tokens": scored["prompt_tokens"],
+                        "output_tokens": scored["output_tokens"],
+                        "model_generation_ms": scored["generation_ms"],
+                        "model_load_ms": scored["load_ms"],
+                        "splunk_query_count": scored["splunk_query_count"],
                         "supported": bool(result.get("supported", False)),
                     }
                 )
@@ -176,6 +232,10 @@ def main() -> int:
         support_rate = 100.0 * sum(1 for item in cases if item["supported"]) / max(1, len(cases))
         intent_rate = 100.0 * sum(1 for item in cases if item["actual_intent"] == item["reference_intent"]) / max(1, len(cases))
         avg_latency = mean([item["latency_ms"] for item in cases]) if cases else 0.0
+        avg_model_calls = mean([item["model_call_count"] for item in cases]) if cases else 0.0
+        avg_model_load = mean([item["model_load_ms"] for item in cases]) if cases else 0.0
+        avg_model_generation = mean([item["model_generation_ms"] for item in cases]) if cases else 0.0
+        avg_splunk_queries = mean([item["splunk_query_count"] for item in cases]) if cases else 0.0
         skip_peer_rate = 100.0 * sum(1 for item in cases if item["skip_peer_review"]) / max(1, len(cases))
         experiment_results.append(
             {
@@ -186,6 +246,10 @@ def main() -> int:
                 "support_rate_pct": support_rate,
                 "intent_match_rate_pct": intent_rate,
                 "avg_latency_ms": avg_latency,
+                "avg_model_calls": avg_model_calls,
+                "avg_model_load_ms": avg_model_load,
+                "avg_model_generation_ms": avg_model_generation,
+                "avg_splunk_query_count": avg_splunk_queries,
                 "skip_peer_rate_pct": skip_peer_rate,
                 "cases": cases,
             }

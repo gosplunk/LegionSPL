@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from spl_field_discovery import (  # noqa: E402
     _infer_roles_from_fields,
+    _live_field_inventory,
     _requested_plan_roles,
     discover_fields_for_plan,
     enrich_field_bind_with_discovery,
@@ -20,6 +21,38 @@ from spl_field_discovery import (  # noqa: E402
 
 
 class SplFieldDiscoveryTests(unittest.TestCase):
+    def test_event_sample_does_not_limit_field_inventory_rows(self) -> None:
+        rows = [{"field": f"field_{n}", "count": 25} for n in range(173)]
+        with patch("minimal_question_to_answer.run_splunk_query_args", return_value={
+            "structured": {"results": rows, "total_rows": 173, "truncated": False}
+        }) as query:
+            fields, error = _live_field_inventory("aws:cloudtrail", ["botsv3"])
+        self.assertEqual(error, "")
+        self.assertEqual(len(fields), 173)
+        arguments = query.call_args.args[0]
+        self.assertIn("| head 25 ", arguments["query"])
+        self.assertEqual(arguments["row_limit"], 200)
+
+    def test_partial_inventory_keeps_observed_fields_and_incomplete_provenance(self) -> None:
+        rows = [{"field": f"field_{n}", "count": 25} for n in range(200)]
+        with patch("minimal_question_to_answer.run_splunk_query_args", return_value={
+            "structured": {"results": rows, "total_rows": 240, "truncated": True}
+        }), patch("spl_field_discovery._sample_raw_snippet") as raw:
+            discovery = discover_fields_for_plan(
+                "Show events in index=lab sourcetype=custom in the last 24 hours", {},
+                profile={"sourcetype_to_indexes": {"custom": ["lab"]}},
+                bound={"sourcetype": "custom", "index_expr": "index=lab"},
+            )
+        self.assertEqual(discovery["source"], "live_mcp_partial")
+        self.assertFalse(discovery["inventory_complete"])
+        self.assertEqual(discovery["probe_error"], "field_inventory_truncated")
+        self.assertEqual(len(discovery["discovered_fields"]), 200)
+        raw.assert_not_called()
+        bound = enrich_field_bind_with_discovery({}, discovery)
+        self.assertEqual(len(bound["field_hints"]), 200)
+        self.assertFalse(bound["field_discovery"]["inventory_complete"])
+        self.assertEqual(bound["field_discovery"]["probe_error"], "field_inventory_truncated")
+
     def test_infer_roles_maps_cloudtrail_fields(self) -> None:
         fields = [
             {"field": "eventName", "count": 10},
@@ -118,6 +151,24 @@ class SplFieldDiscoveryTests(unittest.TestCase):
         self.assertIn("status", merged.get("field_hints", []))
         self.assertEqual(merged.get("coalesce_hints", {}).get("src_ip"), "clientip")
 
+    def test_raw_probe_preserves_exact_bounded_regex_evidence(self) -> None:
+        from spl_field_discovery import _sample_raw_snippet
+        exact = "  start\tline\n" + "x" * 400 + " latency=42  "
+        events = []
+        with patch("minimal_question_to_answer.run_splunk_query_args", return_value={"structured": {"results": [{"_raw": exact}]}}) as runner:
+            snippet = _sample_raw_snippet("index=web", "access_combined", raw_events=events)
+        self.assertEqual(events, [exact])
+        self.assertEqual(snippet, " ".join(exact.split())[:320])
+        self.assertEqual(runner.call_count, 1)
+
+    def test_raw_probe_discards_oversize_event_without_partial_evidence(self) -> None:
+        from spl_field_discovery import _sample_raw_snippet
+        events = []
+        with patch("minimal_question_to_answer.run_splunk_query_args", return_value={"structured": {"results": [{"_raw": "x" * 2049}]}}):
+            snippet = _sample_raw_snippet("index=web", "access_combined", raw_events=events)
+        self.assertEqual(events, [])
+        self.assertEqual(len(snippet), 320)
+
     def test_discovery_uses_question_window_for_inventory_and_raw_probe(self) -> None:
         profile = {
             "sourcetype_to_indexes": {"access_combined": ["web"]},
@@ -151,14 +202,16 @@ class SplFieldDiscoveryTests(unittest.TestCase):
             "access_combined",
             ["web"],
             sample_size=25,
+            max_row_limit=200,
             earliest_time="-24h",
             latest_time="now",
         )
         raw_sample.assert_called_once_with(
-            "index=web",
+            'index="web"',
             "access_combined",
             earliest_time="-24h",
             latest_time="now",
+            raw_events=[],
         )
         self.assertEqual(discovery["earliest_time"], "-24h")
         self.assertEqual(discovery["latest_time"], "now")

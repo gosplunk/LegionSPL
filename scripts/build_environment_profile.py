@@ -9,12 +9,59 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from environment_freshness import publish_json as _publish_profile
 from environment_profile import PROFILE_PATH_DEFAULT, attach_semantics
 from minimal_question_to_answer import run_splunk_get_indexes, run_splunk_get_metadata, run_splunk_query_args
 
 
 def _safe_text(v: Any) -> str:
     return str(v or "").strip()
+
+
+def _progress_event(
+    stage: str,
+    status: str,
+    detail: str,
+    *,
+    current: int | None = None,
+    total: int | None = None,
+    **metrics: Any,
+) -> None:
+    """Emit a machine-readable Data Domains lifecycle event on stdout."""
+    payload: dict[str, Any] = {
+        "stage": stage,
+        "status": status,
+        "detail": detail,
+    }
+    if current is not None:
+        payload["current"] = max(0, int(current))
+    if total is not None:
+        payload["total"] = max(0, int(total))
+    clean_metrics = {
+        key: value
+        for key, value in metrics.items()
+        if value is not None and value != ""
+    }
+    if clean_metrics:
+        payload["metrics"] = clean_metrics
+    print(f"[data-domains-progress] {json.dumps(payload, separators=(',', ':'))}", flush=True)
+
+
+def _inventory_unique_field_count(inventory: dict[str, Any]) -> int:
+    field_names: set[str] = set()
+    for metadata in inventory.values():
+        if not isinstance(metadata, dict):
+            continue
+        fields = metadata.get("fields", [])
+        if not isinstance(fields, list):
+            continue
+        for item in fields:
+            if not isinstance(item, dict):
+                continue
+            name = _safe_text(item.get("field"))
+            if name:
+                field_names.add(name)
+    return len(field_names)
 
 
 def _escape_spl_literal(value: str) -> str:
@@ -216,21 +263,37 @@ def _display_fields(fields: list[dict[str, Any]], *, limit: int = 20) -> list[di
     return chosen[:limit]
 
 
+def _discovery_rows(data: dict[str, Any], field: str) -> tuple[list[dict[str, Any]], bool]:
+    """Validate catalog responses independently of the MCP transport status."""
+    from mcp_result_status import mcp_backend_failure
+
+    structured = data.get("structured") if isinstance(data, dict) else None
+    rows = structured.get("results") if isinstance(structured, dict) else None
+    if mcp_backend_failure(data) or not isinstance(rows, list) or any(
+        not isinstance(row, dict) or not isinstance(row.get(field), str) or not row[field].strip()
+        for row in rows
+    ):
+        raise ValueError("Splunk returned an unreadable discovery response.")
+    truncated = structured.get("truncated")
+    if truncated not in (None, False, True, 0, 1, "false", "true", "0", "1"):
+        raise ValueError("Splunk returned an invalid discovery completion flag.")
+    total = structured.get("total_rows")
+    if total is not None and (isinstance(total, bool) or not str(total).isdigit() or int(total) < len(rows)):
+        raise ValueError("Splunk returned inconsistent discovery counts.")
+    partial = (truncated in (True, 1, "true", "1") or truncated is None or total is None
+               or int(total) > len(rows))
+    if not rows and partial:
+        raise ValueError("Splunk did not confirm an empty discovery result.")
+    return rows, partial
+
+
 def _extract_indexes(index_data: dict[str, Any]) -> list[str]:
-    rows = index_data.get("structured", {}).get("results", []) if isinstance(index_data, dict) else []
-    out: list[str] = []
-    if isinstance(rows, list):
-        for row in rows:
-            if not isinstance(row, dict):
-                continue
-            title = _safe_text(row.get("title"))
-            if title and title not in out:
-                out.append(title)
-    return out
+    rows, _ = _discovery_rows(index_data, "title")
+    return list(dict.fromkeys(row["title"].strip() for row in rows))
 
 
-def _extract_sourcetypes(metadata_data: dict[str, Any]) -> tuple[list[str], dict[str, int]]:
-    rows = metadata_data.get("structured", {}).get("results", []) if isinstance(metadata_data, dict) else []
+def _extract_sourcetypes(metadata_data: dict[str, Any]) -> tuple[list[str], dict[str, int], bool]:
+    rows, partial = _discovery_rows(metadata_data, "sourcetype")
     sourcetypes: list[str] = []
     counts: dict[str, int] = {}
     if isinstance(rows, list):
@@ -247,7 +310,7 @@ def _extract_sourcetypes(metadata_data: dict[str, Any]) -> tuple[list[str], dict
                 counts[st] = int(total) if total is not None else 0
             except Exception:
                 counts[st] = 0
-    return sorted(sourcetypes), counts
+    return sorted(sourcetypes), counts, partial
 
 
 def _load_index_sourcetypes(
@@ -256,7 +319,7 @@ def _load_index_sourcetypes(
     earliest_time: str,
     latest_time: str,
     metadata_row_limit: int,
-) -> tuple[list[str], dict[str, int], str]:
+) -> tuple[list[str], dict[str, int], str, bool]:
     md_args = {
         "type": "sourcetypes",
         "index": index_name,
@@ -265,14 +328,14 @@ def _load_index_sourcetypes(
         "row_limit": metadata_row_limit,
     }
     md_data = run_splunk_get_metadata(md_args)
-    st_list, st_counts = _extract_sourcetypes(md_data)
+    st_list, st_counts, partial = _extract_sourcetypes(md_data)
     if index_name.strip().lower() == "botsv3" and not st_list and earliest_time != "0":
         md_args["earliest_time"] = "0"
         md_args["latest_time"] = "now"
         md_data = run_splunk_get_metadata(md_args)
-        st_list, st_counts = _extract_sourcetypes(md_data)
-        return st_list, st_counts, "0"
-    return st_list, st_counts, earliest_time
+        st_list, st_counts, partial = _extract_sourcetypes(md_data)
+        return st_list, st_counts, "0", partial
+    return st_list, st_counts, earliest_time, partial
 
 
 INDEX_ACTIVITY_QUERY = "search index=* NOT index=_* | stats count by index | sort - count"
@@ -548,7 +611,7 @@ def _merge_rows(existing_rows: list[dict[str, Any]], fresh_rows: list[dict[str, 
                 "index": idx,
                 "sourcetypes": sts,
                 "sourcetype_event_counts": counts,
-                "error": _safe_text(f.get("error")) or _safe_text(e.get("error")),
+                "error": _safe_text(f.get("error") if idx in f_map else e.get("error")),
             }
         )
     return out
@@ -737,8 +800,17 @@ def _build_sourcetype_field_inventory(
             if next_st:
                 targets = [next_st]
     meta["target_count"] = len(targets)
+    _progress_event(
+        "learn_fields",
+        "running",
+        "Inspecting available fields for each discovered sourcetype.",
+        current=0,
+        total=len(targets),
+        sourcetype_count=len(ordered),
+        field_count=_inventory_unique_field_count(existing_inventory),
+    )
     for idx, sourcetype in enumerate(targets, start=1):
-        print(f"[field-inventory] {idx}/{len(targets)} sourcetype={sourcetype}")
+        print(f"[field-inventory] starting {idx}/{len(targets)} sourcetype={sourcetype}", flush=True)
         indexes = sorted(
             {
                 _safe_text(row.get("index"))
@@ -760,9 +832,10 @@ def _build_sourcetype_field_inventory(
         fields: list[dict[str, Any]] = []
         try:
             data = run_splunk_query_args(query_args, intent="sourcetype_field_inventory", summary_hint="field inventory")
+            _discovery_rows(data, "field")
             fields = _extract_field_inventory(data)
-        except Exception as exc:
-            query_error = f"{type(exc).__name__}: {exc}"
+        except Exception:
+            query_error = "The connector could not verify fields for this source."
         existing_inventory[sourcetype] = {
             "sourcetype": sourcetype,
             "indexes": indexes,
@@ -788,6 +861,15 @@ def _build_sourcetype_field_inventory(
             "query_error": query_error,
         }
         meta["last_refreshed_sourcetype"] = sourcetype
+        _progress_event(
+            "learn_fields",
+            "running",
+            f"Inspected fields for {sourcetype} ({idx} of {len(targets)}).",
+            current=idx,
+            total=len(targets),
+            sourcetype_count=len(ordered),
+            field_count=_inventory_unique_field_count(existing_inventory),
+        )
 
     if ordered:
         last = _safe_text(meta.get("last_refreshed_sourcetype"))
@@ -797,6 +879,15 @@ def _build_sourcetype_field_inventory(
             meta["next_sourcetype"] = ordered[0]
     else:
         meta["next_sourcetype"] = ""
+    _progress_event(
+        "learn_fields",
+        "complete",
+        "Sourcetype field inventory is complete. Preparing index-specific field discovery.",
+        current=len(targets),
+        total=len(targets),
+        sourcetype_count=len(ordered),
+        field_count=_inventory_unique_field_count(existing_inventory),
+    )
     return dict(sorted(existing_inventory.items(), key=lambda x: x[0])), meta
 
 
@@ -809,6 +900,7 @@ def _build_index_sourcetype_field_inventory(
     field_row_limit: int,
 ) -> dict[str, dict[str, Any]]:
     inventory: dict[str, dict[str, Any]] = {}
+    targets: list[tuple[str, str]] = []
     for row in rows:
         if not isinstance(row, dict):
             continue
@@ -816,45 +908,69 @@ def _build_index_sourcetype_field_inventory(
         sourcetypes = [str(st).strip() for st in row.get("sourcetypes", []) if str(st).strip()]
         if not index_name or not sourcetypes:
             continue
+        targets.extend((index_name, sourcetype) for sourcetype in sourcetypes)
+
+    _progress_event(
+        "learn_index_fields",
+        "running",
+        "Learning which fields are available in each index and sourcetype combination.",
+        current=0,
+        total=len(targets),
+    )
+    for target_index, (index_name, sourcetype) in enumerate(targets, start=1):
         bucket = inventory.setdefault(index_name, {})
-        for sourcetype in sourcetypes:
-            query_args = {
-                "query": _field_summary_query([index_name], sourcetype, sample_size),
-                "earliest_time": earliest_time,
-                "latest_time": latest_time,
-                "row_limit": field_row_limit,
-            }
-            query_error = ""
-            fields: list[dict[str, Any]] = []
-            try:
-                data = run_splunk_query_args(query_args, intent="index_sourcetype_field_inventory", summary_hint="domain field inventory")
-                fields = _extract_field_inventory(data)
-            except Exception as exc:
-                query_error = f"{type(exc).__name__}: {exc}"
-            bucket[sourcetype] = {
-                "index": index_name,
-                "sourcetype": sourcetype,
-                "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-                "sampled_query": query_args["query"],
-                "sample_size": sample_size,
-                "field_count": len(fields),
-                "fields": fields[: min(len(fields), field_row_limit)],
-                "display_fields": _display_fields(fields, limit=min(20, field_row_limit)),
-                "interesting_field_examples": _interesting_field_examples(fields),
-                "interesting_fields": (
-                    [
-                        str(item.get("field", "")).strip()
-                        for item in _interesting_field_examples(fields, limit=12)
-                        if isinstance(item, dict) and str(item.get("field", "")).strip()
-                    ]
-                    or [
-                        str(item.get("field", "")).strip()
-                        for item in fields[:8]
-                        if isinstance(item, dict) and str(item.get("field", "")).strip()
-                    ]
-                ),
-                "query_error": query_error,
-            }
+        query_args = {
+            "query": _field_summary_query([index_name], sourcetype, sample_size),
+            "earliest_time": earliest_time,
+            "latest_time": latest_time,
+            "row_limit": field_row_limit,
+        }
+        query_error = ""
+        fields: list[dict[str, Any]] = []
+        try:
+            data = run_splunk_query_args(query_args, intent="index_sourcetype_field_inventory", summary_hint="domain field inventory")
+            _discovery_rows(data, "field")
+            fields = _extract_field_inventory(data)
+        except Exception:
+            query_error = "The connector could not verify fields for this source."
+        bucket[sourcetype] = {
+            "index": index_name,
+            "sourcetype": sourcetype,
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "sampled_query": query_args["query"],
+            "sample_size": sample_size,
+            "field_count": len(fields),
+            "fields": fields[: min(len(fields), field_row_limit)],
+            "display_fields": _display_fields(fields, limit=min(20, field_row_limit)),
+            "interesting_field_examples": _interesting_field_examples(fields),
+            "interesting_fields": (
+                [
+                    str(item.get("field", "")).strip()
+                    for item in _interesting_field_examples(fields, limit=12)
+                    if isinstance(item, dict) and str(item.get("field", "")).strip()
+                ]
+                or [
+                    str(item.get("field", "")).strip()
+                    for item in fields[:8]
+                    if isinstance(item, dict) and str(item.get("field", "")).strip()
+                ]
+            ),
+            "query_error": query_error,
+        }
+        _progress_event(
+            "learn_index_fields",
+            "running",
+            f"Inspected {index_name} / {sourcetype} ({target_index} of {len(targets)}).",
+            current=target_index,
+            total=len(targets),
+        )
+    _progress_event(
+        "learn_index_fields",
+        "complete",
+        "Index-specific field discovery is complete. Building the environment profile.",
+        current=len(targets),
+        total=len(targets),
+    )
     return inventory
 
 
@@ -921,30 +1037,72 @@ def build_profile(
     field_sample_size: int = 200,
     field_row_limit: int = 120,
 ) -> dict[str, Any]:
-    idx_data = run_splunk_get_indexes()
-    indexes = _extract_indexes(idx_data)
+    _progress_event(
+        "discover_indexes",
+        "running",
+        "Finding searchable indexes available through Splunk MCP.",
+    )
+    try:
+        index_rows, truncated = _discovery_rows(run_splunk_get_indexes(), "title")
+    except Exception:
+        detail = "Splunk could not confirm the index catalog. Check the saved connection and index-listing permission, then retry discovery."
+        _progress_event("discover_indexes", "failed", detail)
+        raise RuntimeError(detail) from None
+    indexes = list(dict.fromkeys(row["title"].strip() for row in index_rows))
+    _progress_event(
+        "discover_indexes",
+        "complete",
+        f"Discovered {len(indexes)} searchable indexes.",
+        index_count=len(indexes),
+    )
 
     fresh_rows: list[dict[str, Any]] = []
 
-    for index_name in indexes:
+    _progress_event(
+        "discover_sourcetypes",
+        "running",
+        "Cataloging the data types present in each discovered index.",
+        current=0,
+        total=len(indexes),
+        index_count=len(indexes),
+    )
+    for index_number, index_name in enumerate(indexes, start=1):
         try:
-            st_list, st_counts, metadata_earliest = _load_index_sourcetypes(
+            st_list, st_counts, metadata_earliest, incomplete = _load_index_sourcetypes(
                 index_name=index_name,
                 earliest_time=earliest_time,
                 latest_time=latest_time,
                 metadata_row_limit=metadata_row_limit,
             )
-        except Exception as exc:
+        except Exception:
             fresh_rows.append(
                 {
                     "index": index_name,
                     "sourcetypes": [],
                     "sourcetype_event_counts": {},
-                    "error": f"{type(exc).__name__}: {exc}",
+                    "error": "Source inventory could not be verified. Check metadata access for this index.",
                 }
+            )
+            _progress_event(
+                "discover_sourcetypes",
+                "running",
+                f"Could not catalog {index_name}; continuing with the remaining indexes ({index_number} of {len(indexes)}).",
+                current=index_number,
+                total=len(indexes),
+                index_count=len(indexes),
+                sourcetype_count=len(
+                    {
+                        _safe_text(value)
+                        for item in fresh_rows
+                        if isinstance(item, dict)
+                        for value in item.get("sourcetypes", [])
+                        if _safe_text(value)
+                    }
+                ),
             )
             continue
 
+        truncated = truncated or incomplete
         fresh_rows.append(
             {
                 "index": index_name,
@@ -954,6 +1112,32 @@ def build_profile(
                 "metadata_earliest_time": metadata_earliest,
             }
         )
+        discovered_sourcetypes = {
+            _safe_text(value)
+            for item in fresh_rows
+            if isinstance(item, dict)
+            for value in item.get("sourcetypes", [])
+            if _safe_text(value)
+        }
+        _progress_event(
+            "discover_sourcetypes",
+            "running",
+            f"Cataloged sourcetypes in {index_name} ({index_number} of {len(indexes)} indexes).",
+            current=index_number,
+            total=len(indexes),
+            index_count=len(indexes),
+            sourcetype_count=len(discovered_sourcetypes),
+        )
+    failed = sum(bool(row.get("error")) for row in fresh_rows)
+    if indexes and failed == len(indexes):
+        detail = "Splunk listed indexes, but no source inventory could be verified. Check metadata access for this connection and retry discovery."
+        _progress_event("discover_sourcetypes", "failed", detail)
+        raise RuntimeError(detail)
+    status = "partial" if failed or truncated else "complete"
+    if status == "complete" and not any(row["sourcetypes"] for row in fresh_rows):
+        status = "empty"
+    coverage = {"status": status, "indexes_listed": len(indexes), "indexes_inspected": len(indexes) - failed,
+                "indexes_failed": failed, "truncated": truncated}
     rows = sorted(fresh_rows, key=lambda x: x.get("index", ""))
 
     if preserve_existing and isinstance(existing_profile, dict):
@@ -962,6 +1146,15 @@ def build_profile(
             rows = _merge_rows(existing_rows, rows)
 
     sourcetype_to_indexes = _build_sourcetype_to_indexes(rows)
+    _progress_event(
+        "discover_sourcetypes",
+        "complete",
+        f"Discovered {len(sourcetype_to_indexes)} sourcetypes across {len(rows)} indexes.",
+        current=len(indexes),
+        total=len(indexes),
+        index_count=len(rows),
+        sourcetype_count=len(sourcetype_to_indexes),
+    )
 
     profile = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -971,6 +1164,7 @@ def build_profile(
             "latest_time": latest_time,
         },
         "indexes": sorted(rows, key=lambda x: x.get("index", "")),
+        "discovery_coverage": coverage,
         "sourcetype_to_indexes": dict(sorted(sourcetype_to_indexes.items(), key=lambda x: x[0])),
         "counts": {
             "index_count": len(rows),
@@ -998,10 +1192,23 @@ def build_profile(
         sample_size=field_sample_size,
         field_row_limit=field_row_limit,
     )
+    field_failures = sum(bool(value.get("query_error")) for bucket in index_sourcetype_inventory.values()
+                         for value in bucket.values())
+    coverage["field_sources_failed"] = field_failures
+    if field_failures and coverage["status"] == "complete":
+        coverage["status"] = "partial"
     profile["index_sourcetype_field_inventory"] = index_sourcetype_inventory
     profile["counts"]["index_sourcetype_inventory_indexes"] = len(index_sourcetype_inventory)
 
     # Build CIM/tag inventory (bounded) so models can leverage tag-to-domain mappings.
+    _progress_event(
+        "build_environment_profile",
+        "running",
+        "Combining field inventories with CIM tags and environment metadata.",
+        index_count=profile["counts"]["index_count"],
+        sourcetype_count=profile["counts"]["sourcetype_count"],
+        field_count=_inventory_unique_field_count(field_inventory),
+    )
     tag_rows: list[dict[str, Any]] = []
     tag_query_error = ""
     try:
@@ -1059,6 +1266,14 @@ def build_profile(
                 "note": "host-specific sourcetypes merged into global index inventory (append-only).",
             }
     try:
+        _progress_event(
+            "build_environment_profile",
+            "running",
+            "Measuring recent index activity for the environment profile.",
+            index_count=profile["counts"]["index_count"],
+            sourcetype_count=profile["counts"]["sourcetype_count"],
+            field_count=_inventory_unique_field_count(field_inventory),
+        )
         profile["index_activity"] = _build_index_activity(latest_time=latest_time, row_limit=max(50, metadata_row_limit))
     except Exception as exc:
         profile["index_activity"] = {
@@ -1068,6 +1283,14 @@ def build_profile(
             "windows": {},
             "errors": {"build": f"{type(exc).__name__}: {exc}"},
         }
+    _progress_event(
+        "build_environment_profile",
+        "running",
+        "Attaching environment-aware sourcetype semantics.",
+        index_count=profile["counts"]["index_count"],
+        sourcetype_count=profile["counts"]["sourcetype_count"],
+        field_count=_inventory_unique_field_count(field_inventory),
+    )
     return attach_semantics(profile)
 
 
@@ -1114,8 +1337,21 @@ def main() -> int:
         field_row_limit=max(20, int(args.field_row_limit)),
     )
 
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(profile, indent=2), encoding="utf-8")
+    profile["published_at_utc"] = datetime.now(timezone.utc).isoformat()
+    if args.snapshot:
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        snap_path = Path(args.snapshot_dir) / f"environment_profile_{stamp}.json"
+        _publish_profile(snap_path, profile)
+        print(f"snapshot={snap_path}")
+    _publish_profile(out_path, profile)
+    _progress_event(
+        "build_environment_profile",
+        "complete",
+        "Saved the local environment profile. Verifying the new artifacts.",
+        index_count=profile.get("counts", {}).get("index_count", 0),
+        sourcetype_count=profile.get("counts", {}).get("sourcetype_count", 0),
+        field_count=_inventory_unique_field_count(profile.get("sourcetype_field_inventory", {})),
+    )
 
     print("=== Environment Profile ===")
     print(f"out={out_path}")
@@ -1133,14 +1369,6 @@ def main() -> int:
         he = profile.get("host_enrichment", {})
         if isinstance(he, dict):
             print(f"focus_host_enrichment={_safe_text(he.get('note'))}")
-
-    if args.snapshot:
-        snap_dir = Path(args.snapshot_dir)
-        snap_dir.mkdir(parents=True, exist_ok=True)
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        snap_path = snap_dir / f"environment_profile_{stamp}.json"
-        snap_path.write_text(json.dumps(profile, indent=2), encoding="utf-8")
-        print(f"snapshot={snap_path}")
 
     return 0
 

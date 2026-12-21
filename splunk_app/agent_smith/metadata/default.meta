@@ -1,4 +1,37 @@
-
 []
 access = read : [ * ], write : [ admin ]
-export = system
+export = none
+
+[views]
+access = read : [ * ], write : [ admin ]
+export = none
+
+[nav]
+access = read : [ * ], write : [ admin ]
+export = none
+
+# Direct KV access is deliberately administrator-only. The broker uses system auth.
+[collections/legion_cases_v1]
+access = read : [ admin ], write : [ admin ]
+export = none
+
+[collections/legion_evidence_v1]
+access = read : [ admin ], write : [ admin ]
+export = none
+
+[collections/legion_activity_v1]
+access = read : [ admin ], write : [ admin ]
+export = none
+
+# Shell visibility grants no case access. Collection/config/secret objects stay protected.
+[collections]
+access = read : [ admin ], write : [ admin ]
+export = none
+
+[passwords]
+access = read : [ admin ], write : [ admin ]
+export = none
+
+[legion_companion]
+access = read : [ admin ], write : [ admin ]
+export = none

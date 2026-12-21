@@ -1,0 +1,27 @@
+{
+  "admission_sha256": "5c464416cc086d23e07164aa57ec71a273bd225076dbb2402bab4732941b8ee7",
+  "authority_reader_sha256": "ff554c1cc91d08aad07217140f80e7461095fdc2c891d4f27d6359f6ed2e5e07",
+  "export_id": "granite42-3b-mixed-skills-short512",
+  "export_manifest_sha256": "ecd0b83a95d9532a9b8078fb04b822dc0e70a47020403b2730619ca803c9e812",
+  "files": {
+    "admission.json": "5c464416cc086d23e07164aa57ec71a273bd225076dbb2402bab4732941b8ee7",
+    "loader.py": "55c9efaf2421b853ab7a43599ca475bdf0218521e3b89a61be1499c98f7c701d",
+    "validate.py": "4f77418a1b1615c8cafa973ca528211e80f37b6f6b0f4721042d33ed9208cd67"
+  },
+  "id": "legion-granite42-short512-v1.0.1",
+  "labels": "unshifted; -100 before verified completion_start; actual completion tokens unchanged",
+  "max_complete_tokens": 512,
+  "model_repository": "ibm-granite/granite-4.2-3b",
+  "model_revision": "e459acceac81e5fe67c07d9cfc72329a332e7eb1",
+  "output_contract": "query-or-clarification-v1; explanations when requested",
+  "padding": "right padding by actual lengths; pad ID equals EOS; ignore only padding positions",
+  "release_id": "curriculum-0.3.2-20261026",
+  "release_manifest_sha256": "60c64edb215ab8f1de5db5b011656800dc2a3826f6557ed6d210c119e8b6d47c",
+  "schema_version": "LEGION_GRANITE_CURRICULUM_PROFILE_V1",
+  "scope": "Data admission only; frozen-NF4 STOP and runtime/training eligibility remain separate",
+  "selected_records": 118,
+  "sequence_profile": "short512",
+  "suffix": "<|im_end|>\n",
+  "train_sha256": "ada0407dfa815249867483cb409a5d135fac1a4fdb0c608270463adc280f1a57",
+  "version": "1.0.1"
+}

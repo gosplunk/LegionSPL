@@ -1,6 +1,6 @@
 # Health Check
 
-Use this after A.G.E.N.T. Smith is already installed and configured. This is not the first-time setup path. For a new deployment, use `Initial Setup Guide`.
+Use this after Legion is already installed and configured. This is not the first-time setup path. For a new deployment, use `Initial Setup Guide`.
 
 ## Goal
 Confirm that the current runtime is healthy enough for an operator to use.

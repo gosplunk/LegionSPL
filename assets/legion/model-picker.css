@@ -1,0 +1,98 @@
+/* Reusable local model picker. Host dialogs own draft/save behavior. */
+.legion-model-picker{display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--aurora-text);font-size:13px;line-height:1.45}
+.legion-model-picker .lmp-label{display:block;margin:0;font-size:13px;font-weight:600;color:var(--aurora-text)}
+.lmp-search-field{display:flex;align-items:center;gap:7px;min-width:0;padding:0 9px;border:1px solid var(--aurora-border-strong);border-radius:7px;background:var(--aurora-input)}
+.legion-model-picker .lmp-search{display:block;flex:1;min-width:0;width:100%;height:40px;min-height:40px;margin:0;padding:8px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--aurora-text);font:inherit;box-sizing:border-box}
+.legion-model-picker .lmp-search:focus{outline:none}
+.legion-model-picker .lmp-search::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.lmp-search-field:focus-within{outline:2px solid var(--aurora-focus);outline-offset:2px}
+.legion-model-picker .lmp-clear{flex:0 0 auto;padding:4px 6px;min-height:30px;margin:0;border:0;border-radius:4px;background:none;box-shadow:none;color:var(--aurora-cyan);font:inherit;font-size:12px;cursor:pointer}
+.legion-model-picker .lmp-inherit{display:flex;align-items:center;gap:9px;min-height:40px;padding:8px 11px;margin:0;border:1px solid var(--aurora-border);border-radius:7px;background:var(--aurora-surface);color:var(--aurora-secondary);font:inherit;text-align:left;box-shadow:none;cursor:pointer}
+.legion-model-picker .lmp-inherit[aria-pressed=true]{border-color:var(--aurora-focus);background:var(--aurora-selection);color:var(--aurora-text)}
+.lmp-inherit-icon{font-size:20px;color:var(--aurora-cyan);line-height:1}
+.legion-model-picker .lmp-count{margin:0;font-size:12px;line-height:1.4;color:var(--aurora-secondary)}
+.lmp-results{display:flex;flex-direction:column;max-height:240px;min-width:0;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--aurora-border);border-radius:7px;background:var(--aurora-input);scrollbar-width:thin;scrollbar-color:var(--aurora-scroll-thumb) var(--aurora-scroll-track)}
+.lmp-option{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;border-bottom:1px solid var(--aurora-border-quiet);cursor:pointer;box-sizing:border-box}
+.lmp-option:last-child{border-bottom:0}
+.lmp-option:hover,.lmp-option.is-highlighted{background:var(--aurora-hover);outline:1px solid var(--aurora-focus);outline-offset:-2px}
+.lmp-option[aria-selected=true]{background:color-mix(in srgb,var(--aurora-focus) 8%,var(--aurora-surface));box-shadow:inset 3px 0 var(--aurora-focus)}
+.lmp-option[aria-disabled=true]{cursor:not-allowed;background:var(--aurora-input);color:var(--aurora-disabled)}
+.lmp-option[aria-disabled=true] .lmp-model-name{color:var(--aurora-disabled)}
+.lmp-option-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.lmp-model-name{font-size:13px;line-height:1.4;font-weight:600;color:var(--aurora-text);overflow-wrap:anywhere}
+.lmp-model-identity{font-size:11px;line-height:1.45;color:var(--aurora-secondary);overflow-wrap:anywhere}
+.lmp-option-reason{font-size:11px;color:var(--aurora-status-warning);line-height:1.4;overflow-wrap:anywhere}
+.lmp-check{display:inline-grid;place-items:center;width:18px;flex:0 0 18px;min-height:20px;color:var(--aurora-status-success);font-size:18px}
+.lmp-logo{display:flex;align-items:center;justify-content:center;width:48px;height:48px;flex:0 0 48px}
+.legion-model-picker .lmp-logo .cfg-library-logo{width:48px;height:48px;flex:0 0 48px;box-sizing:border-box}
+.legion-model-picker .lmp-logo img{display:block;width:40px;height:40px;max-width:40px;max-height:40px;object-fit:contain}
+.legion-model-picker .lmp-empty{margin:0;padding:18px 12px;font-size:13px;line-height:1.5;color:var(--aurora-secondary);border:1px dashed var(--aurora-border);border-radius:7px;background:var(--aurora-input)}
+.lmp-announcement{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.legion-model-picker [hidden]{display:none}
+.legion-model-picker button:focus-visible{outline:2px solid var(--aurora-focus);outline-offset:3px}
+@media(max-width:480px){.legion-model-picker .lmp-search{font-size:16px}.lmp-option{gap:8px;padding:8px}.lmp-model-identity{font-size:12px}.lmp-results{max-height:240px}}
+@media(forced-colors:active){.lmp-option[aria-selected=true]{border-left:3px solid Highlight}.lmp-option.is-highlighted{outline:2px solid Highlight}.lmp-logo{background:Canvas}.lmp-check{color:CanvasText}}
+/* Assignment hosts share the picker without inheriting oversized wizard controls. */
+.cfg-library-assigned-heading-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin:0 0 10px;min-width:0}
+.cfg-page-card #models .cfg-library-assigned-heading-row .cfg-library-section-heading{margin:0}
+.cfg-page-card #models #cfg-library-assign-category{font:inherit;font-size:12px;line-height:1.4;font-weight:600;min-height:34px;padding:6px 11px;margin:0;border:1px solid var(--aurora-focus);border-radius:6px;color:var(--aurora-text);background:var(--aurora-action-secondary);box-shadow:none}
+#cfg-library-pager label[for=cfg-library-page-size]{font-size:12px;font-weight:400;color:var(--aurora-secondary);line-height:1.4;white-space:nowrap;margin:0 0 0 auto}
+.cfg-page-card #cfg-library-page-size{font:inherit;font-size:12px;line-height:1.4;min-width:64px;width:72px;min-height:32px;max-width:100%;margin:0;padding:5px 8px;border:1px solid var(--aurora-border-strong);border-radius:6px;background:var(--aurora-input);color:var(--aurora-text);box-sizing:border-box}
+.cfg-page-card #models .cfg-stage-search-trigger{position:absolute;z-index:3;inset:0;width:100%;height:100%;max-width:100%;min-height:0;margin:0;padding:0;border:0;border-radius:6px;background:transparent;color:transparent;font-size:0;box-shadow:none;cursor:pointer}
+.cfg-page-card #models .cfg-stage-search-trigger:hover{background:transparent;box-shadow:inset 0 0 0 1px var(--stage-accent,var(--aurora-focus))}
+.cfg-page-card #models .cfg-stage-search-trigger:focus-visible{outline:2px solid var(--stage-accent,var(--aurora-focus));outline-offset:3px}
+dialog#cfg-library-role-editor{max-height:90vh;max-height:90dvh;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#cfg-library-role-editor.is-category-editor{max-width:720px}
+#cfg-library-role-editor .cfg-library-editor-heading{align-items:center;gap:12px;margin-bottom:14px}
+#cfg-library-role-editor .cfg-library-editor-heading h3{font-size:20px;line-height:1.35;font-weight:650;letter-spacing:0;text-transform:none;margin:0;color:var(--aurora-text);overflow-wrap:anywhere}
+#cfg-library-role-editor #cfg-library-close{min-width:32px;min-height:32px;flex:0 0 32px;margin:0;padding:4px;line-height:1;border:0;box-shadow:none;color:var(--aurora-secondary);background:none;font-size:20px}
+#cfg-library-role-editor label{font-size:13px;line-height:1.45;font-weight:600;margin:10px 0 6px;color:var(--aurora-text)}
+#cfg-library-role-editor select{display:block;min-width:0;width:100%;max-width:100%;box-sizing:border-box;min-height:40px;font:inherit;font-size:13px;line-height:1.4;padding:8px 10px;border:1px solid var(--aurora-border-strong);border-radius:7px;background:var(--aurora-input);color:var(--aurora-text)}
+#cfg-library-role-editor p{font-size:12px;line-height:1.5;color:var(--aurora-secondary);margin:8px 0 12px;overflow-wrap:anywhere}
+#cfg-library-role-editor #cfg-library-model-picker{min-width:0;margin-top:14px}
+#cfg-library-role-editor .legion-model-picker .lmp-label{margin:0}
+#cfg-library-role-editor .legion-model-picker .lmp-count{margin:0;font-size:12px;line-height:1.4}
+#cfg-library-role-editor .legion-model-picker .lmp-empty{margin:0}
+#cfg-library-role-editor #cfg-library-regex-policy{padding:4px 0 0}
+#cfg-library-role-editor #cfg-library-regex-policy p{margin-bottom:0}
+#cfg-library-role-editor #cfg-library-edit-current{margin:10px 0;color:var(--aurora-secondary);font-size:12px}
+#cfg-library-role-editor #cfg-library-bulk-preview{min-width:0;margin:16px 0 12px;padding-top:12px;border-top:1px solid var(--aurora-border-quiet)}
+#cfg-library-role-editor #cfg-library-bulk-preview h4{font-size:14px;line-height:1.4;font-weight:650;letter-spacing:0;text-transform:none;margin:0 0 9px;color:var(--aurora-text)}
+#cfg-library-role-editor .cfg-bulk-preview-scroll{min-width:0;max-height:300px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--aurora-border-quiet);border-radius:7px;background:var(--aurora-input);scrollbar-width:thin}
+#cfg-library-role-editor .cfg-bulk-preview-scroll table{table-layout:fixed;border-collapse:collapse;border-spacing:0;width:100%;max-width:100%;min-width:0;margin:0;color:var(--aurora-secondary);font-size:12px;line-height:1.45}
+#cfg-library-role-editor .cfg-bulk-preview-scroll th,#cfg-library-role-editor .cfg-bulk-preview-scroll td{box-sizing:border-box;vertical-align:top;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal;text-align:left;padding:9px 10px;border-bottom:1px solid var(--aurora-border-quiet)}
+#cfg-library-role-editor .cfg-bulk-preview-scroll thead th{position:sticky;top:0;z-index:1;color:var(--aurora-text);background:var(--aurora-elevated);font-weight:600;font-size:11px;line-height:1.4}
+#cfg-library-role-editor .cfg-bulk-preview-scroll th:first-child{width:25%}
+#cfg-library-role-editor .cfg-bulk-preview-scroll thead th:not(:first-child){width:37.5%}
+#cfg-library-role-editor .cfg-bulk-preview-scroll tbody th{font-size:12px;font-weight:600;color:var(--aurora-text)}
+#cfg-library-role-editor .cfg-bulk-preview-scroll tr:last-child>*{border-bottom:0}
+#cfg-library-role-editor .cfg-bulk-preview-scroll td>strong,#cfg-library-role-editor .cfg-bulk-preview-scroll td>span,#cfg-library-role-editor .cfg-bulk-preview-scroll td>code{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;box-sizing:border-box}
+#cfg-library-role-editor .cfg-bulk-preview-scroll td>strong{font-size:12px;line-height:1.4;color:var(--aurora-text);font-weight:600;margin:0 0 3px}
+#cfg-library-role-editor .cfg-bulk-preview-scroll td>span{font-size:11px;line-height:1.4;margin:3px 0;color:var(--aurora-secondary)}
+#cfg-library-role-editor .cfg-bulk-preview-scroll td>code{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Consolas,monospace);font-size:11px;line-height:1.5;margin:4px 0 0;padding:3px 5px;border:1px solid var(--aurora-border-quiet);border-radius:4px;color:var(--aurora-secondary);background:var(--aurora-surface)}
+#cfg-library-role-editor .cfg-bulk-preview-scroll .cfg-role-info{display:inline-grid;place-items:center;width:20px;height:20px;min-height:20px;padding:0;margin:3px 0 0 6px;border:1px solid var(--aurora-border-strong);border-radius:50%;font-size:11px;line-height:1;background:var(--aurora-surface);color:var(--aurora-secondary);box-shadow:none;vertical-align:middle}
+#cfg-library-role-editor .cfg-library-editor-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:9px;margin-top:14px}
+#cfg-library-role-editor #cfg-library-apply{font:inherit;font-size:13px;font-weight:600;line-height:1.4;min-height:38px;margin:0;padding:8px 13px;border:1px solid var(--aurora-focus);border-radius:6px;color:var(--aurora-ink);background:var(--aurora-action-primary);box-shadow:none}
+#cfg-library-role-editor #cfg-library-apply:disabled{color:var(--aurora-disabled);background:var(--aurora-elevated);border-color:var(--aurora-border);opacity:1;cursor:not-allowed}
+#cfg-library-role-editor #cfg-library-cancel{font:inherit;font-size:13px;font-weight:500;line-height:1.4;min-height:38px;margin:0;padding:8px 13px;border:1px solid var(--aurora-border-strong);border-radius:6px;color:var(--aurora-secondary);background:transparent;box-shadow:none}
+#cfg-library-role-editor #cfg-library-editor-error{color:var(--aurora-status-error);font-size:12px;line-height:1.5;margin:10px 0 0}
+#cfg-library-role-editor #cfg-library-editor-error:empty{display:none}
+#cfg-library-role-editor button:focus-visible,#cfg-library-role-editor select:focus-visible,#cfg-library-page-size:focus-visible,#cfg-library-assign-category:focus-visible{outline:2px solid var(--aurora-focus);outline-offset:3px}
+@media(max-width:560px){
+ dialog#cfg-library-role-editor{width:calc(100vw - 24px);padding:16px;max-height:92vh;max-height:92dvh}
+ #cfg-library-role-editor .cfg-library-editor-heading h3{font-size:18px}
+ #cfg-library-role-editor .cfg-bulk-preview-scroll{max-height:320px}
+ #cfg-library-role-editor .cfg-bulk-preview-scroll table,#cfg-library-role-editor .cfg-bulk-preview-scroll tbody{display:block;width:100%}
+ #cfg-library-role-editor .cfg-bulk-preview-scroll thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
+ #cfg-library-role-editor .cfg-bulk-preview-scroll tr{display:block;padding:11px;border-bottom:1px solid var(--aurora-border)}
+ #cfg-library-role-editor .cfg-bulk-preview-scroll tr:last-child{border-bottom:0}
+ #cfg-library-role-editor .cfg-bulk-preview-scroll tbody th,#cfg-library-role-editor .cfg-bulk-preview-scroll td{display:block;width:100%;border:0;padding:0}
+ #cfg-library-role-editor .cfg-bulk-preview-scroll tbody th{margin-bottom:10px;font-size:13px}
+ #cfg-library-role-editor .cfg-bulk-preview-scroll td+td{margin-top:13px}
+ #cfg-library-role-editor .cfg-bulk-preview-scroll td:before{display:block;margin-bottom:4px;font-size:11px;font-weight:600;color:var(--aurora-muted);line-height:1.4}
+ #cfg-library-role-editor .cfg-bulk-preview-scroll td:nth-child(2):before{content:'Current draft assignment'}
+ #cfg-library-role-editor .cfg-bulk-preview-scroll td:nth-child(3):before{content:'Proposed replacement'}
+ #cfg-library-role-editor .cfg-library-editor-actions>*{flex:1;max-width:100%}
+ #cfg-library-pager label[for=cfg-library-page-size]{margin-left:0}
+ .cfg-library-assigned-heading-row{gap:10px}
+}

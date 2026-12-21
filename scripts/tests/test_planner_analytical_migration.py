@@ -12,6 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import langgraph_multi_model_soc as mm  # noqa: E402
+from analyst_requirements import build_analyst_requirement_contract  # noqa: E402
 from question_intelligence import (  # noqa: E402
     extract_explicit_dataset_locks,
     extract_explicit_sourcetypes,
@@ -51,6 +52,242 @@ def _plan(*, index: str = "locked", sourcetype: str = "access_combined") -> dict
 
 
 class PlannerAnalyticalMigrationTests(unittest.TestCase):
+    def test_reserved_index_and_native_source_are_authoritative(self) -> None:
+        locks = extract_explicit_dataset_locks(
+            "Break down records by source from _telemetry during the past hour."
+        )
+        hints = infer_analytical_shape_hints(
+            "Break down records by source from _telemetry during the past hour."
+        )
+        self.assertEqual(locks["indexes"], ["_telemetry"])
+        self.assertEqual(hints["dimensions"], ["source"])
+        self.assertTrue(hints["dimensions_exact"])
+
+    def test_requested_ranking_replaces_empty_or_invented_ranking(self) -> None:
+        ranked = _plan(index="fixture", sourcetype="")
+        ranked["analysis"]["dimensions"] = ["host"]
+        ranked["analysis"]["ranking"] = []
+        normalized = normalize_analytical_plan_candidate(
+            "List the top 7 hosts by record volume in index=fixture.", ranked
+        )
+        self.assertEqual(normalized["analysis"]["ranking"][0]["limit"], 7)
+        scalar = _plan(index="fixture", sourcetype="")
+        normalized_scalar = normalize_analytical_plan_candidate(
+            "Count events in index=fixture and return a single number.", scalar
+        )
+        self.assertEqual(normalized_scalar["analysis"]["ranking"], [])
+
+    def test_binding_does_not_replace_concrete_planner_dataset(self) -> None:
+        plan = _plan(index="_telemetry", sourcetype="daemon")
+        plan["analysis"]["dimensions"] = ["host"]
+        plan["analysis"]["output_fields"] = ["host", "events"]
+        bound = bind_analytical_plan(
+            "Show counts by host from _telemetry.",
+            plan,
+            field_bind={
+                "indexes": ["other"],
+                "sourcetype": "unrelated",
+                "candidate_domains": [{"index": "other", "sourcetype": "unrelated"}],
+            },
+        )
+        self.assertEqual(bound.datasets[0].index, "_telemetry")
+        self.assertEqual(bound.datasets[0].sourcetype, "daemon")
+
+    def test_guardrail_distinguishes_http_delete_from_destructive_request(self) -> None:
+        allowed = mm.guardrail_check(
+            {"question": "Count HTTP DELETE requests on Apache today."}
+        )
+        self.assertTrue(allowed["supported"])
+        blocked = mm.guardrail_check(
+            {"question": "Delete the matching events from Splunk."}
+        )
+        self.assertFalse(blocked["supported"])
+        self.assertEqual(
+            blocked["semantic_disposition_output"]["disposition"],
+            "hard_block",
+        )
+
+    def test_typed_reasoning_plan_keeps_safe_compositional_intent(self) -> None:
+        normalized = mm._normalize_planner_plan(
+            {
+                "selected_tool": "splunk_run_query",
+                "intent": "apache_host_authentication_relationship",
+                "tool_args": {
+                    "earliest_time": "-24h",
+                    "latest_time": "now",
+                    "row_limit": 20,
+                },
+                "analytical_plan": {
+                    "version": "1.3",
+                    "datasets": [
+                        {"index": "linux", "sourcetype": "linux_secure"},
+                        {"index": "web", "sourcetype": "access_combined"},
+                    ],
+                    "semantics": {
+                        "domains": ["authentication", "web"],
+                        "activities": ["auth_failure"],
+                        "qualifiers": [],
+                        "relationships": [{"kind": "host_intersection"}],
+                        "assumptions": [],
+                        "confidence": 0.8,
+                    },
+                    "analysis": {
+                        "measures": [{"name": "events", "function": "count"}],
+                        "output_fields": ["events"],
+                    },
+                    "execution": {
+                        "earliest": "-24h",
+                        "latest": "now",
+                        "row_limit": 20,
+                        "materialization": "bounded",
+                    },
+                },
+            },
+            "Were there failed logons on Apache servers today?",
+            fallback_reason="test",
+        )
+        self.assertEqual(
+            normalized["intent"],
+            "apache_host_authentication_relationship",
+        )
+        self.assertEqual(
+            normalized["planner_intent_authority"],
+            "typed_reasoning_plan",
+        )
+
+    def test_explicit_latest_measure_identity_restores_planner_max(self) -> None:
+        question = "Return latest of _time by user."
+        contract = build_analyst_requirement_contract(question)
+        plan = _plan(index="*", sourcetype="")
+        plan["analysis"]["dimensions"] = ["user"]
+        plan["analysis"]["measures"] = [
+            {"name": "latest", "function": "max", "field": "_time"}
+        ]
+        plan["analysis"]["output_fields"] = ["user", "latest"]
+
+        status = validate_planner_analytical_plan(
+            question,
+            plan,
+            requirement_contract=contract,
+        )
+
+        self.assertTrue(status["valid"], status["errors"])
+        self.assertEqual(
+            status["plan"]["analysis"]["measures"],
+            [{"name": "latest", "function": "latest", "field": "_time"}],
+        )
+        self.assertEqual(
+            status["authority_corrections"],
+            [{
+                "kind": "required_measure_identity",
+                "authority_policy_version": "planner_contract_authority_v1",
+                "mapping_evidence": "field_match",
+                "measure_index": 0,
+                "name": "latest",
+                "before": {"function": "max", "field": "_time"},
+                "after": {"function": "latest", "field": "_time"},
+                "source": "analyst_requirement_contract",
+            }],
+        )
+
+    def test_explicit_max_measure_identity_restores_inverse_conflict(self) -> None:
+        question = "Return max of bytes by user."
+        contract = build_analyst_requirement_contract(question)
+        plan = _plan(index="*", sourcetype="")
+        plan["analysis"]["dimensions"] = ["user"]
+        plan["analysis"]["measures"] = [
+            {"name": "max", "function": "latest", "field": "bytes"}
+        ]
+        plan["analysis"]["output_fields"] = ["user", "max"]
+
+        status = validate_planner_analytical_plan(
+            question,
+            plan,
+            requirement_contract=contract,
+        )
+
+        self.assertTrue(status["valid"], status["errors"])
+        self.assertEqual(
+            status["plan"]["analysis"]["measures"],
+            [{"name": "max", "function": "max", "field": "bytes"}],
+        )
+
+    def test_ambiguous_measure_slot_mapping_remains_fail_closed(self) -> None:
+        question = "Return latest of _time by user."
+        contract = build_analyst_requirement_contract(question)
+        plan = _plan(index="*", sourcetype="")
+        plan["analysis"]["dimensions"] = ["user"]
+        plan["analysis"]["measures"] = [
+            {"name": "candidate_a", "function": "max", "field": "duration"},
+            {"name": "candidate_b", "function": "min", "field": "bytes"},
+        ]
+        plan["analysis"]["output_fields"] = ["user", "candidate_a", "candidate_b"]
+
+        status = validate_planner_analytical_plan(
+            question,
+            plan,
+            requirement_contract=contract,
+        )
+
+        self.assertFalse(status["valid"])
+        self.assertIn(
+            "AMBIGUOUS_REQUIRED_MEASURE_MAPPING:latest:_time",
+            status["errors"],
+        )
+        self.assertEqual(status["authority_corrections"], [])
+
+    def test_required_semantic_placeholder_is_valid_only_at_planner_boundary(self) -> None:
+        question = "Count POST requests by host."
+        plan = _plan(index="*", sourcetype="")
+        plan["datasets"][0]["filters"] = [
+            {"field": "http_method", "operator": "eq", "value": "POST"}
+        ]
+        plan["analysis"]["dimensions"] = ["host"]
+        plan["analysis"]["measures"] = [{"name": "events", "function": "count"}]
+        plan["analysis"]["pre_aggregation_predicates"] = [
+            {"semantic_role": "http_method", "operator": "eq", "value": "POST"}
+        ]
+        plan["analysis"]["output_fields"] = ["host", "events"]
+
+        status = validate_planner_analytical_plan(question, plan)
+
+        self.assertTrue(status["valid"], status["errors"])
+        predicate = status["plan"]["datasets"][0]["filters"][0]
+        self.assertEqual(predicate["semantic_role"], "http_method")
+        self.assertNotIn("field", predicate)
+        self.assertEqual(status["plan"]["analysis"]["pre_aggregation_predicates"], [])
+
+    def test_invented_method_field_does_not_satisfy_planner_contract(self) -> None:
+        question = "Count POST requests by host."
+        plan = _plan(index="*", sourcetype="")
+        plan["datasets"][0]["filters"] = [
+            {"field": "some_method_field", "operator": "eq", "value": "POST"}
+        ]
+        plan["analysis"]["dimensions"] = ["host"]
+        plan["analysis"]["output_fields"] = ["host", "events"]
+
+        status = validate_planner_analytical_plan(question, plan)
+
+        self.assertFalse(status["valid"])
+        self.assertIn("REQUIRED_PREDICATE_MISSING:http_method:POST", status["errors"])
+
+    def test_production_planner_does_not_repair_valid_semantic_placeholder(self) -> None:
+        question = "Count POST requests by host."
+        plan = _plan(index="*", sourcetype="")
+        plan["datasets"][0]["filters"] = [
+            {"semantic_role": "http_method", "operator": "eq", "value": "POST"}
+        ]
+        plan["analysis"]["dimensions"] = ["host"]
+        plan["analysis"]["output_fields"] = ["host", "events"]
+        with patch.object(mm, "_call_ollama_json", side_effect=AssertionError("repair must not run")):
+            output = mm._process_planner_analytical_plan(
+                question,
+                {"selected_tool": "splunk_run_query", "intent": "apache_access_top_ips", "analytical_plan": plan},
+                planner_model="planner-test",
+            )
+        self.assertTrue(output["analytical_plan_status"]["valid"])
+        self.assertFalse(output["analytical_plan_status"]["repair_attempted"])
+
     def test_question_hints_preserve_explicit_locks_without_output_word_filters(self) -> None:
         question = (
             "In index=locked sourcetype=access_combined show top 5 counts by client IP "
@@ -100,6 +337,46 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
                 single_question,
                 plan,
             )["valid"]
+        )
+
+    def test_unquoted_assignment_sentence_period_is_not_literal_data(self) -> None:
+        process_hints = infer_analytical_shape_hints(
+            "Count events where process=powershell.exe."
+        )
+        self.assertIn(
+            {"field": "process", "operator": "eq", "value": "powershell.exe"},
+            process_hints["filters"],
+        )
+        dotted_hints = infer_analytical_shape_hints(
+            "Count events where process=agent.v2.exe."
+        )
+        self.assertIn(
+            {"field": "process", "operator": "eq", "value": "agent.v2.exe"},
+            dotted_hints["filters"],
+        )
+
+        question = "Count events in index=challenge_auth."
+        self.assertEqual(
+            extract_explicit_dataset_locks(question),
+            {"indexes": ["challenge_auth"], "sourcetypes": []},
+        )
+        query = 'search index="challenge_auth" sourcetype="challenge:authentication" | stats count as events'
+        self.assertEqual(
+            validate_query_dataset_locks(question, query),
+            (True, "dataset_locks_ok"),
+        )
+
+    def test_quoted_assignment_period_remains_literal_data(self) -> None:
+        process_hints = infer_analytical_shape_hints(
+            'Count events where process="powershell.exe."'
+        )
+        self.assertIn(
+            {"field": "process", "operator": "eq", "value": "powershell.exe."},
+            process_hints["filters"],
+        )
+        self.assertEqual(
+            extract_explicit_dataset_locks('Count events in index="challenge_auth."'),
+            {"indexes": ["challenge_auth."], "sourcetypes": []},
         )
 
     def test_structural_normalization_uses_plan_vocabulary(self) -> None:
@@ -352,7 +629,8 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
         self.assertEqual(normalizations["dest"], ["dest"])
         self.assertNotIn(["host", "dest"], normalizations.values())
 
-    def test_invalid_plan_gets_exactly_one_structured_repair(self) -> None:
+    @patch.dict(os.environ, {"AGTSMITH_ANALYTICAL_PLANNER_MODE": "enforce"})
+    def test_enforce_invalid_plan_gets_exactly_one_structured_repair(self) -> None:
         question = "Analyze index=locked sourcetype=access_combined by client IP"
         normalized = {
             "selected_tool": "splunk_run_query",
@@ -371,7 +649,8 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
         self.assertTrue(output["analytical_plan_status"]["repair_succeeded"])
         self.assertEqual(output["analytical_plan"]["datasets"][0]["index"], "locked")
 
-    def test_missing_plan_gets_exactly_one_structured_repair(self) -> None:
+    @patch.dict(os.environ, {"AGTSMITH_ANALYTICAL_PLANNER_MODE": "enforce"})
+    def test_enforce_missing_plan_gets_exactly_one_structured_repair(self) -> None:
         question = "Analyze index=locked sourcetype=access_combined by client IP"
         normalized = {
             "selected_tool": "splunk_run_query",
@@ -394,7 +673,7 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
 
     def test_observe_keeps_legacy_path_and_prefer_selects_valid_compiled_plan(self) -> None:
         state = {
-            "question": "Show requests by client IP",
+            "question": "Show top 10 source IPs by event count in index=linux sourcetype=access_combined",
             "planner_output": {
                 "intent": "apache_access_top_ips",
                 "confidence": 0.9,
@@ -402,8 +681,14 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
                 "analytical_plan_status": {"valid": True, "errors": []},
             },
             "field_bind_output": {"index_expr": "index=linux", "sourcetype": "access_combined"},
-            "field_strategy_output": {},
+            "field_strategy_output": {"roles": {"src_ip": {
+                "semantic_role": "src_ip", "binding_status": "verified",
+                "binding_kind": "native", "trusted_fields": ["src_ip"],
+                "evidence_level": "live_verified",
+                "normalization": {"output": "src_ip", "kind": "native", "fields": ["src_ip"]},
+            }}, "trusted_fields": ["src_ip"]},
         }
+        state["analyst_requirement_contract"] = build_analyst_requirement_contract(state["question"]).to_dict()
         with (
             patch.dict(os.environ, {"AGTSMITH_ANALYTICAL_PLANNER_MODE": "observe"}),
             patch.object(mm, "validate_query_args", return_value=(True, "ok")),
@@ -431,7 +716,7 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
 
     def test_prefer_compiled_candidate_bypasses_legacy_spl_reviewers(self) -> None:
         state = {
-            "question": "Show requests by client IP",
+            "question": "Count events by source IP in index=linux sourcetype=access_combined",
             "planner_output": {
                 "analytical_plan_execution": {"mode": "prefer", "selected": True},
             },
@@ -439,9 +724,161 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
         }
         self.assertEqual(mm.route_after_writer(state), "validate_final_plan")
 
-    def test_prefer_falls_back_when_binding_or_environment_validation_fails(self) -> None:
+    def test_canonical_tstats_inventory_is_not_rewritten_by_llm_reviewer(self) -> None:
+        query = "| tstats count where index=* NOT index=_* by index | sort - count"
+        sources = (
+            ("domain_knowledge", "domain_oracle:index_volume_ranking"),
+            (
+                "writer_template_bypass",
+                "writer_bypass_template_override_fallback:top_indexes",
+            ),
+            (
+                "writer_template_bypass",
+                "question_alignment_override:top_indexes_run_query",
+            ),
+        )
+        for source, reason in sources:
+            with self.subTest(source=source, reason=reason):
+                state = {
+                    "question": "Which indexes have data in the last week?",
+                    "writer_output": {
+                        "selected_tool": "splunk_run_query",
+                        "intent": "top_indexes",
+                        "source": source,
+                        "reason": reason,
+                        "tool_args": {
+                            "query": query,
+                            "earliest_time": "-1w",
+                            "latest_time": "now",
+                            "row_limit": 10,
+                        },
+                    },
+                }
+                with patch.object(mm, "_call_ollama_json") as reviewer:
+                    output = mm.spl_validate_node(state)
+                reviewer.assert_not_called()
+                self.assertEqual(output["final_plan"]["tool_args"]["query"], query)
+                self.assertIn("spl_validate", output["skipped_nodes"])
+
+    def test_compatibility_gate_preserves_validation_and_fails_closed_when_absent(self) -> None:
+        question = "Which indexes do I have access to?"
+        base = {
+            "question": question,
+            "supported": True,
+            "final_plan": {"selected_tool": "splunk_get_indexes", "tool_args": {}},
+            "analyst_requirement_contract": build_analyst_requirement_contract(
+                question
+            ).to_dict(),
+        }
+        for validation in ({}, {"validation_ok": False}, {"validation_ok": True},
+                           {"validation_ok": "false"}, {"validation_ok": {"ok": True}}):
+            with self.subTest(validation=validation):
+                output = mm.semantic_gate_node({**base, **validation})
+                self.assertEqual(output["validation_ok"], validation.get("validation_ok") is True)
+                self.assertEqual(output["supported"], validation.get("validation_ok") is True)
+                self.assertTrue(output["requirement_validation_output"]["passed"])
+                self.assertTrue(output["semantic_coverage_output"]["skipped"])
+
+    def test_semantic_gate_empty_query_cannot_inherit_validation_success(self) -> None:
+        question = "Count events in index=fixture in the last hour"
+        output = mm.semantic_gate_node({
+            "question": question,
+            "supported": True,
+            "validation_ok": True,
+            "final_plan": {"selected_tool": "splunk_run_query", "tool_args": {}},
+            "analyst_requirement_contract": build_analyst_requirement_contract(
+                question
+            ).to_dict(),
+        })
+        self.assertFalse(output["validation_ok"])
+        self.assertFalse(output["supported"])
+        self.assertFalse(output["requirement_validation_output"]["passed"])
+
+    def test_canonical_inventory_preserves_public_wildcard_population(self) -> None:
+        question = "Which indexes have data in the last month?"
+        query = "| tstats count where index=* NOT index=_* by index | sort - count"
+        conflicting_plan = _plan(index="botsv3", sourcetype="stream:http")
+        candidate = {
+            "selected_tool": "splunk_run_query",
+            "intent": "top_indexes",
+            "source": "domain_knowledge_contract_repair",
+            "reason": "validated_bound_analytical_plan",
+            "tool_args": {
+                "query": query,
+                "earliest_time": "-1mon",
+                "latest_time": "now",
+                "row_limit": 10,
+            },
+            "analytical_plan": conflicting_plan,
+        }
         state = {
-            "question": "Show requests by client IP",
+            "question": question,
+            "supported": True,
+            "validation_ok": True,
+            "validation_reason": "field_policy_valid",
+            "final_plan": candidate,
+            "planner_output": {
+                "analytical_plan": conflicting_plan,
+                "analytical_plan_status": {"valid": True, "errors": []},
+            },
+            "field_strategy_output": {},
+            "analyst_requirement_contract": build_analyst_requirement_contract(
+                question
+            ).to_dict(),
+        }
+        with patch.dict(
+            os.environ,
+            {"AGTSMITH_ANALYTICAL_PLANNER_MODE": "enforce"},
+        ):
+            gate = mm.semantic_gate_node(state)
+        self.assertTrue(gate["validation_ok"])
+        self.assertTrue(gate["semantic_coverage_output"]["passed"])
+        self.assertEqual(gate["requirement_validation_output"]["failures"], [])
+        with patch.object(
+            mm,
+            "_validate_field_policy_plan",
+            return_value=(True, "field_policy_valid"),
+        ):
+            scored = mm._score_candidate_for_selection(
+                state,
+                candidate,
+                canonical_plan=conflicting_plan,
+                candidate_source="writer_template_bypass",
+            )
+        self.assertIsNotNone(scored)
+        assert scored is not None
+        self.assertNotIn("analytical_plan", scored)
+        self.assertFalse(scored["semantic_coverage"]["compatibility_candidate"])
+        self.assertEqual(
+            scored["semantic_coverage"]["spec"]["output_fields"],
+            ["index", "count"],
+        )
+        from semantic_candidate_select import select_semantic_candidate
+
+        selected = select_semantic_candidate(
+            candidates=[scored],
+            mode="enforce",
+            probe_runner=lambda _args, _timeout: {
+                "structured": {
+                    "results": [{"index": "main", "count": "1"}],
+                    "total_rows": 1,
+                }
+            },
+            parser_runner=lambda _query: {
+                "status": "SPL_PARSE_PASSED",
+                "passed": True,
+                "available": True,
+                "reason_code": "SPL_PARSE_PASSED",
+            },
+        )
+        # The ingest-owned public wildcard now supplies population authority;
+        # the canonical exclusion is redundant under Splunk wildcard semantics.
+        self.assertFalse(selected["blocked"])
+
+
+    def test_prefer_routes_rejected_compiled_candidate_to_bounded_fallback(self) -> None:
+        state = {
+            "question": "Count events by source IP in index=linux sourcetype=access_combined",
             "planner_output": {
                 "intent": "apache_access_top_ips",
                 "analytical_plan": _plan(index="linux"),
@@ -459,10 +896,12 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
         self.assertIsNone(candidate)
         self.assertEqual(
             diagnostics["fallback_reason"],
-            "analytical_plan_bind_or_compile_failed",
+            "COMPILED_CANDIDATE_REJECTED",
         )
+        self.assertEqual(diagnostics["compiler_route_selected"], "bounded_writer")
+        self.assertFalse(diagnostics["terminal_failure"])
 
-    def test_failed_preferred_candidate_uses_legacy_fallback_not_raw_spl_repair(self) -> None:
+    def test_failed_preferred_candidate_surfaces_compiler_failure_without_fallback(self) -> None:
         state = {
             "supported": True,
             "question": "Show failed Splunk logins today.",
@@ -501,16 +940,18 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
         ):
             output = mm.validate_final_plan_node(state)
         raw_repair.assert_not_called()
-        self.assertTrue(output["validation_ok"])
-        self.assertTrue(output["query_repair"]["analytical_plan_fallback_applied"])
-        self.assertEqual(output["final_plan"]["source"], "fallback")
+        self.assertFalse(output["validation_ok"])
+        self.assertFalse(output["supported"])
+        self.assertEqual(output["validation_reason"], "COMPILED_CANDIDATE_REJECTED")
+        self.assertEqual(output["final_plan"]["source"], "analytical_plan_compiler")
+        self.assertNotIn("query_repair", output)
 
-    def test_prefer_semantic_failure_gets_one_structured_plan_repair(self) -> None:
+    def test_prefer_restores_requested_ranking_without_model_repair(self) -> None:
         invalid_shape = _plan(index="linux")
         invalid_shape["analysis"]["ranking"] = []
         repaired = _plan(index="linux")
         state = {
-            "question": "Show top 10 requests by client IP",
+            "question": "Show top 10 source IPs by event count in index=linux sourcetype=access_combined",
             "planner_output": {
                 "intent": "apache_access_top_ips",
                 "confidence": 0.9,
@@ -523,8 +964,14 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
                 },
             },
             "field_bind_output": {"index_expr": "index=linux", "sourcetype": "access_combined"},
-            "field_strategy_output": {},
+            "field_strategy_output": {"roles": {"src_ip": {
+                "semantic_role": "src_ip", "binding_status": "verified",
+                "binding_kind": "native", "trusted_fields": ["src_ip"],
+                "evidence_level": "live_verified",
+                "normalization": {"output": "src_ip", "kind": "native", "fields": ["src_ip"]},
+            }}, "trusted_fields": ["src_ip"]},
         }
+        state["analyst_requirement_contract"] = build_analyst_requirement_contract(state["question"]).to_dict()
         with (
             patch.dict(os.environ, {"AGTSMITH_ANALYTICAL_PLANNER_MODE": "prefer"}),
             patch.object(mm, "validate_query_args", return_value=(True, "ok")),
@@ -532,23 +979,19 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
             patch.object(mm, "_call_ollama_json", return_value={"analytical_plan": repaired}) as repair,
         ):
             candidate, diagnostics = mm._preferred_analytical_candidate(state)
-        repair.assert_called_once()
-        payload = repair.call_args.kwargs["user_payload"]
-        self.assertIn("semantic_repair_feedback", payload)
-        self.assertNotIn("query", payload)
-        self.assertTrue(diagnostics["repair_attempted"])
-        self.assertTrue(diagnostics["repair_succeeded"])
+        repair.assert_not_called()
+        self.assertFalse(diagnostics["repair_attempted"])
         self.assertTrue(diagnostics["selected"])
         self.assertIsNotNone(candidate)
         self.assertTrue(candidate["semantic_coverage"]["passed"])
 
-    def test_post_field_policy_semantic_gate_observes_or_blocks_by_mode(self) -> None:
+    def test_post_field_policy_requirement_loss_enters_bounded_recovery(self) -> None:
         plan = _plan(index="linux")
         state = {
             "supported": True,
             "validation_ok": True,
             "validation_reason": "field_policy_valid",
-            "question": "Show top 10 requests by client IP",
+            "question": "Show top 10 source IPs by event count in index=linux sourcetype=access_combined",
             "planner_output": {
                 "analytical_plan": plan,
                 "analytical_plan_status": {"valid": True},
@@ -565,20 +1008,149 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
                     "row_limit": 20,
                 },
             },
-            "field_strategy_output": {},
+            "field_strategy_output": {"roles": {"src_ip": {
+                "semantic_role": "src_ip", "binding_status": "verified",
+                "binding_kind": "native", "trusted_fields": ["src_ip"],
+                "evidence_level": "live_verified",
+                "normalization": {"output": "src_ip", "kind": "native", "fields": ["src_ip"]},
+            }}, "trusted_fields": ["src_ip"]},
         }
-        with patch.dict(os.environ, {"AGTSMITH_ANALYTICAL_PLANNER_MODE": "observe"}):
+        state["analyst_requirement_contract"] = build_analyst_requirement_contract(state["question"]).to_dict()
+        with patch.dict(
+            os.environ,
+            {
+                "AGTSMITH_ANALYTICAL_PLANNER_MODE": "observe",
+                "AGTSMITH_SEMANTIC_DISPOSITION_MODE": "observe",
+            },
+        ):
             observed = mm.semantic_gate_node(state)
-        self.assertTrue(observed["validation_ok"])
+        self.assertFalse(observed["validation_ok"])
         self.assertFalse(observed["semantic_coverage_output"]["passed"])
-        self.assertEqual(observed["semantic_coverage_output"]["decision"], "observe_only")
+        self.assertEqual(observed["semantic_coverage_output"]["decision"], "blocked")
+        self.assertEqual(observed["validation_reason"], "analyst_requirement_contract_failed")
 
-        with patch.dict(os.environ, {"AGTSMITH_ANALYTICAL_PLANNER_MODE": "prefer"}):
-            blocked = mm.semantic_gate_node(state)
-        self.assertFalse(blocked["validation_ok"])
-        self.assertEqual(blocked["validation_reason"], "semantic_coverage_failed")
-        self.assertFalse(
-            blocked["query_repair"]["semantic_plan_repair_feedback"]["raw_spl_repair_allowed"]
+        with patch.dict(
+            os.environ,
+            {
+                "AGTSMITH_ANALYTICAL_PLANNER_MODE": "prefer",
+                "AGTSMITH_SEMANTIC_DISPOSITION_MODE": "prefer",
+            },
+        ):
+            recovering = mm.semantic_gate_node(state)
+        self.assertTrue(recovering["validation_ok"])
+        self.assertEqual(recovering["validation_reason"], "semantic_recovery_pending")
+        self.assertEqual(
+            recovering["semantic_disposition_output"]["disposition"],
+            "bounded_recovery",
+        )
+
+    def test_candidate_selector_repairs_recoverable_semantics_once(self) -> None:
+        selected = {
+            "selected_tool": "splunk_run_query",
+            "intent": "failed_login_activity",
+            "source": "writer_model",
+            "candidate_source": "writer_model",
+            "tool_args": {
+                "query": "search index=main | stats count as events",
+                "earliest_time": "-24h",
+                "latest_time": "now",
+                "row_limit": 20,
+            },
+            "semantic_coverage": {
+                "passed": False,
+                "hard_failures": [],
+                "recoverable_gaps": [
+                    "SEMANTIC_ROLE_UNRESOLVED:authentication_outcome"
+                ],
+                "validation_failures": [
+                    "SEMANTIC_ROLE_UNRESOLVED:authentication_outcome"
+                ],
+                "semantic_disposition": {
+                    "disposition": "bounded_recovery",
+                    "can_probe": True,
+                },
+                "spec": {"output_fields": ["events"]},
+            },
+            "parser_validation": {
+                "status": "SPL_PARSE_PASSED",
+                "passed": True,
+            },
+            "live_evidence": {
+                "status": "related_nonzero",
+                "accepted": True,
+            },
+        }
+        first_result = {
+            "blocked": True,
+            "selected_candidate": selected,
+            "selected_candidate_id": "first",
+            "candidate_count": 1,
+            "probes_used": 1,
+            "query_budget": {"used": 1, "limit": 4},
+            "confidence_cap": 0.5,
+        }
+        repaired_selected = {
+            **selected,
+            "source": "phase4_repair",
+            "candidate_source": "repair",
+            "semantic_coverage": {
+                "passed": True,
+                "hard_failures": [],
+                "recoverable_gaps": [],
+                "semantic_disposition": {"disposition": "execute"},
+            },
+            "validation_decision": "approved",
+        }
+        second_result = {
+            "blocked": False,
+            "selected_candidate": repaired_selected,
+            "selected_candidate_id": "repaired",
+            "candidate_count": 1,
+            "probes_used": 1,
+            "query_budget": {"used": 2, "limit": 4},
+            "confidence_cap": 0.9,
+        }
+        state = {
+            "question": "Show failed logins in the last 24 hours.",
+            "supported": True,
+            "validation_ok": True,
+            "validation_reason": "semantic_recovery_pending",
+            "final_plan": selected,
+            "field_strategy_output": {},
+            "analyst_requirement_contract": {},
+        }
+        with (
+            patch.object(mm, "_collect_semantic_candidates", return_value=[selected]),
+            patch(
+                "semantic_candidate_select.select_semantic_candidate",
+                side_effect=[first_result, second_result],
+            ),
+            patch.object(
+                mm,
+                "attempt_query_repair_once",
+                return_value={
+                    "ok": True,
+                    "args": {
+                        **selected["tool_args"],
+                        "query": (
+                            'search index=main ("Failed password" OR EventCode=4625) '
+                            "| stats count as events"
+                        ),
+                    },
+                },
+            ) as repair,
+            patch.object(
+                mm,
+                "_score_candidate_for_selection",
+                return_value=repaired_selected,
+            ),
+        ):
+            output = mm.semantic_candidate_select_node(state)
+        self.assertTrue(output["validation_ok"])
+        self.assertTrue(output["query_repair"]["phase4"]["applied"])
+        self.assertEqual(
+            repair.call_args.kwargs["correction_category"],
+            "semantic_coverage_repair",
         )
 
     def test_semantic_gate_is_wired_between_field_policy_and_execution(self) -> None:
@@ -594,7 +1166,7 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
         self.assertIn(("semantic_gate", "semantic_candidate_select"), edges)
         self.assertIn(("semantic_candidate_select", "run_tool"), edges)
 
-    def test_post_execution_retries_one_ranked_candidate_after_unrelated_rows(self) -> None:
+    def test_post_execution_does_not_retry_ranked_candidate_after_unrelated_rows(self) -> None:
         plan = {
             "selected_tool": "splunk_run_query",
             "intent": "unknown_composition",
@@ -664,17 +1236,17 @@ class PlannerAnalyticalMigrationTests(unittest.TestCase):
             ) as retry,
         ):
             output = mm.post_execution_node(state)
-        retry.assert_called_once()
-        self.assertTrue(output["validation_ok"])
-        self.assertEqual(output["final_plan"]["source"], "analytical_plan_compiler")
+        retry.assert_not_called()
+        self.assertFalse(output["validation_ok"])
+        self.assertEqual(output["validation_reason"], "post_execution_evidence_rejected:unrelated_nonzero")
         self.assertEqual(
             output["semantic_coverage_output"]["live_evidence"]["status"],
-            "related_nonzero",
+            "unrelated_nonzero",
         )
-        self.assertTrue(
-            output["semantic_coverage_output"]["post_execution_semantic_retry"]["applied"]
+        self.assertFalse(
+            output["semantic_coverage_output"]["post_execution_semantic_retry"]["attempted"]
         )
-        self.assertEqual(output["query_budget_output"]["used"], 4)
+        self.assertEqual(output["query_budget_output"]["used"], 3)
 
     def test_post_execution_blocks_unrelated_nonzero_without_valid_alternate(self) -> None:
         state = {

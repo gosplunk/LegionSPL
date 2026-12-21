@@ -218,6 +218,8 @@ def apply_pipeline_hard_vetoes(router: dict[str, Any], question: str) -> dict[st
         elif not keyword_block.get("eligible"):
             vetoes.append(f"keyword_gate:{kw_reason or 'not_eligible'}")
 
+        elif tool != keyword_block.get("selected_tool"):
+            vetoes.append("metadata_tool_request_mismatch")
     if vetoes:
         out["route"] = "llm_assisted"
         out["mcp_tool"] = "none"
@@ -268,12 +270,14 @@ def resolve_pipeline_route(
     keyword_eligibility = classify_mcp_deterministic_eligibility(question)
 
     if requested == MCP_CHAT_PIPELINE_DETERMINISTIC:
-        return MCP_CHAT_PIPELINE_DETERMINISTIC, {
+        eligible = bool(keyword_eligibility.get("eligible"))
+        effective = MCP_CHAT_PIPELINE_DETERMINISTIC if eligible else MCP_CHAT_PIPELINE_ASSISTED
+        return effective, {
             "requested_pipeline": MCP_CHAT_PIPELINE_DETERMINISTIC,
-            "effective_pipeline": MCP_CHAT_PIPELINE_DETERMINISTIC,
+            "effective_pipeline": effective,
             "auto_routed": False,
-            "auto_route_reason": "",
-            "router_method": "manual_deterministic",
+            "auto_route_reason": "" if eligible else str(keyword_eligibility.get("reason", "not_eligible")),
+            "router_method": "manual_deterministic" if eligible else "manual_deterministic_ineligible_fallback",
             "eligibility": keyword_eligibility,
         }
 

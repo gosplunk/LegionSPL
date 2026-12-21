@@ -1,0 +1,604 @@
+/* Investigation-only reading trail. Navigation, Runtime and the orb retain
+ * their existing appearance. The shell and short-screen navigation exceptions
+ * below contain intrinsic navigation height within the viewport; otherwise
+ * the middle links push Logout below the screen and create a second page scroll.
+ * All remaining tokens and selectors belong to app-main. */
+body.legion-investigation-trail {
+  min-height:0;
+  height:100vh;
+  height:100dvh;
+  overflow:hidden;
+}
+body.legion-investigation-trail > .app-shell {
+  min-height:0;
+  height:100vh;
+  height:100dvh;
+  grid-template-rows:minmax(0,1fr);
+}
+@media (max-height:600px) {
+  body.legion-investigation-trail .sidebar-rail .rail-items {
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+  }
+  body.legion-investigation-trail .sidebar-rail .rail-items > .rail-item { flex:0 0 48px; }
+  /* A fixed menu escapes its scrollable link region. Existing navigation JS
+   * bounds its top and the menu already owns its bounded, native scrolling. */
+  body.legion-investigation-trail .sidebar-rail .rail-items .rail-flyout {
+    position:fixed;
+    left:72px;
+  }
+  /* With auto inset the fixed tooltip keeps its flex static alignment beside
+   * the current link, while escaping this short-screen link scroller. */
+  body.legion-investigation-trail .sidebar-rail .rail-items > a.rail-item > .rail-tooltip {
+    position:fixed;
+    left:74px;
+    top:auto;
+    transform:none;
+  }
+}
+body.legion-investigation-trail .app-main {
+  --trail-bg:var(--aurora-canvas);
+  --trail-panel:var(--aurora-surface);
+  --trail-raised:var(--aurora-elevated);
+  --trail-line:var(--aurora-border-quiet);
+  --trail-text:var(--aurora-text);
+  --trail-secondary:var(--aurora-secondary);
+  --trail-muted:var(--aurora-muted);
+  --trail-blue:var(--aurora-cyan);
+  --trail-gold:var(--aurora-status-warning);
+  --trail-violet:var(--aurora-status-info);
+  --trail-cyan:var(--aurora-cyan);
+  min-width:0;
+  min-height:0;
+  height:100vh;
+  height:100dvh;
+  overflow:hidden;
+  color:var(--trail-text);
+  font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  background:radial-gradient(ellipse at 52% 0%,var(--aurora-surface) 0%,var(--trail-bg) 72%);
+}
+body.legion-investigation-trail .app-main [hidden] { display:none!important; }
+body.legion-investigation-trail .app-main .trail-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); clip-path:inset(50%); white-space:nowrap; border:0; }
+body.legion-investigation-trail .app-main :is(.trail-header,.trail-workspace-top,.trail-initial,.trail-card,.trail-panel-header,.trail-footer,.trail-dialog) button { width:auto; margin:0; font-family:inherit; letter-spacing:normal; transform:none; filter:none; box-shadow:none; }
+body.legion-investigation-trail .app-main :is(.trail-header h1,.trail-initial h2,.trail-card-head h2,.trail-panel-header h2,.trail-dialog-head h2,.trail-tabs [role=tab]) { font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }
+body.legion-investigation-trail .app-main .wrap {
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  min-height:0;
+  height:100%;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+body.legion-investigation-trail .app-main :is(.trail-header,.trail-workspace-top,.trail-workspace,.trail-workspace-panel,.trail-step,.trail-card,.trail-composer,.trail-tabs) { box-sizing:border-box; min-width:0; }
+body.legion-investigation-trail .app-main .trail-header {
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px 22px;
+  padding:8px 24px;
+  border-bottom:1px solid var(--aurora-border-quiet);
+  background:linear-gradient(105deg,var(--aurora-elevated),var(--aurora-surface));
+}
+body.legion-investigation-trail .app-main .trail-heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 12px; min-width:0; }
+body.legion-investigation-trail .app-main .trail-header h1 { margin:0; font-size:21px; font-weight:650; line-height:1.3; letter-spacing:-.025em; }
+body.legion-investigation-trail .app-main .trail-header :is(.trail-subtitle,.trail-case-title) { color:var(--trail-secondary); font-size:15px; line-height:1.4; overflow-wrap:anywhere; }
+body.legion-investigation-trail .app-main .trail-header-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; min-width:0; }
+body.legion-investigation-trail .app-main :is(.trail-header button,.trail-header select,.trail-header a) {
+  min-height:36px;
+  max-width:100%;
+  padding:7px 12px;
+  border:1px solid var(--aurora-border);
+  border-radius:8px;
+  background:linear-gradient(180deg,var(--aurora-input),var(--aurora-input));
+  color:var(--trail-text);
+  font:500 12px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  text-decoration:none;
+}
+body.legion-investigation-trail .app-main .trail-status { display:inline-flex; align-items:center; gap:7px; color:var(--aurora-status-success); font-size:12px; font-weight:550; white-space:nowrap; }
+body.legion-investigation-trail .app-main #brief-supported { color:var(--trail-muted); }
+body.legion-investigation-trail .app-main #brief-supported[data-state=running] { color:var(--trail-cyan); }
+body.legion-investigation-trail .app-main #brief-supported[data-state=completed] { color:var(--aurora-status-success); }
+body.legion-investigation-trail .app-main #brief-supported:is([data-state=blocked],[data-state=clarification],[data-state=partial]) { color:var(--trail-gold); }
+body.legion-investigation-trail .app-main #brief-supported:is([data-state=failed],[data-state=cancelled]) { color:var(--aurora-status-error); }
+body.legion-investigation-trail .app-main #brief-supported:is([data-state=saved],[data-state=not_executed]) { color:var(--trail-violet); }
+body.legion-investigation-trail .app-main #invest-mode-banner { display:grid; gap:2px; max-width:280px; padding:5px 10px; border:1px solid var(--aurora-border); border-radius:8px; background:var(--aurora-surface); box-shadow:none; }
+body.legion-investigation-trail .app-main #invest-mode-banner.demo { border-color:var(--aurora-status-warning); background:color-mix(in srgb,var(--aurora-status-warning) 12%,var(--aurora-surface)); }
+body.legion-investigation-trail .app-main #invest-mode-badge { padding:0; border:0; border-radius:0; background:transparent; color:var(--aurora-cyan); font-size:11px; font-weight:600; line-height:1.4; }
+body.legion-investigation-trail .app-main #invest-mode-banner.demo #invest-mode-badge { color:var(--trail-gold); }
+body.legion-investigation-trail .app-main #invest-mode-copy { color:var(--trail-muted); font-size:10px; font-weight:400; line-height:1.45; }
+body.legion-investigation-trail .app-main .trail-workspace {
+  display:flex;
+  flex:1 1 0;
+  flex-direction:column;
+  min-height:0;
+  overflow:hidden;
+}
+body.legion-investigation-trail .app-main .trail-workspace-panel {
+  flex:1 1 0;
+  min-height:0;
+  padding:10px 24px 4px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  scroll-padding-block:16px;
+}
+body.legion-investigation-trail .app-main .trail-workspace-panel[hidden] { display:none!important; }
+body.legion-investigation-trail .app-main .trail-workspace-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:0 0 16px 50px; padding-bottom:10px; border-bottom:1px solid var(--aurora-border-quiet); }
+body.legion-investigation-trail .app-main .trail-workspace-top :is(button,a) { color:var(--trail-blue); background:transparent; border:0; font-size:12px; }
+body.legion-investigation-trail .app-main .wrap > .trail-workspace-top { flex:0 0 auto; margin:0; padding:6px 24px 6px 74px; min-height:40px; }
+body.legion-investigation-trail .app-main .wrap > .trail-workspace-top > span { margin-right:auto; color:var(--trail-secondary); font-size:12px; }
+body.legion-investigation-trail .app-main .wrap > .trail-workspace-top button { min-height:26px; padding:3px 7px; border-radius:5px; font-weight:500; line-height:1.4; }
+body.legion-investigation-trail .app-main .trail-initial { max-width:660px; margin:24px auto; padding:22px 26px; border:1px solid var(--aurora-border); border-radius:14px; background:linear-gradient(140deg,var(--aurora-elevated),var(--aurora-surface)); }
+body.legion-investigation-trail .app-main .trail-initial-icon { color:var(--trail-blue); font-size:29px; line-height:1; }
+body.legion-investigation-trail .app-main .trail-initial h2 { margin:11px 0 8px; color:var(--trail-text); font-size:21px; font-weight:600; line-height:1.4; }
+body.legion-investigation-trail .app-main .trail-initial p { margin:0 0 15px; color:var(--trail-secondary); font-size:14px; line-height:1.6; }
+body.legion-investigation-trail .app-main .trail-examples { display:flex; flex-wrap:wrap; gap:9px; }
+body.legion-investigation-trail .app-main .trail-examples button { min-height:34px; padding:7px 11px; border:1px solid var(--aurora-border); border-radius:8px; background:var(--aurora-input); color:var(--aurora-secondary); font-size:12px; line-height:1.4; }
+body.legion-investigation-trail .app-main .trail-step {
+  --trail-accent:var(--trail-blue);
+  position:relative;
+  display:grid;
+  grid-template-columns:32px minmax(0,1fr);
+  align-items:start;
+  gap:18px;
+  padding:0 0 8px;
+}
+body.legion-investigation-trail .app-main .trail-step::before { content:''; position:absolute; top:39px; bottom:-9px; left:15px; width:1px; background:linear-gradient(var(--trail-accent),var(--aurora-border)); opacity:.72; }
+body.legion-investigation-trail .app-main .trail-step:last-child::before,
+body.legion-investigation-trail .app-main .trail-step[data-step=next]::before { display:none; }
+body.legion-investigation-trail .app-main .trail-step[data-step=evidence] { --trail-accent:var(--trail-gold); }
+body.legion-investigation-trail .app-main .trail-step[data-step=finding] { --trail-accent:var(--trail-violet); }
+body.legion-investigation-trail .app-main .trail-step[data-step=next] { --trail-accent:var(--trail-cyan); }
+body.legion-investigation-trail .app-main .trail-step[data-step=next] { padding-bottom:0; }
+body.legion-investigation-trail .app-main .trail-marker {
+  position:relative;
+  z-index:1;
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  margin-top:7px;
+  border:2px solid var(--trail-accent);
+  border-radius:50%;
+  background:var(--aurora-input);
+  color:var(--trail-accent);
+  font-size:14px;
+  font-weight:700;
+  line-height:1;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--aurora-canvas) 84%,transparent),0 0 13px color-mix(in srgb,var(--trail-accent) 17%,transparent);
+  box-sizing:border-box;
+}
+body.legion-investigation-trail .app-main .trail-marker svg { width:18px; height:18px; }
+body.legion-investigation-trail .app-main .trail-card {
+  padding:12px 16px;
+  border:1px solid var(--aurora-border-quiet);
+  border-radius:12px;
+  background:linear-gradient(150deg,var(--aurora-surface),var(--aurora-canvas) 75%);
+  box-shadow:inset 0 1px 0 rgba(169,204,247,.035);
+  overflow-wrap:anywhere;
+}
+body.legion-investigation-trail .app-main .trail-step[data-step=question] .trail-card { padding:8px 14px; }
+body.legion-investigation-trail .app-main .trail-step[data-step=evidence] .trail-card { padding:9px 14px; }
+body.legion-investigation-trail .app-main .trail-step[data-step=next] .trail-card { padding:10px 14px; }
+body.legion-investigation-trail .app-main .trail-card-head { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin-bottom:9px; min-width:0; }
+body.legion-investigation-trail .app-main .trail-card-head :is(h2,h3,.trail-step-title) { display:flex; align-items:center; gap:9px; margin:0; color:var(--trail-accent); font-size:15px; font-weight:650; line-height:1.4; }
+body.legion-investigation-trail .app-main .trail-card-head svg { flex:0 0 auto; width:20px; height:20px; }
+body.legion-investigation-trail .app-main .trail-card-meta { color:var(--trail-muted); font-size:11px; line-height:1.5; font-variant-numeric:tabular-nums; }
+body.legion-investigation-trail .app-main .trail-card-actions { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin-left:auto; }
+body.legion-investigation-trail .app-main .trail-step:is([data-step=question],[data-step=evidence]) .trail-card-head { margin-bottom:6px; }
+body.legion-investigation-trail .app-main .trail-step[data-step=next] .trail-card-head { margin-bottom:5px; }
+body.legion-investigation-trail .app-main .trail-step[data-step=finding] .trail-card-head { margin-bottom:5px; }
+body.legion-investigation-trail .app-main .trail-request-details { position:relative; margin-left:auto; color:var(--trail-secondary); font-size:11px; }
+body.legion-investigation-trail .app-main .trail-request-details > summary { min-height:24px; padding:4px 7px; border-radius:6px; color:var(--trail-blue); line-height:1.4; cursor:pointer; box-sizing:border-box; }
+body.legion-investigation-trail .app-main .trail-request-details[open] { flex:1 1 100%; margin-left:0; }
+body.legion-investigation-trail .app-main .trail-request-details pre { margin-bottom:0; max-height:220px; }
+body.legion-investigation-trail .app-main #trail-discovery-decisions { max-height:min(420px,50dvh); overflow:auto; padding:10px 14px; overscroll-behavior:contain; }
+body.legion-investigation-trail .app-main .it-discovery-list { display:grid; gap:10px; margin:12px 0; padding-left:22px; }
+body.legion-investigation-trail .app-main .it-discovery-list li { padding:8px 10px; border:1px solid var(--aurora-border-quiet); border-radius:8px; background:var(--aurora-surface); overflow-wrap:anywhere; }
+body.legion-investigation-trail .app-main #trail-discovery-decisions p { margin:5px 0; line-height:1.5; }
+body.legion-investigation-trail .app-main .it-discovery-note { color:var(--aurora-secondary); font-size:12px; }
+body.legion-investigation-trail .app-main .it-discovery-next { color:var(--aurora-status-warning); }
+body.legion-investigation-trail .app-main .trail-card :is(p,ul,ol) { margin:8px 0; color:var(--trail-secondary); font-size:14px; line-height:1.6; }
+body.legion-investigation-trail .app-main .trail-card p:last-child { margin-bottom:0; }
+body.legion-investigation-trail .app-main .trail-card .trail-question-copy { margin:0; padding:7px 14px; border:1px solid var(--aurora-border-quiet); border-radius:10px; background:linear-gradient(135deg,var(--aurora-elevated),var(--aurora-surface)); color:var(--trail-text); font-size:15px; line-height:1.55; white-space:pre-wrap; }
+body.legion-investigation-trail .app-main .trail-evidence-summary { padding:10px 14px; border:1px solid var(--aurora-border-quiet); border-radius:10px 10px 0 0; background:linear-gradient(140deg,var(--aurora-elevated),var(--aurora-surface)); color:var(--aurora-secondary); font-size:14px; font-weight:500; line-height:1.5; }
+body.legion-investigation-trail .app-main .trail-card .trail-evidence-lead { margin:0 0 3px; color:var(--aurora-cyan); font-size:16px; line-height:1.4; font-weight:650; }
+body.legion-investigation-trail .app-main .trail-evidence-lead strong { color:var(--trail-text); font-size:25px; font-weight:700; font-variant-numeric:tabular-nums; }
+body.legion-investigation-trail .app-main .trail-evidence-caption { color:var(--trail-secondary); font-size:12px; line-height:1.5; }
+body.legion-investigation-trail .app-main .trail-evidence-scroll { max-width:100%; max-height:320px; overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; border:1px solid var(--aurora-border-quiet); border-top:0; border-radius:0 0 10px 10px; background:var(--aurora-surface); }
+body.legion-investigation-trail .app-main .trail-evidence-scroll table { width:100%; min-width:430px; border-collapse:collapse; color:var(--trail-text); font-size:13px; }
+body.legion-investigation-trail .app-main .trail-evidence-scroll :is(th,td) { padding:4px 12px; text-align:left; border-bottom:1px solid var(--aurora-border-quiet); vertical-align:top; }
+body.legion-investigation-trail .app-main .trail-evidence-scroll th { position:sticky; top:0; z-index:1; color:var(--aurora-text); background:var(--aurora-surface); font-size:11px; font-weight:550; white-space:nowrap; }
+/* Preserve readable timestamps and entities; the existing table container scrolls horizontally. */
+body.legion-investigation-trail .app-main .trail-evidence-scroll td:not(.it-row-inspection):not([data-preview-truncated]) { white-space:nowrap; }
+body.legion-investigation-trail .app-main .trail-evidence-scroll tr:last-child td { border-bottom:0; }
+body.legion-investigation-trail .app-main .trail-evidence-scroll tbody tr:nth-child(even) { background:color-mix(in srgb,var(--aurora-elevated) 45%,transparent); }
+body.legion-investigation-trail .app-main .trail-evidence-scroll tbody tr:hover { background:var(--aurora-hover); }
+body.legion-investigation-trail .app-main .trail-evidence-scroll :is(.numeric,.trail-number) { font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+body.legion-investigation-trail .app-main .trail-step[data-step=finding] .trail-card { padding:11px 16px; border-color:var(--aurora-border-strong); background:linear-gradient(130deg,var(--aurora-elevated),var(--aurora-surface)); box-shadow:var(--legion-depth); }
+body.legion-investigation-trail .app-main .trail-card .trail-finding-lead { margin:10px 0 8px; color:var(--trail-violet); font-size:23px; font-weight:650; line-height:1.4; letter-spacing:-.02em; }
+body.legion-investigation-trail .app-main .trail-card .trail-finding-copy { color:var(--aurora-secondary); font-size:15px; line-height:1.65; }
+body.legion-investigation-trail .app-main .trail-card .trail-finding-copy :is(p,ul,ol) { margin:6px 0; color:inherit; font-size:15px; line-height:1.55; }
+body.legion-investigation-trail .app-main .trail-card .trail-finding-copy :is(ul,ol) { padding-inline-start:21px; }
+body.legion-investigation-trail .app-main .trail-card .trail-finding-copy > p:first-child:has(> strong:only-child) { margin:6px 0; color:var(--trail-violet); font-size:22px; font-weight:600; line-height:1.4; }
+body.legion-investigation-trail .app-main .trail-card .trail-finding-copy > p:first-child > strong:only-child { color:inherit; font-size:inherit; font-weight:650; }
+body.legion-investigation-trail .app-main .trail-card .trail-finding-copy :is(h1,h2,h3,h4) { margin:12px 0 7px; color:var(--trail-violet); font-size:20px; font-weight:650; line-height:1.4; }
+body.legion-investigation-trail .app-main .trail-card pre { max-width:100%; max-height:320px; margin:10px 0; padding:12px; overflow:auto; border:1px solid var(--aurora-border); border-radius:8px; background:var(--aurora-code); color:var(--aurora-secondary); font-size:12px; line-height:1.6; white-space:pre; box-sizing:border-box; }
+body.legion-investigation-trail .app-main .trail-card code { color:var(--aurora-cyan); font-size:.93em; }
+body.legion-investigation-trail .app-main .trail-caveat { display:flex; align-items:flex-start; gap:12px; margin-top:8px; padding:7px 12px; border:1px solid color-mix(in srgb,var(--aurora-status-warning) 55%,var(--aurora-border)); border-radius:10px; background:linear-gradient(130deg,color-mix(in srgb,var(--aurora-status-warning) 10%,transparent),color-mix(in srgb,var(--aurora-status-warning) 6%,transparent)); color:var(--aurora-secondary); font-size:13px; line-height:1.5; }
+body.legion-investigation-trail .app-main .trail-caveat :is(strong,h3) { display:block; margin:0 0 3px; color:var(--trail-gold); font-size:13px; font-weight:650; }
+body.legion-investigation-trail .app-main .trail-caveat svg { flex:0 0 auto; width:22px; height:22px; color:var(--trail-gold); }
+body.legion-investigation-trail .app-main .trail-next-body { display:flex; align-items:center; flex-wrap:wrap; gap:12px 18px; }
+body.legion-investigation-trail .app-main .trail-next-copy { flex:1 1 260px; min-width:0; color:var(--trail-secondary); font-size:13px; line-height:1.55; }
+body.legion-investigation-trail .app-main .trail-next-actions { display:flex; flex-wrap:wrap; gap:8px; }
+body.legion-investigation-trail .app-main :is(.trail-card button,.trail-card a.trail-button,.trail-tabs button,.trail-composer button) { font-family:inherit; cursor:pointer; touch-action:manipulation; }
+body.legion-investigation-trail .app-main :is(.trail-card button,.trail-card a.trail-button) { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:34px; max-width:100%; padding:7px 11px; border:1px solid var(--aurora-border); border-radius:8px; background:linear-gradient(180deg,var(--aurora-input),var(--aurora-input)); color:var(--aurora-secondary); font-size:12px; line-height:1.4; text-decoration:none; }
+body.legion-investigation-trail .app-main .trail-card-actions button { min-height:28px; padding:4px 9px; }
+body.legion-investigation-trail .app-main .trail-next-actions .trail-primary { min-height:42px; padding:9px 18px; border-color:var(--aurora-cyan); background:var(--aurora-cyan); color:var(--aurora-canvas); font-size:13px; font-weight:650; box-shadow:0 3px 12px rgba(67,67,230,.2); }
+body.legion-investigation-trail .app-main :is(.trail-card button,.trail-composer button):disabled { opacity:.55; cursor:not-allowed; }
+body.legion-investigation-trail .app-main :is(.trail-card button,.trail-header button):not(:disabled):hover { border-color:var(--trail-cyan); background:var(--aurora-hover); }
+body.legion-investigation-trail .app-main .trail-next-actions .trail-primary:not(:disabled):hover { background:color-mix(in srgb,var(--aurora-cyan) 80%,white); }
+body.legion-investigation-trail .app-main .trail-empty { color:var(--trail-muted); font-size:13px; line-height:1.6; }
+body.legion-investigation-trail .app-main :is(.trail-error,.trail-required-action) { margin:8px 0; padding:11px 13px; border:1px solid var(--aurora-status-error); border-radius:9px; background:color-mix(in srgb,var(--aurora-status-error) 13%,var(--aurora-surface)); color:var(--aurora-status-error); font-size:13px; line-height:1.5; }
+body.legion-investigation-trail .app-main .trail-footer { display:flex; flex:0 0 auto; flex-direction:column; min-width:0; background:linear-gradient(180deg,var(--aurora-surface),var(--aurora-canvas)); }
+body.legion-investigation-trail .app-main .trail-live-status { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; margin:0 24px 4px; color:var(--trail-muted); font-size:11px; line-height:1.4; }
+body.legion-investigation-trail .app-main .trail-live-status #run-progress-wrap { max-width:100%; color:var(--trail-secondary); }
+body.legion-investigation-trail .app-main .trail-live-status #run-progress-elapsed { margin-left:10px; color:var(--trail-blue); font-variant-numeric:tabular-nums; }
+body.legion-investigation-trail .app-main .trail-notice { max-height:72px; margin:7px 24px; padding:9px 12px; overflow:auto; border:1px solid var(--aurora-border); border-radius:8px; background:var(--aurora-elevated); color:var(--aurora-secondary); font-size:12px; line-height:1.5; }
+body.legion-investigation-trail .app-main .trail-notice:is([data-state=failed],[data-state=cancelled]) { border-color:var(--aurora-status-error); background:color-mix(in srgb,var(--aurora-status-error) 13%,var(--aurora-surface)); color:var(--aurora-status-error); }
+body.legion-investigation-trail .app-main .trail-notice:is([data-state=clarification],[data-state=blocked]) { border-color:var(--aurora-status-warning); background:color-mix(in srgb,var(--aurora-status-warning) 12%,var(--aurora-surface)); color:var(--aurora-status-warning); }
+body.legion-investigation-trail .app-main .trail-composer {
+  flex:0 0 auto;
+  display:grid;
+  grid-template-columns:auto minmax(180px,1fr) auto;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 12px;
+  margin:4px 24px 12px;
+  padding:10px 12px;
+  border:1px solid var(--aurora-border);
+  border-radius:13px;
+  background:linear-gradient(110deg,var(--aurora-elevated),var(--aurora-surface));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--aurora-cyan) 8%,transparent);
+}
+body.legion-investigation-trail .app-main .trail-composer:focus-within { border-color:var(--trail-cyan); }
+body.legion-investigation-trail .app-main .trail-composer :is(textarea,#question) { flex:1 1 240px; width:auto; min-width:0; min-height:42px; max-height:92px; height:42px; margin:0; padding:10px 8px; border:0; border-radius:6px; background:transparent; color:var(--trail-text); font:14px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; resize:vertical; box-sizing:border-box; }
+body.legion-investigation-trail .app-main .trail-composer textarea::placeholder { color:var(--aurora-muted); opacity:1; }
+body.legion-investigation-trail .app-main .trail-composer textarea:focus { outline:0; box-shadow:none; }
+body.legion-investigation-trail .app-main .trail-composer-actions { display:grid; grid-template-columns:148px minmax(0,230px) auto auto; align-items:center; gap:8px; min-width:0; }
+body.legion-investigation-trail .app-main .trail-composer-icon { flex:0 0 auto; color:var(--aurora-cyan); font-size:22px; }
+body.legion-investigation-trail .app-main .trail-composer #trail-request-mode { width:148px; max-width:100%; min-height:34px; padding:5px 8px; border:1px solid var(--aurora-border); border-radius:7px; background:var(--aurora-input); color:var(--aurora-secondary); font:11px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }
+body.legion-investigation-trail .app-main .trail-composer-meta { min-width:0; max-height:42px; overflow:auto; overflow-wrap:anywhere; color:var(--trail-muted); font-size:10px; line-height:1.4; }
+body.legion-investigation-trail .app-main .trail-composer button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 14px; border:1px solid var(--aurora-cyan); border-radius:9px; background:var(--aurora-cyan); color:var(--aurora-canvas); font-size:13px; font-weight:650; }
+body.legion-investigation-trail .app-main .trail-composer button:not(:disabled):hover { background:color-mix(in srgb,var(--aurora-cyan) 80%,white); }
+body.legion-investigation-trail .app-main .trail-composer button svg { width:19px; height:19px; }
+body.legion-investigation-trail .app-main .trail-composer #run { min-width:42px; padding-inline:10px; font-size:18px; }
+body.legion-investigation-trail .app-main .trail-composer #stop-run { border-color:var(--aurora-status-error); background:color-mix(in srgb,var(--aurora-status-error) 16%,var(--aurora-surface)); color:var(--aurora-status-error); font-size:12px; }
+body.legion-investigation-trail .app-main .trail-staged { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:6px 12px; margin:0 24px 9px; padding:8px 11px; border:1px solid var(--aurora-border-strong); border-radius:8px; background:var(--aurora-selection); color:var(--trail-secondary); font-size:11px; line-height:1.5; }
+body.legion-investigation-trail .app-main .trail-staged #selected-followup-badge { color:var(--trail-violet); font-weight:650; }
+body.legion-investigation-trail .app-main .trail-staged #selected-followup-text { min-width:0; max-height:50px; overflow:auto; overflow-wrap:anywhere; }
+body.legion-investigation-trail .app-main .trail-staged details { grid-column:1 / -1; min-width:0; }
+body.legion-investigation-trail .app-main .trail-staged details > summary { color:var(--aurora-cyan); cursor:pointer; }
+body.legion-investigation-trail .app-main .trail-staged #selected-followup-meta { max-height:90px; overflow:auto; }
+body.legion-investigation-trail .app-main .trail-tabs { display:flex; flex:0 0 auto; gap:0; margin:0; padding:0 24px; border-top:1px solid var(--aurora-border-quiet); background:var(--aurora-canvas); overflow-x:auto; overscroll-behavior-x:contain; }
+body.legion-investigation-trail .app-main .trail-tabs [role=tab] { position:relative; display:flex; align-items:center; justify-content:center; gap:9px; flex:1 0 auto; min-height:54px; padding:12px 18px; border:0; border-right:1px solid var(--aurora-border-quiet); border-radius:0; background:transparent; color:var(--aurora-secondary); font-size:12px; font-weight:500; white-space:nowrap; }
+body.legion-investigation-trail .app-main .trail-tabs [role=tab]:last-child { border-right:0; }
+body.legion-investigation-trail .app-main .trail-tabs [role=tab] svg { width:20px; height:20px; flex:0 0 auto; }
+body.legion-investigation-trail .app-main .trail-tabs [role=tab][aria-selected=true] { color:var(--aurora-cyan); background:linear-gradient(180deg,transparent,var(--aurora-selection)); }
+body.legion-investigation-trail .app-main .trail-tabs [role=tab][aria-selected=true]::after { content:''; position:absolute; height:3px; left:8px; right:8px; bottom:0; background:linear-gradient(90deg,var(--aurora-cyan),var(--aurora-cyan)); }
+body.legion-investigation-trail .app-main .trail-tabs [role=tab]:hover { background:var(--aurora-hover); color:var(--trail-text); }
+body.legion-investigation-trail .app-main :is(.trail-header,.trail-card,.trail-composer,.trail-tabs) :is(button,a,select,summary,[tabindex]):focus-visible { outline:2px solid var(--trail-cyan); outline-offset:3px; }
+body.legion-investigation-trail .app-main .trail-tabs [role=tab]:focus-visible { outline-offset:-4px; }
+body.legion-investigation-trail .app-main :is(#investigation-settings,#investigation-details) { width:min(880px,calc(100vw - 48px)); max-width:none; max-height:calc(100dvh - 48px); margin:auto; padding:0; border:1px solid var(--aurora-border); border-radius:14px; background:var(--aurora-surface); color:var(--trail-text); box-shadow:0 24px 70px rgba(0,0,0,.6); box-sizing:border-box; }
+body.legion-investigation-trail .app-main #investigation-details { width:min(1100px,calc(100vw - 48px)); }
+body.legion-investigation-trail .app-main :is(#investigation-settings,#investigation-details)[open] { display:flex; flex-direction:column; }
+body.legion-investigation-trail .app-main :is(#investigation-settings,#investigation-details)::backdrop { background:color-mix(in srgb,var(--aurora-canvas) 80%,transparent); }
+body.legion-investigation-trail .app-main .trail-dialog-head { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:16px 20px; border-bottom:1px solid var(--aurora-border-quiet); background:var(--aurora-elevated); }
+body.legion-investigation-trail .app-main .trail-dialog-head h2 { margin:0; color:var(--trail-text); font-size:18px; font-weight:650; }
+body.legion-investigation-trail .app-main .trail-dialog-head button { min-width:36px; min-height:36px; border:1px solid var(--aurora-border); border-radius:8px; background:var(--aurora-surface); color:var(--trail-text); }
+body.legion-investigation-trail .app-main .trail-dialog-body { min-height:0; padding:18px 20px; overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+body.legion-investigation-trail .app-main .trail-dialog-body :is(pre,.spl-editor) { max-width:100%; max-height:42dvh; overflow:auto; }
+body.legion-investigation-trail .app-main .trail-dialog-body .control-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+body.legion-investigation-trail .app-main .trail-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:32px; max-width:100%; padding:6px 10px; border:1px solid var(--aurora-border); border-radius:7px; background:var(--aurora-elevated); color:var(--aurora-secondary); font:500 12px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; text-decoration:none; cursor:pointer; box-sizing:border-box; }
+body.legion-investigation-trail .app-main .trail-button:disabled { opacity:.55; cursor:not-allowed; }
+body.legion-investigation-trail .app-main .trail-panel-header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 14px; }
+body.legion-investigation-trail .app-main .trail-panel-header h2 { margin:0 auto 0 0; color:var(--trail-text); font-size:20px; font-weight:600; line-height:1.4; }
+body.legion-investigation-trail .app-main .trail-panel-header > span { color:var(--trail-muted); font-size:11px; }
+body.legion-investigation-trail .app-main #trail-full-evidence { max-height:60dvh; }
+body.legion-investigation-trail .app-main .trail-workspace-panel[data-workspace-panel=playbook] { display:flex; flex-direction:column; overflow:auto; }
+body.legion-investigation-trail .app-main .trail-playbook-host { flex:1 1 0; min-width:0; min-height:0; }
+body.legion-investigation-trail .app-main .trail-playbook-host .legion-playbook-map button { margin:0; }
+body.legion-investigation-trail .app-main .trail-filter { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin-bottom:12px; color:var(--trail-secondary); font-size:12px; }
+body.legion-investigation-trail .app-main .trail-filter input { width:min(400px,100%); min-width:0; min-height:34px; padding:7px 10px; border:1px solid var(--aurora-border); border-radius:7px; background:var(--aurora-input); color:var(--trail-text); font:12px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; box-sizing:border-box; }
+body.legion-investigation-trail .app-main .trail-context-details { margin-top:13px; border:1px solid var(--aurora-border-quiet); border-radius:9px; background:var(--aurora-surface); }
+body.legion-investigation-trail .app-main .trail-context-details > summary { padding:10px 12px; color:var(--aurora-secondary); font-size:12px; line-height:1.4; cursor:pointer; }
+body.legion-investigation-trail .app-main .trail-context-details > :not(summary) { margin:0; padding:0 12px 12px; max-width:100%; max-height:330px; overflow:auto; box-sizing:border-box; }
+body.legion-investigation-trail .app-main .trail-code-card { padding:16px; border:1px solid var(--aurora-border); border-radius:12px; background:linear-gradient(140deg,var(--aurora-elevated),var(--aurora-surface)); }
+body.legion-investigation-trail .app-main #spl-raw-shell { display:block; max-width:100%; }
+body.legion-investigation-trail .app-main :is(#spl-query,#spl-results) { display:block; max-width:100%; max-height:55dvh; margin:12px 0; padding:14px; overflow:auto; border:1px solid var(--aurora-border); border-radius:9px; background:var(--aurora-code); color:var(--aurora-secondary); font-size:12px; line-height:1.65; white-space:pre; box-sizing:border-box; }
+body.legion-investigation-trail .app-main .trail-spl-meta { display:flex; flex-wrap:wrap; gap:6px; color:var(--trail-muted); font-size:11px; }
+body.legion-investigation-trail .app-main .trail-panel-header .trail-primary { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:7px 12px; border:1px solid var(--aurora-cyan); border-radius:7px; background:var(--aurora-cyan); color:var(--aurora-canvas); font-size:12px; font-weight:650; text-decoration:none; }
+body.legion-investigation-trail .app-main .trail-settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+body.legion-investigation-trail .app-main .trail-settings-grid label { display:flex; flex-wrap:wrap; align-items:center; gap:7px; min-width:0; color:var(--trail-secondary); font-size:12px; line-height:1.5; }
+body.legion-investigation-trail .app-main .trail-settings-grid label { margin:0; }
+body.legion-investigation-trail .app-main .trail-settings-grid :is(select,input:not([type=checkbox])) { width:100%; min-width:0; min-height:36px; padding:7px 10px; border:1px solid var(--aurora-border); border-radius:7px; background:var(--aurora-input); color:var(--trail-text); font:12px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; box-sizing:border-box; }
+body.legion-investigation-trail .app-main .trail-settings-grid input[type=checkbox] { flex:0 0 auto; width:16px; height:16px; padding:0; margin:0; accent-color:var(--aurora-cyan); }
+body.legion-investigation-trail .app-main .trail-dialog-body > details { margin-top:14px; padding:10px 12px; border:1px solid var(--aurora-border-quiet); border-radius:8px; background:var(--aurora-elevated); }
+body.legion-investigation-trail .app-main .trail-dialog-body > details > summary { color:var(--aurora-secondary); font-size:12px; cursor:pointer; }
+body.legion-investigation-trail .app-main #trail-history-controls { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+body.legion-investigation-trail .app-main #trail-history-controls button { min-height:30px; padding:6px 11px; border:1px solid var(--aurora-border); border-radius:7px; background:var(--aurora-elevated); color:var(--aurora-secondary); font:12px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; box-shadow:none; }
+body.legion-investigation-trail .app-main #trail-history-controls button[aria-pressed=true] { border-color:var(--trail-cyan); background:var(--aurora-selection); color:var(--aurora-text); }
+/* Native, response-bound content from investigation-trail.js. */
+body.legion-investigation-trail .app-main .trail-evidence-scroll td[data-numeric=true] { text-align:right; font-variant-numeric:tabular-nums; }
+body.legion-investigation-trail .app-main .trail-evidence-scroll th button { min-height:24px; margin:0; padding:2px 4px; border:0; border-radius:4px; background:transparent; color:inherit; font-size:inherit; }
+body.legion-investigation-trail .app-main .it-row-details > summary { min-height:24px; padding:3px 6px; border:1px solid var(--aurora-border); border-radius:6px; background:var(--aurora-elevated); color:var(--trail-blue); font-size:11px; line-height:1.5; cursor:pointer; white-space:nowrap; box-sizing:border-box; }
+body.legion-investigation-trail .app-main .it-row-details > summary { width:max-content; min-width:28px; }
+body.legion-investigation-trail .app-main .trail-evidence-scroll .it-inspect-heading { width:56px; }
+body.legion-investigation-trail .app-main .it-row-inspection { width:56px; }
+body.legion-investigation-trail .app-main .trail-evidence-scroll th[data-numeric=true] { text-align:right; font-variant-numeric:tabular-nums; }
+body.legion-investigation-trail .app-main .it-row-details[open] > summary { border-color:var(--trail-cyan); }
+body.legion-investigation-trail .app-main .it-row-json { width:clamp(180px,36vw,520px); max-width:100%; max-height:260px; margin:8px 0 0; padding:10px; overflow:auto; border:1px solid var(--aurora-border); border-radius:7px; background:var(--aurora-surface); color:var(--aurora-secondary); font-size:11px; line-height:1.6; white-space:pre; box-sizing:border-box; }
+body.legion-investigation-trail .app-main .trail-evidence-scroll .it-evidence-expand { margin:9px 12px; min-height:30px; padding:5px 10px; font-size:11px; }
+body.legion-investigation-trail .app-main .trail-card .it-empty { margin:6px 0; color:var(--trail-muted); font-size:13px; line-height:1.55; }
+body.legion-investigation-trail .app-main .trail-card .it-required-action { padding:10px 12px; border:1px solid var(--aurora-status-warning); border-radius:8px; background:color-mix(in srgb,var(--aurora-status-warning) 12%,var(--aurora-surface)); color:var(--aurora-status-warning); font-size:13px; line-height:1.55; }
+body.legion-investigation-trail .app-main .it-next-action { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 16px; align-items:center; width:100%; min-width:0; padding-block:7px; border-bottom:1px solid var(--aurora-border-quiet); box-sizing:border-box; }
+body.legion-investigation-trail .app-main .it-next-action:last-child { border-bottom:0; }
+body.legion-investigation-trail .app-main .it-next-action.trail-next { padding-block:0; }
+body.legion-investigation-trail .app-main .trail-card .it-next-action-title { grid-column:1; margin:0; color:var(--trail-text); font-size:13px; font-weight:550; line-height:1.5; }
+body.legion-investigation-trail .app-main .trail-card .it-next-action-target { grid-column:1; margin:0; color:var(--trail-muted); font-size:11px; line-height:1.5; }
+body.legion-investigation-trail .app-main .it-next-action-target:empty { display:none; }
+body.legion-investigation-trail .app-main .trail-card .it-use-followup { grid-column:2; grid-row:1 / span 2; min-height:36px; }
+body.legion-investigation-trail .app-main .trail-card .it-use-followup.trail-primary { min-height:40px; padding:8px 16px; border-color:var(--aurora-cyan); background:var(--aurora-cyan); color:var(--aurora-canvas); font-size:12px; font-weight:650; }
+body.legion-investigation-trail .app-main .trail-card .it-use-followup.trail-primary:not(:disabled):hover { background:color-mix(in srgb,var(--aurora-cyan) 80%,white); }
+body.legion-investigation-trail .app-main #trail-next-actions { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px 12px; }
+body.legion-investigation-trail .app-main #trail-next-actions > :is(.it-empty,.it-required-action,.it-approve-deeper) { grid-column:1 / -1; }
+body.legion-investigation-trail .app-main .it-next-alternatives > summary { min-height:34px; padding:7px 11px; border:1px solid var(--aurora-border); border-radius:8px; background:linear-gradient(180deg,var(--aurora-input),var(--aurora-input)); color:var(--aurora-secondary); font-size:12px; line-height:1.4; cursor:pointer; box-sizing:border-box; }
+body.legion-investigation-trail .app-main .it-next-alternatives[open] { grid-column:1 / -1; }
+body.legion-investigation-trail .app-main .it-next-alternatives[open] > summary { margin-bottom:5px; border-color:var(--trail-cyan); }
+body.legion-investigation-trail .app-main .trail-card .it-approve-deeper { margin-top:8px; min-height:36px; border-color:var(--aurora-status-warning); background:color-mix(in srgb,var(--aurora-status-warning) 15%,var(--aurora-surface)); color:var(--aurora-status-warning); font-weight:650; }
+body.legion-investigation-trail .app-main #trail-history-list { display:flex; flex-direction:column; gap:9px; margin:0; padding:0; list-style:none; }
+body.legion-investigation-trail .app-main .it-history-item { min-width:0; margin:0; }
+body.legion-investigation-trail .app-main .it-history-step { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 12px; width:100%; min-width:0; padding:12px 15px; border:1px solid var(--aurora-border); border-radius:10px; background:linear-gradient(140deg,var(--aurora-elevated),var(--aurora-surface)); color:var(--trail-text); text-align:left; cursor:pointer; }
+body.legion-investigation-trail .app-main .it-history-step[aria-current=step] { border-color:var(--trail-violet); background:var(--aurora-selection); box-shadow:inset 3px 0 0 var(--trail-violet); }
+body.legion-investigation-trail .app-main .it-history-step:hover { border-color:var(--trail-cyan); }
+body.legion-investigation-trail .app-main .it-history-step:focus-visible { outline:2px solid var(--trail-cyan); outline-offset:3px; }
+body.legion-investigation-trail .app-main .it-history-step:disabled { opacity:.55; cursor:not-allowed; }
+body.legion-investigation-trail .app-main .it-history-question { overflow-wrap:anywhere; font-size:14px; font-weight:550; line-height:1.5; }
+body.legion-investigation-trail .app-main .it-history-status { align-self:start; padding:3px 7px; border:1px solid var(--aurora-border); border-radius:6px; color:var(--aurora-secondary); font-size:11px; line-height:1.4; }
+body.legion-investigation-trail .app-main .it-history-relation { grid-column:1 / -1; color:var(--trail-muted); font-size:11px; line-height:1.5; }
+body.legion-investigation-trail .app-main .it-history-item[data-state=running] .it-history-status { border-color:var(--aurora-cyan); color:var(--trail-cyan); }
+body.legion-investigation-trail .app-main .it-history-item:is([data-state=failed],[data-state=cancelled]) .it-history-status { border-color:var(--aurora-status-error); color:var(--aurora-status-error); }
+body.legion-investigation-trail .app-main .it-history-item:is([data-state=blocked],[data-state=clarification]) .it-history-status { border-color:var(--aurora-status-warning); color:var(--trail-gold); }
+@media (min-width:1600px) {
+  body.legion-investigation-trail .app-main .trail-header { padding-inline:32px; }
+  body.legion-investigation-trail .app-main .trail-workspace-panel { padding-inline:32px; }
+  body.legion-investigation-trail .app-main .trail-composer { margin-inline:32px; }
+  body.legion-investigation-trail .app-main .trail-tabs { padding-inline:32px; }
+  body.legion-investigation-trail .app-main .wrap > .trail-workspace-top { padding-inline:82px 32px; }
+  body.legion-investigation-trail .app-main :is(.trail-live-status,.trail-staged,.trail-notice) { margin-inline:32px; }
+}
+@media (max-width:980px) {
+  body.legion-investigation-trail .app-main .trail-header { align-items:flex-start; flex-wrap:wrap; padding:12px 18px; }
+  body.legion-investigation-trail .app-main .trail-header-actions { justify-content:flex-start; }
+  body.legion-investigation-trail .app-main .trail-workspace-panel { padding:14px 18px 4px; }
+  body.legion-investigation-trail .app-main .trail-step { gap:12px; }
+  body.legion-investigation-trail .app-main .trail-workspace-top { margin-left:44px; }
+  body.legion-investigation-trail .app-main .trail-composer { margin-inline:18px; }
+  body.legion-investigation-trail .app-main .trail-composer-actions { grid-template-columns:148px auto auto; gap:4px 8px; }
+  body.legion-investigation-trail .app-main .trail-composer-meta { grid-column:1 / -1; grid-row:2; max-height:30px; }
+  body.legion-investigation-trail .app-main .trail-composer #run { grid-column:2; grid-row:1; }
+  body.legion-investigation-trail .app-main .trail-composer #stop-run { grid-column:3; grid-row:1; }
+  body.legion-investigation-trail .app-main .trail-tabs { padding-inline:12px; }
+  body.legion-investigation-trail .app-main .wrap > .trail-workspace-top { padding-inline:62px 18px; }
+  body.legion-investigation-trail .app-main :is(.trail-live-status,.trail-staged,.trail-notice) { margin-inline:18px; }
+  body.legion-investigation-trail .app-main .trail-card .trail-finding-lead { font-size:21px; }
+}
+@media (max-width:640px) {
+  body.legion-investigation-trail .app-main .trail-header { padding:10px 12px; gap:8px; }
+  body.legion-investigation-trail .app-main .trail-header h1 { font-size:18px; }
+  body.legion-investigation-trail .app-main .trail-header-actions { gap:6px; }
+  body.legion-investigation-trail .app-main .trail-header-actions { display:grid; grid-template-columns:minmax(0,1fr) auto; width:100%; }
+  body.legion-investigation-trail .app-main .trail-header-actions > a { grid-column:1; grid-row:1; justify-self:start; }
+  body.legion-investigation-trail .app-main .trail-header-actions > button { grid-column:2; grid-row:1; justify-self:end; }
+  body.legion-investigation-trail .app-main #invest-mode-banner { grid-column:1 / -1; grid-row:2; min-width:0; max-width:100%; overflow-wrap:anywhere; }
+  body.legion-investigation-trail .app-main .trail-status { grid-column:1 / -1; grid-row:3; min-width:0; white-space:normal; overflow-wrap:anywhere; }
+  body.legion-investigation-trail .app-main .trail-header :is(button,select,a) { min-height:34px; padding:6px 8px; font-size:11px; }
+  body.legion-investigation-trail .app-main .trail-workspace-panel { padding:12px 10px 4px; }
+  body.legion-investigation-trail .app-main .trail-step { gap:9px; padding-bottom:12px; }
+  body.legion-investigation-trail .app-main .trail-workspace-top { margin-left:41px; }
+  body.legion-investigation-trail .app-main .wrap > .trail-workspace-top { gap:4px 6px; margin:0; padding:6px 10px 6px 51px; }
+  body.legion-investigation-trail .app-main .wrap > .trail-workspace-top > span { flex:1 1 100%; }
+  body.legion-investigation-trail .app-main .trail-initial { margin:8px 0; padding:17px; }
+  body.legion-investigation-trail .app-main .trail-initial h2 { font-size:18px; }
+  body.legion-investigation-trail .app-main .trail-card { padding:10px; border-radius:10px; }
+  body.legion-investigation-trail .app-main .trail-step[data-step=finding] .trail-card { padding:12px; }
+  body.legion-investigation-trail .app-main .trail-card-head { gap:5px 8px; }
+  body.legion-investigation-trail .app-main .trail-card-meta { font-size:10px; }
+  body.legion-investigation-trail .app-main .trail-card-actions { flex-wrap:wrap; margin-left:0; }
+  body.legion-investigation-trail .app-main .trail-card .trail-question-copy { padding:9px 11px; font-size:13px; }
+  body.legion-investigation-trail .app-main .trail-card .trail-finding-lead { font-size:19px; }
+  body.legion-investigation-trail .app-main .trail-card .trail-finding-copy { font-size:14px; }
+  body.legion-investigation-trail .app-main .trail-caveat { padding:9px 10px; gap:8px; }
+  body.legion-investigation-trail .app-main .trail-next-copy { flex-basis:100%; }
+  body.legion-investigation-trail .app-main .trail-next-actions { width:100%; }
+  body.legion-investigation-trail .app-main .trail-next-actions .trail-primary { flex:1 1 auto; padding-inline:12px; }
+  body.legion-investigation-trail .app-main .it-next-action { grid-template-columns:minmax(0,1fr); gap:5px; }
+  body.legion-investigation-trail .app-main #trail-next-actions { grid-template-columns:minmax(0,1fr); }
+  body.legion-investigation-trail .app-main .trail-card .it-use-followup { grid-column:1; grid-row:auto; justify-self:start; min-height:36px; }
+  body.legion-investigation-trail .app-main .it-history-step { grid-template-columns:minmax(0,1fr); padding:10px 12px; }
+  body.legion-investigation-trail .app-main .it-history-status { justify-self:start; }
+  body.legion-investigation-trail .app-main .trail-composer { grid-template-columns:minmax(0,1fr); margin:4px 10px 8px; padding:8px; gap:6px 8px; }
+  body.legion-investigation-trail .app-main .trail-composer :is(textarea,#question) { grid-column:1; min-height:40px; height:40px; padding:8px 5px; }
+  body.legion-investigation-trail .app-main .trail-composer-actions { grid-column:1; grid-template-columns:minmax(0,1fr) auto auto; width:100%; }
+  body.legion-investigation-trail .app-main .trail-composer-icon { display:none; }
+  body.legion-investigation-trail .app-main .trail-composer #trail-request-mode { max-width:150px; }
+  body.legion-investigation-trail .app-main :is(.trail-live-status,.trail-staged,.trail-notice) { margin-inline:10px; }
+  body.legion-investigation-trail .app-main .trail-staged { grid-template-columns:minmax(0,1fr) auto; }
+  body.legion-investigation-trail .app-main .trail-staged #selected-followup-text { grid-column:1 / -1; }
+  body.legion-investigation-trail .app-main .trail-composer button { min-height:36px; padding:6px 11px; }
+  body.legion-investigation-trail .app-main .trail-tabs { padding-inline:3px; }
+  body.legion-investigation-trail .app-main .trail-tabs [role=tab] { min-height:46px; padding:9px 12px; gap:6px; font-size:11px; }
+  body.legion-investigation-trail .app-main .trail-tabs [role=tab] svg { width:18px; height:18px; }
+  body.legion-investigation-trail .app-main :is(#investigation-settings,#investigation-details) { width:calc(100vw - 20px); max-height:calc(100dvh - 20px); border-radius:10px; }
+  body.legion-investigation-trail .app-main :is(.trail-dialog-head,.trail-dialog-body) { padding:12px; }
+  body.legion-investigation-trail .app-main .trail-dialog-body .control-grid { grid-template-columns:1fr; }
+  body.legion-investigation-trail .app-main .trail-settings-grid { grid-template-columns:1fr; }
+}
+@media (max-height:600px) {
+  body.legion-investigation-trail .app-main .trail-header { padding-block:8px; }
+  body.legion-investigation-trail .app-main .trail-initial { margin-block:7px; padding-block:14px; }
+  body.legion-investigation-trail .app-main .wrap > .trail-workspace-top { padding-block:5px; min-height:30px; }
+  body.legion-investigation-trail .app-main .trail-notice { max-height:42px; margin-block:4px; padding-block:6px; }
+  body.legion-investigation-trail .app-main .trail-workspace-panel { padding-top:10px; }
+  body.legion-investigation-trail .app-main .trail-composer { margin-block:3px 7px; padding-block:6px; }
+  body.legion-investigation-trail .app-main .trail-composer :is(textarea,#question) { min-height:36px; height:36px; max-height:64px; }
+  body.legion-investigation-trail .app-main .trail-tabs [role=tab] { min-height:40px; padding-block:7px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  body.legion-investigation-trail .app-main :is(.trail-marker,.trail-card,.trail-composer,.trail-tabs [role=tab]) { animation:none; transition:none; scroll-behavior:auto; }
+}
+@media (forced-colors:active) {
+  body.legion-investigation-trail .app-main { color:CanvasText; background:Canvas; }
+  body.legion-investigation-trail .app-main :is(.trail-header,.trail-card,.trail-question-copy,.trail-evidence-summary,.trail-evidence-scroll,.trail-composer,.trail-tabs,.trail-caveat,#investigation-settings,#investigation-details) { color:CanvasText; background:Canvas; border-color:CanvasText; box-shadow:none; }
+  body.legion-investigation-trail .app-main :is(.trail-card-head h2,.trail-card-head h3,.trail-step-title,.trail-finding-lead,.trail-evidence-lead,.trail-evidence-lead strong,.trail-caveat strong,.trail-status,.trail-marker) { color:CanvasText; }
+  body.legion-investigation-trail .app-main .trail-marker { background:Canvas; border-color:CanvasText; box-shadow:none; }
+  body.legion-investigation-trail .app-main .trail-step::before { background:CanvasText; opacity:1; }
+  body.legion-investigation-trail .app-main :is(button,select,textarea) { color:ButtonText; background:Canvas; border-color:ButtonText; }
+  body.legion-investigation-trail .app-main .trail-tabs [role=tab][aria-selected=true] { color:HighlightText; background:Highlight; }
+  body.legion-investigation-trail .app-main .trail-tabs [role=tab][aria-selected=true]::after { background:HighlightText; }
+  body.legion-investigation-trail .app-main :is(.trail-header,.trail-card,.trail-composer,.trail-tabs) :is(button,a,select,summary,[tabindex]):focus-visible { outline-color:Highlight; }
+  body.legion-investigation-trail .app-main :is(.it-row-json,.it-row-details > summary,.it-next-alternatives > summary,.it-history-step,.it-history-status,.trail-card .it-use-followup.trail-primary,.trail-card .it-approve-deeper) { color:CanvasText; background:Canvas; border-color:CanvasText; box-shadow:none; }
+  body.legion-investigation-trail .app-main .it-history-step[aria-current=step] { border-color:Highlight; box-shadow:inset 3px 0 0 Highlight; }
+}
+
+/* Pending clarification uses the existing request composer, never another form.
+ * Narrative content scrolls in the workspace; the composer/tabs remain in flow. */
+body.legion-investigation-trail .app-main .trail-step[data-step=clarification] { --trail-accent:var(--aurora-status-warning); }
+body.legion-investigation-trail .app-main .trail-step[data-step=clarification] .trail-card { border-color:color-mix(in srgb,var(--aurora-status-warning) 55%,var(--aurora-border)); background:linear-gradient(135deg,color-mix(in srgb,var(--aurora-status-warning) 6%,var(--aurora-surface)),var(--aurora-surface)); }
+body.legion-investigation-trail .app-main #trail-clarification-question { margin:0 0 12px; font-size:16px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+body.legion-investigation-trail .app-main .trail-reply-guide { margin:12px 0 0; color:var(--aurora-secondary); font-size:12px; line-height:1.6; }
+body.legion-investigation-trail .app-main #trail-clarification-execution { margin:0; }
+body.legion-investigation-trail .app-main #trail-clarification-diagnostic-text { min-width:0; max-width:100%; max-height:24rem; margin:10px 0 0; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--aurora-muted); font:12px/1.6 ui-monospace,monospace; }
+body.legion-investigation-trail .app-main .trail-step[data-step=terminal] { --trail-accent:var(--aurora-status-error); }
+body.legion-investigation-trail .app-main #trail-terminal-message { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--aurora-secondary); line-height:1.65; }
+body.legion-investigation-trail .app-main #trail-clarification-answer { margin-top:10px; padding-top:9px; border-top:1px solid var(--aurora-border-quiet); }
+body.legion-investigation-trail .app-main .trail-answer-copy { margin:4px 0 0; color:var(--aurora-secondary); font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] { grid-template-columns:auto minmax(0,1fr) auto; border-color:color-mix(in srgb,var(--aurora-status-warning) 55%,var(--aurora-border)); }
+body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] #trail-reply-label { grid-column:2; grid-row:1; color:var(--aurora-status-warning); font-size:12px; font-weight:600; }
+body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] .trail-composer-icon { grid-column:1; grid-row:2; }
+body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] #question { grid-column:2; grid-row:2; width:100%; }
+body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] .trail-composer-actions { grid-column:3; grid-row:1 / span 2; display:flex; flex-wrap:wrap; justify-content:flex-end; max-width:320px; }
+body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] #run { font-size:13px; white-space:normal; }
+body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] .trail-composer-meta { max-width:100%; max-height:none; }
+body.legion-investigation-trail .app-main .trail-composer #question:focus-visible { outline:2px solid var(--aurora-focus); outline-offset:-2px; }
+@media (max-width:640px) {
+  body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] { grid-template-columns:minmax(0,1fr); }
+  body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] #trail-reply-label { grid-column:1; }
+  body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] #question { grid-column:1; }
+  body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] .trail-composer-actions { grid-column:1; grid-row:3; max-width:none; width:100%; }
+  body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] #run { flex:1 1 auto; }
+  body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] .trail-composer-meta { flex:1 1 100%; }
+}
+/* Narrow composer controls occupy separate regions, including long staged actions. */
+@media (max-width:640px) {
+  body.legion-investigation-trail .app-main :is(.trail-composer,.trail-composer[data-clarification=true]) .trail-composer-actions { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"mode mode" "scope scope" "submit stop"; gap:6px 8px; }
+  body.legion-investigation-trail .app-main .trail-composer #trail-request-mode { grid-area:mode; width:100%; max-width:none; }
+  body.legion-investigation-trail .app-main :is(.trail-composer,.trail-composer[data-clarification=true]) .trail-composer-meta { grid-area:scope; max-height:none; }
+  body.legion-investigation-trail .app-main :is(.trail-composer,.trail-composer[data-clarification=true]) #run { grid-area:submit; width:100%; min-width:0; font-size:13px; white-space:normal; overflow-wrap:anywhere; }
+  body.legion-investigation-trail .app-main .trail-composer #stop-run { grid-area:stop; }
+  body.legion-investigation-trail .app-main .trail-composer[data-clarification=true] .trail-composer-actions { grid-template-areas:"scope scope" "submit stop"; }
+}
+/* Status text alone is new in the established rail; its geometry/theme remain. */
+body.legion-investigation-trail #runtime-request-status { margin:8px 0; overflow-wrap:anywhere; color:var(--aurora-muted); }
+body.legion-investigation-trail #runtime-request-status[data-state=clarification] { color:var(--aurora-status-warning); }
+body.legion-investigation-trail #runtime-request-status[data-state=running] { color:var(--aurora-cyan); }
+body.legion-investigation-trail #runtime-request-status[data-state=completed] { color:var(--aurora-status-success); }
+body.legion-investigation-trail #runtime-request-status:is([data-state=failed],[data-state=blocked]) { color:var(--aurora-status-error); }
+
+/* Request validation belongs to the single composer, not the findings trail. */
+body.legion-investigation-trail .app-main .trail-input-error { margin:6px 24px; color:var(--aurora-status-warning); font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+body.legion-investigation-trail .app-main .trail-input-error a { display:inline-block; margin-left:12px; color:var(--aurora-cyan); text-decoration:underline; }
+body.legion-investigation-trail .app-main .trail-input-error a[hidden] { display:none; }
+body.legion-investigation-trail .app-main .trail-input-error a:focus-visible { outline:2px solid var(--aurora-focus); outline-offset:3px; }
+@media (max-width:700px) { body.legion-investigation-trail .app-main .trail-input-error { margin-inline:10px; } }
+
+/* Structured evidence and interpretation stay visually distinct. */
+body.legion-investigation-trail .app-main :is(.iv-analysis,.iv-evidence,.iv-attack) { min-width:0; overflow-wrap:anywhere; }
+body.legion-investigation-trail .app-main .iv-analysis { margin-top:20px; padding-top:16px; border-top:1px solid var(--trail-line); }
+body.legion-investigation-trail .app-main .iv-section-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+body.legion-investigation-trail .app-main .iv-section-head h3 { margin:0; font-size:15px; font-weight:650; }
+body.legion-investigation-trail .app-main :is(.iv-interpretation,.iv-hypothesis,.iv-fact,.iv-attack-item,.iv-query-context,.iv-record) { min-width:0; margin:10px 0; padding:12px 14px; border:1px solid var(--trail-line); border-radius:9px; background:var(--trail-panel); }
+body.legion-investigation-trail .app-main .iv-interpretation { border-left:3px solid var(--trail-violet); }
+body.legion-investigation-trail .app-main :is(.iv-hypothesis,.iv-attack-item[data-support-level=candidate]) { border-left:3px solid var(--trail-gold); }
+body.legion-investigation-trail .app-main .iv-fact { border-left:3px solid var(--trail-blue); }
+body.legion-investigation-trail .app-main :is(.iv-status,.iv-fact-id) { display:inline-block; padding:3px 7px; border:1px solid var(--trail-line); border-radius:5px; color:var(--trail-secondary); font-size:11px; }
+body.legion-investigation-trail .app-main :is(.iv-status[data-status=invalid],.iv-status[data-status=partial]) { color:var(--trail-gold); }
+body.legion-investigation-trail .app-main :is(.iv-notes h4,.iv-attack-group>h4,.iv-record h4,.iv-interpretation h4,.iv-hypothesis h4,.iv-attack-item h5) { margin:0 0 7px; font-size:13px; font-weight:650; color:var(--trail-text); }
+body.legion-investigation-trail .app-main :is(.iv-analysis,.iv-evidence,.iv-attack) p { margin:7px 0; line-height:1.6; font-size:13px; }
+body.legion-investigation-trail .app-main .iv-muted { color:var(--trail-muted); font-size:12px; line-height:1.5; }
+body.legion-investigation-trail .app-main .iv-references { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:9px 0 0; }
+body.legion-investigation-trail .app-main .iv-reference { padding:3px 7px; color:var(--trail-cyan); font-size:11px; }
+body.legion-investigation-trail .app-main .iv-reference:disabled { color:var(--trail-muted); opacity:.65; }
+body.legion-investigation-trail .app-main .iv-hypotheses>summary { cursor:pointer; color:var(--trail-gold); font-size:13px; padding:10px 0; }
+body.legion-investigation-trail .app-main .iv-notes { margin-top:12px; }
+body.legion-investigation-trail .app-main .iv-notes ul { margin:0; padding-left:18px; color:var(--trail-secondary); font-size:13px; line-height:1.6; }
+body.legion-investigation-trail .app-main :is(.iv-record dl,.iv-native-fields) { display:grid; grid-template-columns:minmax(90px,1fr) minmax(0,3fr); gap:6px 12px; margin:0; font-size:12px; }
+body.legion-investigation-trail .app-main :is(.iv-record dt,.iv-native-fields dt) { min-width:0; overflow-wrap:anywhere; color:var(--trail-muted); }
+body.legion-investigation-trail .app-main :is(.iv-record dd,.iv-native-fields dd) { min-width:0; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+body.legion-investigation-trail .app-main .iv-distribution { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 12px; margin:8px 0; font-size:12px; }
+body.legion-investigation-trail .app-main .iv-distribution dd { margin:0; color:var(--trail-muted); }
+body.legion-investigation-trail .app-main .iv-reference-selected { outline:2px solid var(--aurora-focus); outline-offset:3px; }
+body.legion-investigation-trail .app-main .iv-pivot-scope { margin:8px 0; color:var(--trail-secondary); font-size:13px; line-height:1.5; }
+body.legion-investigation-trail .app-main .iv-pivot-scope[data-broadens=true] { color:var(--trail-gold); }
+body.legion-investigation-trail .app-main .iv-catalog-link { color:var(--trail-cyan); font-size:12px; }
+body.legion-investigation-trail .app-main .iv-derived-list { max-height:min(65dvh,640px); overflow:auto; }
+body.legion-investigation-trail .app-main .iv-derived-command { min-width:0; margin:8px 0; padding:10px 12px; border:1px solid var(--trail-line); border-radius:8px; background:var(--trail-panel); }
+body.legion-investigation-trail .app-main :is(.iv-derived-command,.iv-derived-provenance)>summary { cursor:pointer; color:var(--trail-secondary); font-size:13px; line-height:1.5; }
+body.legion-investigation-trail .app-main .iv-decoded-text { max-width:100%; max-height:16rem; margin:10px 0; padding:10px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid var(--trail-line); border-radius:7px; background:var(--aurora-code); color:var(--trail-text); font:12px/1.6 ui-monospace,monospace; box-sizing:border-box; }
+body.legion-investigation-trail .app-main .iv-derived-provenance { margin-top:12px; }
+body.legion-investigation-trail .app-main .iv-derived-provenance .iv-native-fields { margin-top:8px; }
+@media(max-width:700px){body.legion-investigation-trail .app-main :is(.iv-record dl,.iv-native-fields) { grid-template-columns:minmax(0,1fr); } body.legion-investigation-trail .app-main :is(.iv-record dd,.iv-native-fields dd) { padding-bottom:8px; }}
+
+/* One output-information control per meaningful container. Native popovers
+ * enter the top layer, escaping the workspace and dialog scroll clipping. */
+body.legion-investigation-trail .trail-output-header { position:relative; padding-inline-end:38px; min-height:30px; box-sizing:border-box; }
+body.legion-investigation-trail .trail-output-info {
+  position:absolute; inset-inline-end:0; top:0; display:inline-grid; place-items:center;
+  width:30px!important; min-width:30px; height:30px; min-height:30px; margin:0!important;
+  padding:0!important; border:1px solid transparent; border-radius:7px; background:transparent;
+  color:var(--aurora-muted); font:18px/1 system-ui,sans-serif; cursor:pointer;
+  box-shadow:none!important; transform:none!important; letter-spacing:normal;
+}
+body.legion-investigation-trail .trail-output-info:hover,
+body.legion-investigation-trail .trail-output-info[aria-expanded=true] { color:var(--aurora-cyan); background:var(--aurora-hover); border-color:var(--aurora-border); }
+body.legion-investigation-trail :is(.trail-output-info,.trail-output-popover :is(button,a)):focus-visible { outline:2px solid var(--aurora-focus); outline-offset:2px; }
+body.legion-investigation-trail .trail-output-popover {
+  position:fixed; inset:auto; box-sizing:border-box; width:380px; max-width:calc(100vw - 16px);
+  max-height:min(480px,calc(100dvh - 16px)); margin:0; padding:14px; overflow:auto;
+  border:1px solid var(--aurora-border-strong); border-radius:12px;
+  background:var(--aurora-overlay); color:var(--aurora-secondary); box-shadow:0 14px 42px rgba(0,0,0,.4);
+  font:12px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; overflow-wrap:anywhere;
+  overscroll-behavior:contain;
+}
+body.legion-investigation-trail .trail-output-popover[hidden] { display:none; }
+body.legion-investigation-trail .trail-output-popover::backdrop { background:transparent; pointer-events:none; }
+body.legion-investigation-trail .trail-output-popover-head { display:flex; align-items:start; justify-content:space-between; gap:12px; position:sticky; top:-14px; background:var(--aurora-overlay); z-index:1; padding:8px 0; }
+body.legion-investigation-trail .trail-output-popover h2 { margin:0; color:var(--aurora-text); font:600 15px/1.5 system-ui,sans-serif; }
+body.legion-investigation-trail .trail-output-popover h3 { margin:0 0 6px; color:var(--aurora-text); font:600 12px/1.5 system-ui,sans-serif; }
+body.legion-investigation-trail .trail-output-popover p { margin:5px 0; font-size:12px; line-height:1.5; }
+body.legion-investigation-trail .trail-output-group { margin:10px 0; padding-bottom:8px; border-bottom:1px solid var(--aurora-border); }
+body.legion-investigation-trail .trail-output-contributor + .trail-output-contributor { margin-top:10px; }
+body.legion-investigation-trail .trail-output-popover .trail-output-producer { color:var(--aurora-text); font-weight:600; }
+body.legion-investigation-trail .trail-output-reference { color:var(--aurora-muted); }
+body.legion-investigation-trail .trail-output-popover :is(button,a) { width:auto; min-height:30px; margin:6px 8px 0 0; padding:5px 8px; border:1px solid var(--aurora-border-strong); border-radius:6px; background:var(--aurora-surface); color:var(--aurora-cyan); font:inherit; text-decoration:none; cursor:pointer; transform:none; box-shadow:none; }
+body.legion-investigation-trail .trail-output-popover .trail-output-close { flex:none; width:30px; min-width:30px; height:30px; min-height:30px; padding:0; margin:0; font-size:20px; }
+@media(max-width:600px) { body.legion-investigation-trail .trail-output-info { width:34px!important; height:34px; min-height:34px; } }

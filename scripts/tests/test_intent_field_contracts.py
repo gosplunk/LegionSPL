@@ -15,6 +15,43 @@ from intent_field_contracts import validate_intent_platform_scope, validate_plat
 
 
 class IntentFieldContractsTests(unittest.TestCase):
+    def test_osquery_process_contract_accepts_linux_index_and_quoted_sourcetype(self) -> None:
+        ok, reason = validate_query_for_intent(
+            "osquery_process_activity",
+            {"query": (
+                'search index=linux sourcetype="osquery:results" '
+                '| spath input=_raw path=hostIdentifier output=hostIdentifier '
+                '| spath input=_raw path=columns.path output=path '
+                '| spath input=_raw path=columns.cmdline output=cmdline '
+                '| stats count by hostIdentifier path cmdline'
+            )},
+        )
+        self.assertTrue(ok, reason)
+
+    def test_scalar_explicit_subset_does_not_inherit_template_grouping(self) -> None:
+        ok, reason = validate_query_for_intent(
+            "internal_splunkd_health",
+            {"query": "search index=_internal sourcetype=splunkd | stats count"},
+            question="Count events in _internal for sourcetype splunkd and return one value.",
+        )
+        self.assertTrue(ok, reason)
+
+    def test_top_indexes_contract_accepts_tstats_generating_query(self) -> None:
+        ok, reason = validate_query_for_intent(
+            "top_indexes",
+            {
+                "query": (
+                    "| tstats count where index=* NOT index=_* by index "
+                    "| sort - count"
+                ),
+                "earliest_time": "-1w",
+                "latest_time": "now",
+                "row_limit": 10,
+            },
+        )
+        self.assertTrue(ok)
+        self.assertEqual(reason, "intent_contract_ok")
+
     def test_apache_top_ips_contract_passes_dataset_aligned_query(self) -> None:
         ok, reason = validate_query_for_intent(
             "apache_access_top_ips",

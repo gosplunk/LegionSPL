@@ -199,6 +199,61 @@ def _is_disqualified(text: str) -> str:
     return ""
 
 
+def index_catalog_request(question: str) -> bool:
+    """Recognize indexes as the object of a catalog request, including access typos."""
+    from question_intelligence import question_has_index_token
+
+    text = _normalized_question(question).rstrip(" .?!")
+    if text in _INDEX_INVENTORY_PHRASES:
+        return True
+    # Match the requested object. A dataset mentioned later in a compound
+    # question does not turn the question into a catalog listing.
+    catalog = re.fullmatch(
+        r"(?:please )?(?:list|show|what|which|how many|(?:the )?(?:number|count) of) "
+        r"(?:(?:me|are|the|all|available|accessible|configured|splunk) )*(?P<object>[a-z]+)"
+        r"(?: (?:are )?(?:available|accessible)(?: to me)?| (?:are )?configured| (?:do (?:i|we) have(?: access to)?"
+        r"|(?:i can|can i) access|i have access to|are there))?"
+        r"(?: in (?:my |this |the )?(?:splunk )?(?:environment|instance))?", text)
+    return bool(catalog and question_has_index_token(catalog["object"]))
+
+
+def index_catalog_names(rows: list[dict[str, Any]]) -> list[dict[str, str]] | None:
+    """Project peer-local catalog records onto distinct configured index names.
+
+    An unnamed record prevents a complete list even if another peer supplied a
+    name. Never infer a name from a peer identifier or the transport row count.
+    """
+    names = set()
+    for row in rows:
+        name = row.get("title", row.get("index", row.get("name"))) if isinstance(row, dict) else None
+        if not isinstance(name, str) or not name.strip():
+            return None
+        names.add(name)
+    return [{"title": name} for name in sorted(names)]
+
+
+def metadata_scope_gap(question: str, tool: str) -> str:
+    """Return the first request-owned requirement this catalog call cannot meet."""
+    from analyst_requirements import build_analyst_requirement_contract
+
+    contract = build_analyst_requirement_contract(question)
+    if contract.time.source != "default" or not contract.time.supported:
+        return "time_window"
+    if contract.dataset_locks.indexes or contract.dataset_locks.sourcetypes:
+        return "event_dataset"
+    if (contract.derivations or contract.dimensions or contract.ranking or contract.output_projection
+            or contract.predicates or contract.predicate_groups or contract.required_literals
+            or contract.thresholds or contract.population_authority.predicates):
+        return "event_analysis"
+    if contract.measures and not (tool == "splunk_get_indexes" and
+            all(m.function == "dc" and m.name == "index_count" for m in contract.measures)):
+        return "event_measure"
+    # A partially understood transformation cannot gain inventory authority.
+    if re.search(r"\b(?:extract|rex|group by|sort by|order by|rank by)\b", question, re.I):
+        return "event_transformation"
+    return ""
+
+
 def question_disqualified_for_deterministic(question: str) -> str:
     """Return a disqualifier token when the question needs full search/LLM, else ''."""
     return _is_disqualified(_normalized_question(question))
@@ -267,7 +322,7 @@ def classify_mcp_deterministic_eligibility(question: str) -> dict[str, Any]:
     effective_intent = _TOOL_DEFAULT_INTENTS.get(selected_tool, template_intent)
     category = ""
     if selected_tool == "splunk_get_indexes":
-        if not (_contains_any(q, _INDEX_INVENTORY_PHRASES) or effective_intent == "top_indexes"):
+        if not index_catalog_request(q):
             return {
                 "eligible": False,
                 "reason": "index_tool_without_strict_inventory_wording",

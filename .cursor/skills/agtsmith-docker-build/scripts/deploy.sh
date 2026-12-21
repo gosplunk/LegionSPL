@@ -6,11 +6,13 @@ ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 cd "$ROOT"
 
 USE_NVIDIA=0
+UI_ONLY=0
 for arg in "$@"; do
   case "$arg" in
     --nvidia) USE_NVIDIA=1 ;;
+    --ui-only) UI_ONLY=1 ;;
     -h|--help)
-      echo "Usage: deploy.sh [--nvidia]"
+      echo "Usage: deploy.sh [--nvidia] [--ui-only]"
       echo "  Builds contract tests, deploys agtsmith-ui-deploy on :8787, waits for HTTP."
       exit 0
       ;;
@@ -33,7 +35,11 @@ fi
 echo "[agtsmith-docker-build] running deploy contract tests"
 make docker-deploy-contract-tests
 
-if [[ "$USE_NVIDIA" -eq 1 ]]; then
+if [[ "$UI_ONLY" -eq 1 ]]; then
+  args=(up --ui-only)
+  if [[ "$USE_NVIDIA" -eq 1 ]]; then args+=(--nvidia); fi
+  python3 scripts/docker_deploy.py "${args[@]}"
+elif [[ "$USE_NVIDIA" -eq 1 ]]; then
   echo "[agtsmith-docker-build] deploying with NVIDIA overlay"
   make docker-deploy-up-nvidia
 else
@@ -44,8 +50,8 @@ fi
 echo "[agtsmith-docker-build] waiting for http://127.0.0.1:8787/"
 ready=0
 for _ in $(seq 1 45); do
-  code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/ 2>/dev/null || echo 000)"
-  if [[ "$code" != "000" ]]; then
+  code="$(curl --max-time 5 -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/ 2>/dev/null)" || code=000
+  if [[ "$code" =~ ^[234][0-9][0-9]$ ]]; then
     ready=1
     break
   fi

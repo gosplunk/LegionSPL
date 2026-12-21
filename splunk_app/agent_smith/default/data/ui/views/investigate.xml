@@ -1,15 +1,23 @@
-<dashboard version="1.1" theme="dark">
+<dashboard version="1.1" theme="dark" stylesheet="legion.css" script="legion.js">
   <label>Investigate</label>
-  <description>A.G.E.N.T. Smith investigation workspace (sidecar at 127.0.0.1:8787)</description>
+  <description>Legion — Local AI for Splunk. Multiple models. One investigation.</description>
   <row>
     <panel>
       <html>
-        <![CDATA[
-        <style>
-          .agtsmith-frame { width: 100%; height: calc(100vh - 120px); border: 0; }
-        </style>
-        <iframe class="agtsmith-frame" src="http://127.0.0.1:8787/" title="A.G.E.N.T. Smith"></iframe>
-        ]]>
+        <section class="legion-native" aria-label="Legion investigation console">
+          <header class="legion-native-header">
+            <img class="legion-native-wordmark" src="/static/app/agent_smith/wordmark.svg?v=light7" alt="Legion" width="180" height="40" />
+            <div class="legion-native-description">
+              <span>Local AI for Splunk</span>
+              <p>Multiple models. One investigation.</p>
+            </div>
+            <div class="legion-native-launch">
+              <a class="legion-native-console-link" href="http://127.0.0.1:8787/" target="_blank" rel="noopener">Open Legion console</a>
+              <p>The console opens separately if your browser blocks embedding.</p>
+            </div>
+          </header>
+          <iframe class="agtsmith-frame" src="http://127.0.0.1:8787/" title="Legion — Local AI for Splunk"></iframe>
+        </section>
       </html>
     </panel>
   </row>

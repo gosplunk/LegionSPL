@@ -14,6 +14,77 @@ FORBIDDEN_QUERY_TERMS = (
     "| script",
 )
 
+# Command tokens, rather than pipe formatting, define the read-only boundary.
+# Indirect search execution cannot be inspected safely from the outer query.
+FORBIDDEN_COMMANDS = frozenset({
+    "outputlookup", "outputcsv", "collect", "mcollect", "meventcollect",
+    "tscollect", "delete", "rest", "script", "runshell", "sendalert", "sendemail", "map",
+})
+
+
+def assert_no_unresolved_regex_slots(query: str) -> None:
+    """A template is never executable, regardless of its source or entry point."""
+    if "__LEGION_REX_SLOT" in str(query):
+        raise ValueError("execution_blocked:unresolved_regex_slot")
+
+
+def initial_query_command(query: str) -> tuple[str, bool]:
+    """Read one initial command and an optional single pipeline separator.
+
+    The leading separator is legal for an explicit search, but an empty stage,
+    a quoted command, or a sequence of separators is not an exemption. The
+    query itself is left untouched for all subsequent policy and semantic checks.
+    """
+    match = re.match(r"^\s*(\|\s*)?([A-Za-z_][A-Za-z_0-9]*)\s+\S", str(query or ""))
+    return (match.group(2).casefold(), bool(match.group(1))) if match else ("", False)
+
+
+def forbidden_query_command(query: str) -> str:
+    """Find write/indirect commands, including subsearches, outside literals.
+
+    This is a lexical policy check, not a replacement for Splunk's parser.
+    Quoted pipeline text is data; the same text inside map is executable, so
+    map itself is prohibited. Unknown custom commands remain a deployment
+    capability boundary enforced by the read-only Splunk account.
+    """
+    quote = ""
+    escaped = False
+    command_start = True
+    offset = 0
+    while offset < len(query):
+        char = query[offset]
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = ""
+            offset += 1
+            continue
+        if char == "\\" and offset + 1 < len(query) and query[offset + 1] in ("\\", "\"", "'"):
+            # An escaped literal quote does not begin a quoted search value.
+            offset += 2
+            continue
+        if char in ("\"", "'"):
+            quote = char
+            command_start = False
+        elif char in "|[":
+            command_start = True
+        elif command_start and char.isspace():
+            pass
+        elif command_start:
+            match = re.match(r"[A-Za-z_][A-Za-z_0-9]*", query[offset:])
+            command_start = False
+            if match:
+                command = match.group().casefold()
+                if command in FORBIDDEN_COMMANDS:
+                    return command
+                offset += len(match.group())
+                continue
+        offset += 1
+    return ""
+
 INLINE_CONTROL_PATTERNS = (
     (re.compile(r"\bearliest_time\s*=", flags=re.IGNORECASE), "earliest_time"),
     (re.compile(r"\blatest_time\s*=", flags=re.IGNORECASE), "latest_time"),
@@ -74,6 +145,7 @@ def _question_allows_internal_indexes(question: str) -> bool:
         # specific enough to stand on its own here.
         "internal health",
         "scheduler",
+        "saved search",
         "splunkd",
         "forwarder",
         "deployment client",
@@ -81,7 +153,12 @@ def _question_allows_internal_indexes(question: str) -> bool:
         "license quota",
         "heartbeat",
     )
-    return any(term in q for term in allow_terms)
+    return any(term in q for term in allow_terms) or bool(
+        re.search(
+            r"\bsplunk\b.*\b(?:auth(?:entication)?s?|logins?|logons?|sign[ -]?ins?)\b",
+            q,
+        )
+    )
 
 
 def _validate_host_constraints(query: str, question: str) -> tuple[bool, str]:
@@ -114,12 +191,16 @@ def validate_query_args(
 
     if not query:
         return False, "missing_query"
-    if not query.lower().startswith("search "):
+    try:
+        assert_no_unresolved_regex_slots(query)
+    except ValueError:
+        return False, "unresolved_regex_slot"
+    forbidden = forbidden_query_command(query)
+    if forbidden:
+        return False, f"forbidden_query_term:| {forbidden}"
+    command, leading_separator = initial_query_command(query)
+    if command != "search" and not (command == "tstats" and leading_separator):
         return False, "query_must_start_with_search"
-    lowered = query.lower()
-    for term in FORBIDDEN_QUERY_TERMS:
-        if term in lowered:
-            return False, f"forbidden_query_term:{term.strip()}"
     for pattern, label in INLINE_CONTROL_PATTERNS:
         if pattern.search(query):
             return False, f"query_contains_inline_control:{label}"

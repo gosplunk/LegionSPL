@@ -1,6 +1,6 @@
 # Runtime Values And Formats
 
-This reference explains the format of the values A.G.E.N.T. Smith expects without embedding any live lab secrets or machine-specific addresses.
+This reference explains the format of the values Legion expects without embedding any live lab secrets or machine-specific addresses.
 
 ## Endpoint Format Examples
 - Ollama host: `http://<ollama-host-ip>:11434`

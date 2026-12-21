@@ -1,0 +1,22 @@
+[Unit]
+Description=Legion Inference Node Telemetry Agent
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agtsmith-node
+Group=agtsmith-node
+WorkingDirectory=/opt/agtsmith-node-agent
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/agtsmith-node-agent/.venv/bin/python /opt/agtsmith-node-agent/scripts/inference_node_agent.py --config /etc/agtsmith/inference-node-agent.json
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/log
+
+[Install]
+WantedBy=multi-user.target

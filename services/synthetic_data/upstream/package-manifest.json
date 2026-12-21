@@ -1,0 +1,447 @@
+{
+  "archive": "legionlab-source-1.1.0.tar.gz",
+  "sha256": "3c5d25b8b10f5dca36c6b4ec086265e015e5fa65911dc74035f70bd6383c437c",
+  "bytes": 307776,
+  "files": [
+    {
+      "path": "ARCHITECTURE.md",
+      "bytes": 5713,
+      "sha256": "4f804f09bc164f50cb87c9d1a7f5ac673e20dea9d7747376f0946e07e1344a76"
+    },
+    {
+      "path": "CONSUMER_API.md",
+      "bytes": 4569,
+      "sha256": "3f3f2e454e93c8d48c1fbcd82905a891ef7bf5932645cd62341c1f12cc92845e"
+    },
+    {
+      "path": "FINAL_HANDOFF.md",
+      "bytes": 8352,
+      "sha256": "02c8346f08c4e6115259358e7d398974a04207a50275928b9cdd04811f7e5ec8"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4001,
+      "sha256": "0c329d189f8e117ff42e6cfe8ef88ca571a1097cf1fd50c51fb9c99e25ff841c"
+    },
+    {
+      "path": "SCENARIO_CONTRACT.md",
+      "bytes": 2877,
+      "sha256": "79b4950f6f922214484f4af0262816d363605aad609eb3fe41f97bae28f7df12"
+    },
+    {
+      "path": "SYNTHETIC_LAB_FINAL_READINESS.md",
+      "bytes": 1691,
+      "sha256": "3f6ff4fb1965e07ffa46e4bf481355a75fe69ad83c5ff6bca98296c6ee3e1ac7"
+    },
+    {
+      "path": "SYNTHETIC_LAB_LATEST.md",
+      "bytes": 1441,
+      "sha256": "26a61ea88e152e77df0ca81cb09d69bc314d7a02a6de23b5107cbaeed7a745c8"
+    },
+    {
+      "path": "bin/legionlab",
+      "bytes": 175,
+      "sha256": "1aa2201d6ea9079a047e138335c71102d2c9c7bb77fcd69d58c6d272082233e5"
+    },
+    {
+      "path": "config/lab.v1.json",
+      "bytes": 2368,
+      "sha256": "a046b55aacb1fd29af9743647df90daad6c5c95c299351e04aa272893479ba0e"
+    },
+    {
+      "path": "legionlab/__init__.py",
+      "bytes": 209,
+      "sha256": "506c57e273c7bf9cbb0ac696ece2ab66527a7647dbb053a1c27a3428621397dc"
+    },
+    {
+      "path": "legionlab/__main__.py",
+      "bytes": 47,
+      "sha256": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4"
+    },
+    {
+      "path": "legionlab/admission.py",
+      "bytes": 6379,
+      "sha256": "a713b1b90a321e9cbf420caf805c3deb00d3286e15cd071adcc04510e9b04d2e"
+    },
+    {
+      "path": "legionlab/campaign.py",
+      "bytes": 9749,
+      "sha256": "50cd5bc7cc85eb5d305e80354420c84eb0f9e2353e5b27e66291e595f3eec37a"
+    },
+    {
+      "path": "legionlab/canonical.py",
+      "bytes": 897,
+      "sha256": "b677f452903e7af7032fd0015f015761b0ee4f11663728e4cfa78787524c1b27"
+    },
+    {
+      "path": "legionlab/cli.py",
+      "bytes": 18900,
+      "sha256": "ddc6bcc49dbf045855233d172b2a4624629aa72048cac39df5ecc959665a118f"
+    },
+    {
+      "path": "legionlab/compiler.py",
+      "bytes": 6188,
+      "sha256": "ec77eeaff67be242a3cb1c9aa07faabecb8cd82335efdc9724b27ade9f265db6"
+    },
+    {
+      "path": "legionlab/composition/__init__.py",
+      "bytes": 77,
+      "sha256": "f0f96b4f8dcd58f2636ac35f553ca06447e03b1593765be440813a8befce8bb1"
+    },
+    {
+      "path": "legionlab/composition/cli.py",
+      "bytes": 4042,
+      "sha256": "7cc3b06877920e5e2eba8eefdc76612330754e0133951cc405db6faa50cd2691"
+    },
+    {
+      "path": "legionlab/composition/compiler.py",
+      "bytes": 2244,
+      "sha256": "4bd3709a31d930eac6bdef8666f9113040b437bdac96a3d59e434029d3b96f39"
+    },
+    {
+      "path": "legionlab/composition/entities.py",
+      "bytes": 3295,
+      "sha256": "90eb80d1da511fc651877c0df145926f3e8c32f660e44faa77f80565e916fb0a"
+    },
+    {
+      "path": "legionlab/composition/generator.py",
+      "bytes": 3902,
+      "sha256": "987137252b40060b64a4ab19071a5ba70607c27c0d334268f1bff75240462059"
+    },
+    {
+      "path": "legionlab/composition/models.py",
+      "bytes": 2829,
+      "sha256": "d9484ff31cc2036152e71325f1df0a0c05d5874f28785878ccb44a6c8db03c19"
+    },
+    {
+      "path": "legionlab/composition/oracle.py",
+      "bytes": 1405,
+      "sha256": "ac467248c65b584270cd24d1aba9d712ec3037fdd0331514660daa5b0313699f"
+    },
+    {
+      "path": "legionlab/composition/qualification.py",
+      "bytes": 11089,
+      "sha256": "f4821d6d7301a396026fdbd2bb8c96c7059858114b062170c56f7de99fb6f3cc"
+    },
+    {
+      "path": "legionlab/composition/reporting.py",
+      "bytes": 3479,
+      "sha256": "0499c030d195dfe5c7bff1cab57df863769af9b63faf74b22f473ae29195da57"
+    },
+    {
+      "path": "legionlab/composition/sources.py",
+      "bytes": 7711,
+      "sha256": "3f23ba125ac9b618813eaa42579f3fbc482aa3a20352de408e69b124f14a2992"
+    },
+    {
+      "path": "legionlab/consumer.py",
+      "bytes": 2235,
+      "sha256": "36672f40c18c1c50724eb6e0efd85394b9afd58ad76cfa02c1ee72f215dd7f18"
+    },
+    {
+      "path": "legionlab/contracts.py",
+      "bytes": 5715,
+      "sha256": "17f49103c60c21a2a8682c27060f85392d6acef322e2a5f451ae411a91afac31"
+    },
+    {
+      "path": "legionlab/factory/__init__.py",
+      "bytes": 64,
+      "sha256": "1df1d52b772df861a39e5663b19a7c9ce463378e04f5b06905ba9f23c91a7c9d"
+    },
+    {
+      "path": "legionlab/factory/calibration.py",
+      "bytes": 1101,
+      "sha256": "067bd3afb850779bc3e89a27c75e71fd598ea4ddc10428712c7f58f8d01f4a24"
+    },
+    {
+      "path": "legionlab/factory/cli.py",
+      "bytes": 4205,
+      "sha256": "b7da5bfa3ca8a55a64d237d1e5f4b9b2ecf06d50c0afa3e19c0109573ca1c55f"
+    },
+    {
+      "path": "legionlab/factory/engine.py",
+      "bytes": 12562,
+      "sha256": "5d0daafbd01cf723edab2f0f4077c3994d68d32d1ef7f31d5c7a6ed6ba2a34ba"
+    },
+    {
+      "path": "legionlab/factory/integrity.py",
+      "bytes": 1337,
+      "sha256": "a199d31c7fa8684291c147ae7f0166bcdc904f3575cb1e46581a34387d4a865c"
+    },
+    {
+      "path": "legionlab/factory/interop.py",
+      "bytes": 2193,
+      "sha256": "2c21679fa224c285baea705f9827b47ddd8f787cc75adf2ccb7b9eb0a5fbffb5"
+    },
+    {
+      "path": "legionlab/factory/retirement.py",
+      "bytes": 4570,
+      "sha256": "79e9b84dd58ad9faee2580deb31fd528a2c73fd6cc646591bf8b9e3a07346808"
+    },
+    {
+      "path": "legionlab/factory/selection.py",
+      "bytes": 2325,
+      "sha256": "0e3f8b7f2cd7c2bc3f94b99bb9b07b3648e874ec193b7f59814137332ce116f9"
+    },
+    {
+      "path": "legionlab/factory/semantics.py",
+      "bytes": 2646,
+      "sha256": "21ef95e1052ecbaf1c205655db1a993fc367214c4336b7800ea54097b55751c7"
+    },
+    {
+      "path": "legionlab/factory/service.py",
+      "bytes": 13866,
+      "sha256": "b36def1c72f867a82dda87f242fe741c1a67e6c1742b27c9b0c37ae9d6d082cd"
+    },
+    {
+      "path": "legionlab/families.py",
+      "bytes": 5854,
+      "sha256": "bb25c852f71f6bc7b797c38f18d62c3730f44a2629e6aea7b5ba8ede04e5d665"
+    },
+    {
+      "path": "legionlab/fidelity/__init__.py",
+      "bytes": 60,
+      "sha256": "33688f3e2d0edef9b67f626e8743370401fe91c792f974a6dcaf6fb08b270a7b"
+    },
+    {
+      "path": "legionlab/fidelity/adapters.py",
+      "bytes": 13635,
+      "sha256": "c244b95c377e7f0357f282299216eac85ffcf7570ed3f4db59399e01eec56d50"
+    },
+    {
+      "path": "legionlab/fidelity/semantics.py",
+      "bytes": 8980,
+      "sha256": "01477578d2231613f8c9b1001d56d18af75caa79673f8af087f7d807dfdbf538"
+    },
+    {
+      "path": "legionlab/fidelity/timestamps.py",
+      "bytes": 5094,
+      "sha256": "03b1d5c49508ad22d2a0b5078bd9c6943abbc11a1a007ace28172c5d683434e7"
+    },
+    {
+      "path": "legionlab/generator.py",
+      "bytes": 6019,
+      "sha256": "8fbe06c7949c179e74d8129d5d050cf5b3016b449e3e1236f2f016c02a0ee7b2"
+    },
+    {
+      "path": "legionlab/ledger.py",
+      "bytes": 6948,
+      "sha256": "ba5145fc689e542ba7cd426a2d003affdc2313c98c86ba0b91eb1181b8fc91c3"
+    },
+    {
+      "path": "legionlab/lifecycle.py",
+      "bytes": 8731,
+      "sha256": "a4e53053e3a5152dba809b8a09b6d45be81290ec9a926d773f642a738a0e87fa"
+    },
+    {
+      "path": "legionlab/models.py",
+      "bytes": 1875,
+      "sha256": "e43ded787bc38e0f66e1409df18113a5d10852dbf2fc8235dea54af2ab523841"
+    },
+    {
+      "path": "legionlab/native.py",
+      "bytes": 6809,
+      "sha256": "1880505b5752536fb11e85baea33a36be5821d62de92d382be14b3f50cda692f"
+    },
+    {
+      "path": "legionlab/observer.py",
+      "bytes": 6114,
+      "sha256": "f535f98b5e9de75fea086e905ae93723e56c7eabf3d8b6df4c75c195534464fd"
+    },
+    {
+      "path": "legionlab/operations.py",
+      "bytes": 2873,
+      "sha256": "4bf8b2d05f53669e442e15bae1842716530034117a9eab38db224ef6ac2f696b"
+    },
+    {
+      "path": "legionlab/oracle.py",
+      "bytes": 3691,
+      "sha256": "58c7da698eb2d66c1515cfe3a635ce6227f248fdfb4a846dec71b7940b27c853"
+    },
+    {
+      "path": "legionlab/qualification.py",
+      "bytes": 6543,
+      "sha256": "a9dd954d47639585938e1e13809fb301af21e3041549763fe372fdcb552658c1"
+    },
+    {
+      "path": "legionlab/reporting.py",
+      "bytes": 2718,
+      "sha256": "64a49d9581008a482924fae5f177458e80723df5562d01a7ea53001e9071c248"
+    },
+    {
+      "path": "legionlab/safety.py",
+      "bytes": 5491,
+      "sha256": "cb2a7814642fff934520e0c2efe50ba27af7819057abd842cc29d7d5eb2a2139"
+    },
+    {
+      "path": "legionlab/sources/__init__.py",
+      "bytes": 86,
+      "sha256": "33b3d172d5e34cbc9a486f9c5ee1ed4e71846ccc9e8b80dac2eed308dd0bd9fd"
+    },
+    {
+      "path": "legionlab/sources/admin.py",
+      "bytes": 1196,
+      "sha256": "a6cc258dc9f17d1e88b2d09cb410207cee118077b933c1738bbd96c72461cff9"
+    },
+    {
+      "path": "legionlab/sources/cli.py",
+      "bytes": 6922,
+      "sha256": "1fb804a4cbb8899635e14447dd971a0eb03478b3dc386d8fabc11123c08d5519"
+    },
+    {
+      "path": "legionlab/sources/conf.py",
+      "bytes": 634,
+      "sha256": "4cd4163e1fc799c5a5d92727a0a9999cffed429d9e5e9e6cd3321f65cb7662e0"
+    },
+    {
+      "path": "legionlab/sources/custom.py",
+      "bytes": 11777,
+      "sha256": "f6209429608644ca46395c31f1b41f60f85f21723aa997d12a5813efc3a44b17"
+    },
+    {
+      "path": "legionlab/sources/deployment.py",
+      "bytes": 4823,
+      "sha256": "81f2edb61c99bf02c49f3154cdd80c8ed28781b5652ef494d3a70bf0c82e87e0"
+    },
+    {
+      "path": "legionlab/sources/factory.py",
+      "bytes": 525,
+      "sha256": "efb47a7e033a24d626de5f90bc38d3103b2b4cf5b176b2fd07539c46e7de6c35"
+    },
+    {
+      "path": "legionlab/sources/manager.py",
+      "bytes": 5336,
+      "sha256": "d0fbd3263887326ad1fb5b9fcce5b5a832464628facb65844d0631473c412dc2"
+    },
+    {
+      "path": "legionlab/sources/packages.py",
+      "bytes": 8373,
+      "sha256": "ebb34bdb2a2d8e2c7da9dec709f6fdc2f2968b9a15d34fea4533f5ec1f85b927"
+    },
+    {
+      "path": "legionlab/sources/qualification.py",
+      "bytes": 9399,
+      "sha256": "09343ecbdc7c0040b5da7cb0e2706ee53f5de5172666718747b02f5d4dde4c11"
+    },
+    {
+      "path": "legionlab/sources/redaction.py",
+      "bytes": 773,
+      "sha256": "210dafe4ba31429f174a42e1a36757e66a61265d296b3e73e9d262feab4e277b"
+    },
+    {
+      "path": "legionlab/sources/registry.py",
+      "bytes": 3292,
+      "sha256": "dcb5d418c2c442e38fe022eced1706fb6b6e7ff49eda22a3364aef30a9557d20"
+    },
+    {
+      "path": "legionlab/sources/renderers.py",
+      "bytes": 15727,
+      "sha256": "cd82e5fe9f9b10d59a1b3b001aca125ec422038dd9736f4759270dacb1307a07"
+    },
+    {
+      "path": "legionlab/sources/reporting.py",
+      "bytes": 3586,
+      "sha256": "c184560a02e56ad4b16db1153b8f51d1af1f8aec7e1f7c04100133f758916ea9"
+    },
+    {
+      "path": "legionlab/sources/transport.py",
+      "bytes": 4205,
+      "sha256": "ad90a3dfa43601afdb0bb48348210d821e0ee692081764a2f906b330ba437a3a"
+    },
+    {
+      "path": "legionlab/tls.py",
+      "bytes": 1765,
+      "sha256": "806fcc0e6a9aa76ee36018d159f2ec39f47aafdc3b59ee9a17c830227fba5d83"
+    },
+    {
+      "path": "legionlab/transport.py",
+      "bytes": 5065,
+      "sha256": "65dd5b768f79154f7e78670eaeb73f59ddf26436a514c05d5df252300120b207"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 474,
+      "sha256": "2c2833fb77e9c1e543c2c393e90fd8b4016156c97f38dac00eb408961e8e09d4"
+    },
+    {
+      "path": "registry/environment-sources.v1.json",
+      "bytes": 6414,
+      "sha256": "9693b7f745d3ccad90d0a6547411a3fe1f490a4363cd34c22978e28bbb00d3da"
+    },
+    {
+      "path": "registry/environment-sources.v2.json",
+      "bytes": 27344,
+      "sha256": "016aeb47e441d48c1412546a9ec62117d2467c9e7c8b4315b411f5d946246370"
+    },
+    {
+      "path": "registry/fictional.v1.json",
+      "bytes": 85554,
+      "sha256": "cb3026c6d3db4bd63f5fef50900d2c0a45cd10060eb30a565b496e82dfe42553"
+    },
+    {
+      "path": "registry/real.v1.json",
+      "bytes": 1449755,
+      "sha256": "1e36bee34bf69d1d43a919c3086f6ac1dd1269ca7c822895c8e56a16792c8779"
+    },
+    {
+      "path": "schemas/CONSUMER_ENVIRONMENT_V1.schema.json",
+      "bytes": 1188,
+      "sha256": "e2bba6d3dbb570609a449292482b61ee10b455c22cc53f6426bb864f2780e145"
+    },
+    {
+      "path": "schemas/ENVIRONMENT_DEFINITION_V2.schema.json",
+      "bytes": 1150,
+      "sha256": "82dc855d1a25cc63f71a041af2b81691e47f8bfcdfe9c7de67817cc1edc67853"
+    },
+    {
+      "path": "schemas/ENVIRONMENT_V1.schema.json",
+      "bytes": 1153,
+      "sha256": "d24a8a683d126cc523d963cf5d29beb39b46621c93d84b6679202353b11d5640"
+    },
+    {
+      "path": "schemas/LOCAL_ADAPTER_V1.schema.json",
+      "bytes": 1829,
+      "sha256": "105c40f0da9e960ec45ee9abd3dab712bb45114cd0ed3961b45e1ad53360848c"
+    },
+    {
+      "path": "schemas/SOURCE_PROFILE_V1.schema.json",
+      "bytes": 1597,
+      "sha256": "e22b1202a8b7a7565f75a40201f941dd1f1cf551f465a7a61aacc15db0272641"
+    },
+    {
+      "path": "tests/test_admission.py",
+      "bytes": 5679,
+      "sha256": "c67e575daab4ad408a675ac4e4731294d0d2b26caa2d8702aa4804f69228f19f"
+    },
+    {
+      "path": "tests/test_composition.py",
+      "bytes": 11734,
+      "sha256": "64cc52dfd5a982989f063b820a78ea8315b1455053a2395c7d284509cec3e935"
+    },
+    {
+      "path": "tests/test_factory.py",
+      "bytes": 6904,
+      "sha256": "a68d2822b2fb10fe77869f0b0a9daf88698fa188ecfa564d6d0e55df90511708"
+    },
+    {
+      "path": "tests/test_factory_reliability.py",
+      "bytes": 13746,
+      "sha256": "f137618464ffb534278e522e30fc688569f3221b66794af2954569dd92140026"
+    },
+    {
+      "path": "tests/test_lab.py",
+      "bytes": 14632,
+      "sha256": "932ba5d5ec39fb512a99bf345fa5a71936b84aeeda6fa4c34f40de221be29c37"
+    },
+    {
+      "path": "tests/test_persistent.py",
+      "bytes": 5758,
+      "sha256": "7e05addf97a524a9ab8429e6077eb6d0fc8e1f3c83c9a521da5c570db3b817f9"
+    },
+    {
+      "path": "tests/test_sources.py",
+      "bytes": 10638,
+      "sha256": "192720d35575bd4281cc95bcbe4076a92571112ae0aad533c3b15c57d8057238"
+    }
+  ]
+}

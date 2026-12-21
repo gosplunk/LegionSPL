@@ -20,9 +20,12 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
+import urllib.request
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+from retrieval_eligibility import inference_record_eligible
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DOMAIN_INDEX_PATH_DEFAULT = PROJECT_ROOT / "artifacts" / "spl_rag" / "domain_embedding_index.json"
@@ -38,7 +41,7 @@ def domain_embedding_enabled() -> bool:
 
 
 @lru_cache(maxsize=1)
-def _load_domain_index_cached(path_str: str) -> dict[str, Any]:
+def _load_domain_index_cached(path_str: str, revision: tuple[int, ...]) -> dict[str, Any]:
     idx_path = Path(path_str)
     if not idx_path.is_file():
         return {"documents": []}
@@ -51,13 +54,18 @@ def _load_domain_index_cached(path_str: str) -> dict[str, Any]:
 
 def load_domain_index(*, path: str | Path | None = None) -> dict[str, Any]:
     idx_path = Path(path) if path else domain_index_path()
-    return _load_domain_index_cached(str(idx_path))
+    try:
+        status = idx_path.stat()
+    except OSError:
+        return {"documents": []}
+    return _load_domain_index_cached(str(idx_path), (status.st_dev, status.st_ino, status.st_mtime_ns,
+                                                    status.st_ctime_ns, status.st_size))
 
 
 def domain_index_available(*, path: str | Path | None = None) -> bool:
     data = load_domain_index(path=path)
     docs = data.get("documents", [])
-    return isinstance(docs, list) and len(docs) > 0
+    return isinstance(docs, list) and any(inference_record_eligible(doc) and doc.get("embedding") for doc in docs)
 
 
 def _sourcetype_semantic_text(sourcetype: str, semantics: dict[str, Any]) -> str:
@@ -87,14 +95,19 @@ def build_domain_documents(profile: dict[str, Any]) -> list[dict[str, Any]]:
     if not isinstance(indexes, list):
         return docs
     for row in indexes:
-        if not isinstance(row, dict):
+        if not inference_record_eligible(row):
             continue
         idx = str(row.get("index", "")).strip()
-        sourcetypes = [str(st).strip() for st in row.get("sourcetypes", []) if str(st).strip()]
+        sourcetypes = row.get("sourcetypes", [])
+        if not isinstance(sourcetypes, list):
+            continue
+        sourcetypes = [st.strip() for st in sourcetypes if isinstance(st, str) and st.strip()]
         if not idx or not sourcetypes:
             continue
         for st in sourcetypes:
-            key = (idx.lower(), st.lower())
+            if not inference_record_eligible(semantics.get(st, {})):
+                continue
+            key = (idx, st)
             if key in seen:
                 continue
             seen.add(key)
@@ -109,6 +122,33 @@ def build_domain_documents(profile: dict[str, Any]) -> list[dict[str, Any]]:
                 }
             )
     return docs
+
+
+def observed_model_digest(model: str, *, endpoint: str | None = None) -> str | None:
+    """Identify the exact installed tag on the same Ollama endpoint as embed_texts."""
+    from spl_embedding_rag import embedding_endpoint
+
+    base = embedding_endpoint() if endpoint is None else endpoint
+    if not base:
+        return None
+
+    wanted = model if ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
+    try:
+        with urllib.request.urlopen(f"{base}/api/tags", timeout=2.0) as response:
+            rows = json.load(response).get("models", [])
+        for row in rows:
+            if row.get("name") == wanted:
+                digest = str(row.get("digest", "")).removeprefix("sha256:").lower()
+                return digest if re.fullmatch(r"[0-9a-f]{64}", digest) else None
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    return None
+
+
+def valid_embedding(vector: Any) -> bool:
+    return (isinstance(vector, list) and bool(vector)
+            and all(type(value) in (int, float) and math.isfinite(value) for value in vector)
+            and any(vector))
 
 
 def _cosine(a: list[float], b: list[float]) -> float:
@@ -127,6 +167,7 @@ def retrieve_domain_scores(
     *,
     query_hint: str = "",
     path: str | Path | None = None,
+    profile: dict[str, Any] | None = None,
 ) -> dict[str, float]:
     """Return a `{"index::sourcetype": cosine_score}` map for `question`.
 
@@ -143,15 +184,29 @@ def retrieve_domain_scores(
     docs = data.get("documents", [])
     if not isinstance(docs, list) or not docs:
         return {}
+    docs = [doc for doc in docs if inference_record_eligible(doc) and valid_embedding(doc.get("embedding"))]
+    if profile is not None:
+        # Preserve the request-scoped population and current description before collapsing scores.
+        current = {(d["index"], d["sourcetype"]): d["text"] for d in build_domain_documents(profile)}
+        docs = [d for d in docs if (d.get("index"), d.get("sourcetype")) in current
+                and d.get("text") == current[(d["index"], d["sourcetype"])]]
+    if not docs:
+        return {}
     model = str(data.get("model", "nomic-embed-text"))
+    from spl_embedding_rag import embedding_endpoint
+
+    endpoint = embedding_endpoint()
+    digest = data.get("model_digest")
+    if digest and observed_model_digest(model, endpoint=endpoint) != digest:
+        return {}
     query_text = f"{question} {query_hint}".strip() if query_hint else question
     try:
         from spl_embedding_rag import embed_query
 
-        query_vec = embed_query(query_text, model=model)
+        query_vec = embed_query(query_text, model=model, endpoint=endpoint)
     except Exception:
         return {}
-    if not query_vec:
+    if not valid_embedding(query_vec):
         return {}
     scores: dict[str, float] = {}
     for doc in docs:

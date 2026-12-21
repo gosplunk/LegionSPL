@@ -157,21 +157,48 @@ def cards_for_question(
     if cards is None and _question_is_internal_platform(question):
         internal_rows = load_internal_cards()
         if internal_rows:
-            by_st = {str(r.get("sourcetype", "")).lower(): r for r in rows if isinstance(r, dict)}
+            by_st = {str(r.get("sourcetype", "")): r for r in rows if isinstance(r, dict)}
             for row in internal_rows:
-                st_key = str(row.get("sourcetype", "")).lower()
+                st_key = str(row.get("sourcetype", ""))
                 if st_key:
                     by_st[st_key] = row
             rows = list(by_st.values())
     if cards is None and _question_is_linux_dataset(question):
         linux_rows = load_linux_cards()
         if linux_rows:
-            by_st = {str(r.get("sourcetype", "")).lower(): r for r in rows if isinstance(r, dict)}
+            by_st = {str(r.get("sourcetype", "")): r for r in rows if isinstance(r, dict)}
             for row in linux_rows:
-                st_key = str(row.get("sourcetype", "")).lower()
+                st_key = str(row.get("sourcetype", ""))
                 if st_key:
                     by_st[st_key] = row
             rows = list(by_st.values())
+    if not rows:
+        return []
+    from copy import deepcopy
+    from question_intelligence import extract_explicit_dataset_locks
+    from retrieval_eligibility import inference_record_eligible
+    locks = extract_explicit_dataset_locks(question)
+
+    def matches(value, patterns):
+        return not patterns or any(re.fullmatch(re.escape(pattern).replace(r"\*", ".*"), str(value))
+                                   for pattern in patterns)
+
+    selected_rows = []
+    for source in rows:
+        if not inference_record_eligible(source) or not matches(source.get("sourcetype", ""), locks["sourcetypes"]):
+            continue
+        row = deepcopy(source)
+        if locks["indexes"]:
+            row["indexes"] = [name for name in row.get("indexes", []) if matches(name, locks["indexes"])]
+            if not row["indexes"]:
+                continue
+        fragment = str(row.get("gold_query_fragment", ""))
+        from document_example_scope import document_example_scope_compatible
+        if fragment and not document_example_scope_compatible(question, fragment):
+            # Preserve field facts; omit the entire incompatible example.
+            row.pop("gold_query_fragment", None)
+        selected_rows.append(row)
+    rows = selected_rows
     if not rows:
         return []
     intent_name = intent.strip() or map_question_to_template(question).intent
@@ -182,11 +209,8 @@ def cards_for_question(
         if score <= 0 and chosen:
             break
         if score <= 0 and not chosen:
-            # fallback: first card matching template intent indexes
-            mapped = map_question_to_template(question)
-            if mapped.intent == intent_name:
-                chosen.append(row)
-                break
+            # A zero lexical/domain score is not evidence.  Returning the first
+            # persisted card injected unrelated customer context into prompts.
             continue
         chosen.append(row)
         if len(chosen) >= max(1, max_cards):
@@ -207,12 +231,13 @@ def format_cards_context(cards: list[dict[str, Any]], *, max_chars: int = 900) -
         fragment = str(card.get("gold_query_fragment", "")).strip()
         anti = card.get("anti_patterns", [])
         anti_text = "; ".join(str(a) for a in anti[:3]) if isinstance(anti, list) else ""
-        lines.append(
-            f"- sourcetype={st} indexes=[{idx_text}] top_fields=[{field_text}] "
-            f"fragment={fragment[:180]} anti={anti_text}"
-        )
-    text = "\n".join(lines)
-    return text[:max_chars] if len(text) > max_chars else text
+        lines.append(f"- sourcetype={st} indexes=[{idx_text}] top_fields=[{field_text}]")
+        if fragment:
+            lines.append("query_fragment:\n```spl\n" + fragment + "\n```")
+        if anti_text:
+            lines.append(f"anti={anti_text}")
+    from spl_context_units import bounded_context_units
+    return bounded_context_units("\n".join(lines), max_chars)
 
 
 def semantic_for_sourcetype(sourcetype: str) -> dict[str, Any]:

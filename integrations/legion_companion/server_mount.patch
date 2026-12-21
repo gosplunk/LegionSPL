@@ -1,0 +1,26 @@
+--- a/scripts/web_ui_server.py
++++ b/scripts/web_ui_server.py
+@@ -29857,6 +29857,11 @@
+             _release_ollama_vram_after_run(cookie_header=self.headers.get("Cookie", ""))
+ 
+     def do_GET(self) -> None:  # noqa: N802
++        # Optional companion routes have their own object authorization boundary.
++        if getattr(self.server, "companion_endpoint", None) is not None:
++            from integrations.legion_companion.mount import handle as companion_handle
++            if companion_handle(self, "GET"):
++                return
+         parsed = urlparse(self.path)
+         asset_name = (parsed.path.removeprefix("/brand/") if parsed.path.startswith("/brand/") else parsed.path.removeprefix("/assets/legion/") if parsed.path.startswith("/assets/legion/") else "")
+         if parsed.path in {"/favicon.ico", "/favicon.svg"}:
+@@ -30150,6 +30155,11 @@
+ 
+     @_investigation_http_lifetime
+     def do_POST(self) -> None:  # noqa: N802
++        # Optional companion routes have their own object authorization boundary.
++        if getattr(self.server, "companion_endpoint", None) is not None:
++            from integrations.legion_companion.mount import handle as companion_handle
++            if companion_handle(self, "POST"):
++                return
+         parsed = urlparse(self.path)
+         if parsed.path == "/login":
+             self._handle_login_post()

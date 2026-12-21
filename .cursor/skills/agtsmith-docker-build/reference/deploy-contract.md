@@ -78,3 +78,29 @@ Optional case DB overrides: `AGTSMITH_CASE_DB_*` (see `docker-compose.deploy.yml
 
 Host `.venv` + `make check` validates templates, policy, and unit tests **before or after**
 image build. It does not replace the Docker sidecar for UI or live MCP validation.
+
+## Bounded local storage
+
+Successful verified deployment (including HTTP readiness) removes only old,
+single-tagged agtsmith-ui-deploy images: preserve every image referenced by any
+container, including stopped containers, plus two newest unused rollback images.
+The just-built image is protected too. Foreign/multiple tags and their legacy
+parent-image chains are protected, so a separate fixture cannot lose its base.
+Removal uses immutable IDs without force; references/tags are rechecked per image.
+All cooperating worktrees serialize build/deploy/cleanup using a common Git lock.
+`python3 scripts/docker_deploy.py cleanup` prints a read-only plan; add `--apply`
+to execute. No container/volume pruning or backup copy is involved.
+
+Unused shared default-builder cache is reduced to a4GB retention target using
+Docker's own protection for active cache records. This can evict another build's
+unused cache, causing recompilation; it does not remove runtime data or models.
+There is no daemon restart or background cleanup service.
+
+The deploy image has separate stable resource and changing code layers. Historical
+docs/migration, generated training-control/studio reports and tests are excluded;
+current operator docs/screenshots, assets, model-lab schemas and runtime modules
+remain. Source and build identity verification are unchanged.
+
+Use `.cursor/skills/agtsmith-docker-build/scripts/deploy.sh --ui-only` for a storage
+maintenance deployment that must preserve worker containers. It replaces only the
+UI with --no-deps. The normal full-stack deployment remains available.

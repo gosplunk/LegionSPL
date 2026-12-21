@@ -2,7 +2,7 @@
 
 Thanks for taking a look.
 
-A.G.E.N.T. Smith is trying to solve a pretty specific problem: help analysts write and review better SPL without giving up the safety and traceability you would want around a real investigation workflow. That means good contributions tend to improve one of four things:
+Legion is trying to solve a pretty specific problem: help analysts write and review better SPL without giving up the safety and traceability you would want around a real investigation workflow. That means good contributions tend to improve one of four things:
 - query quality
 - guardrails and validation
 - workflow clarity

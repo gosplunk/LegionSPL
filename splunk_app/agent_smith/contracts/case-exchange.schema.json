@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:legion:case-exchange:1.0",
+  "title": "Legion immutable publication",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "legion.case-exchange/1.0"
+    },
+    "operation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "expected_parent": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "workspace_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "origin_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "schema_version": {
+          "const": "legion.case/1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "parent_revision": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "original_question": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "owner": {
+          "type": "object",
+          "properties": {
+            "issuer": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "issuer",
+            "subject"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "enum": [
+            "open",
+            "in_progress",
+            "closed"
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "required": [
+            "connection_id",
+            "sources",
+            "earliest",
+            "latest",
+            "time_basis"
+          ],
+          "properties": {
+            "connection_id": {
+              "type": "string"
+            },
+            "sources": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object"
+              }
+            },
+            "earliest": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "latest": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "time_basis": {
+              "enum": [
+                "absolute",
+                "not_recorded"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "entities": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object"
+          }
+        },
+        "brief": {
+          "type": "string",
+          "maxLength": 32768
+        },
+        "open_questions": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_ids": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_node_ids": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "workspace_id",
+        "origin_instance_id",
+        "case_id",
+        "schema_version",
+        "revision",
+        "parent_revision",
+        "title",
+        "original_question",
+        "owner",
+        "status",
+        "scope",
+        "entities",
+        "brief",
+        "open_questions",
+        "evidence_ids",
+        "source_node_ids",
+        "created_at",
+        "updated_at",
+        "expires_at"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "schema_version": {
+            "const": "legion.evidence/1.0"
+          },
+          "evidence_id": {
+            "type": "string"
+          },
+          "case_id": {
+            "type": "string"
+          },
+          "records": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "record_id",
+                "ordinal"
+              ],
+              "properties": {
+                "record_id": {
+                  "type": "string"
+                },
+                "ordinal": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "fields": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "executed_search": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "schema_version",
+          "evidence_id",
+          "case_id"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "history": {
+      "type": "array",
+      "maxItems": 1000
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "owner": {
+          "type": "string"
+        },
+        "sharing_policy_id": {
+          "type": "string"
+        },
+        "readers": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string"
+          }
+        },
+        "annotators": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string"
+          }
+        },
+        "executors": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string"
+          }
+        },
+        "retention_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        }
+      },
+      "required": [
+        "owner",
+        "sharing_policy_id",
+        "readers",
+        "annotators",
+        "executors",
+        "retention_days"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "operation_id",
+    "expected_parent",
+    "manifest",
+    "evidence",
+    "history",
+    "policy"
+  ],
+  "additionalProperties": false,
+  "description": "UTF-8 I-JSON; 1 MiB publication. Semantic byte limits, time order, policy audience, contiguous parent/references and RFC 8785 digests are enforced by contracts.py."
+}

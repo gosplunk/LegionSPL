@@ -1,0 +1,197 @@
+[
+  {
+    "id": "fresh_cloud_region_operation_cardinality",
+    "question": "Using only index=botsv3, sourcetype=\"aws:cloudtrail\", count distinct API operation names grouped by AWS region. Return exactly these columns: awsRegion operations. Use the absolute time window from 2018-08-20 00:00:00 UTC to 2018-08-21 00:00:00 UTC.",
+    "reference_query": "search index=botsv3 sourcetype=\"aws:cloudtrail\" | stats dc(eventName) as operations by awsRegion",
+    "negative_query": "search index=botsv3 sourcetype=\"aws:cloudtrail\" | stats count as operations by awsRegion",
+    "equivalent_query": "index=botsv3 sourcetype=\"aws:cloudtrail\" | stats dc(eventName) as operations by awsRegion",
+    "earliest_time": "1534723200",
+    "latest_time": "1534809600",
+    "row_limit": 100,
+    "fields": [
+      "_time",
+      "eventSource",
+      "eventName",
+      "awsRegion",
+      "userIdentity.arn",
+      "userIdentity.type",
+      "_raw"
+    ]
+  },
+  {
+    "id": "fresh_cloud_identity_nonservice_nonkms",
+    "question": "Using only index=botsv3, sourcetype=\"aws:cloudtrail\", count events where userIdentity.type is not AWSService and eventSource is not kms.amazonaws.com, grouped by userIdentity.type. Rename the output group to identity_type. Return exactly these columns: identity_type count. Use the absolute time window from 2018-08-20 00:00:00 UTC to 2018-08-21 00:00:00 UTC.",
+    "reference_query": "search index=botsv3 sourcetype=\"aws:cloudtrail\" userIdentity.type!=\"AWSService\" eventSource!=\"kms.amazonaws.com\" | stats count by userIdentity.type | rename userIdentity.type as identity_type",
+    "negative_query": "search index=botsv3 sourcetype=\"aws:cloudtrail\" userIdentity.type!=\"AWSService\" | stats count by userIdentity.type | rename userIdentity.type as identity_type",
+    "equivalent_query": "index=botsv3 sourcetype=\"aws:cloudtrail\" userIdentity.type!=\"AWSService\" eventSource!=\"kms.amazonaws.com\" | stats count by userIdentity.type | rename userIdentity.type as identity_type",
+    "earliest_time": "1534723200",
+    "latest_time": "1534809600",
+    "row_limit": 100,
+    "fields": [
+      "_time",
+      "eventSource",
+      "eventName",
+      "awsRegion",
+      "userIdentity.arn",
+      "userIdentity.type",
+      "_raw"
+    ]
+  },
+  {
+    "id": "fresh_cloud_json_identity_region",
+    "question": "Using only index=botsv3, sourcetype=\"aws:cloudtrail\", extract userIdentity.type from the raw CloudTrail JSON into identity_kind and count events grouped by identity_kind and AWS region. Return exactly these columns: identity_kind awsRegion count. Use the absolute time window from 2018-08-20 00:00:00 UTC to 2018-08-21 00:00:00 UTC.",
+    "reference_query": "search index=botsv3 sourcetype=\"aws:cloudtrail\" | spath path=userIdentity.type output=identity_kind | stats count by identity_kind awsRegion",
+    "negative_query": "search index=botsv3 sourcetype=\"aws:cloudtrail\" | spath path=userIdentity.type output=identity_kind | stats count by identity_kind",
+    "equivalent_query": "index=botsv3 sourcetype=\"aws:cloudtrail\" | spath path=userIdentity.type output=identity_kind | stats count by identity_kind awsRegion",
+    "earliest_time": "1534723200",
+    "latest_time": "1534809600",
+    "row_limit": 100,
+    "fields": [
+      "_time",
+      "eventSource",
+      "eventName",
+      "awsRegion",
+      "userIdentity.arn",
+      "userIdentity.type",
+      "_raw"
+    ]
+  },
+  {
+    "id": "fresh_cloud_rarest_operations_principals",
+    "question": "Using only index=botsv3, sourcetype=\"aws:cloudtrail\", rank the four API operation names with the fewest distinct principal ARNs. Group by eventName, order principals ascending, then eventName alphabetically ascending. Count distinct userIdentity.arn values, not events. Return exactly these columns: eventName principals. Use the absolute time window from 2018-08-20 00:00:00 UTC to 2018-08-21 00:00:00 UTC.",
+    "reference_query": "search index=botsv3 sourcetype=\"aws:cloudtrail\" | stats dc(userIdentity.arn) as principals by eventName | sort 0 +principals +eventName | head 4",
+    "negative_query": "search index=botsv3 sourcetype=\"aws:cloudtrail\" | stats count as principals by eventName | sort 0 +principals +eventName | head 4",
+    "equivalent_query": "index=botsv3 sourcetype=\"aws:cloudtrail\" | stats dc(userIdentity.arn) as principals by eventName | sort 0 +principals +eventName | head 4",
+    "earliest_time": "1534723200",
+    "latest_time": "1534809600",
+    "row_limit": 100,
+    "fields": [
+      "_time",
+      "eventSource",
+      "eventName",
+      "awsRegion",
+      "userIdentity.arn",
+      "userIdentity.type",
+      "_raw"
+    ]
+  },
+  {
+    "id": "fresh_cloud_sixhour_operations",
+    "question": "Using only index=botsv3, sourcetype=\"aws:cloudtrail\", count distinct API operation names in occupied six-hour UTC-midnight-aligned buckets. Report bucket timestamps as epoch numbers. Return exactly these columns: bucket_epoch operations. Use the absolute time window from 2018-08-20 00:00:00 UTC to 2018-08-21 00:00:00 UTC.",
+    "reference_query": "search index=botsv3 sourcetype=\"aws:cloudtrail\" | eval bucket_epoch=floor(_time/21600)*21600 | stats dc(eventName) as operations by bucket_epoch",
+    "negative_query": "search index=botsv3 sourcetype=\"aws:cloudtrail\" | eval bucket_epoch=floor(_time/21600)*21600 | stats count as operations by bucket_epoch",
+    "equivalent_query": "index=botsv3 sourcetype=\"aws:cloudtrail\" | eval bucket_epoch=floor(_time/21600)*21600 | stats dc(eventName) as operations by bucket_epoch",
+    "earliest_time": "1534723200",
+    "latest_time": "1534809600",
+    "row_limit": 100,
+    "fields": [
+      "_time",
+      "eventSource",
+      "eventName",
+      "awsRegion",
+      "userIdentity.arn",
+      "userIdentity.type",
+      "_raw"
+    ]
+  },
+  {
+    "id": "fresh_network_distinct_destination_by_protocol",
+    "question": "Using only index=windows_sysmon, sourcetype=\"XmlWinEventLog\", for EventCode 3, count distinct destination IP values grouped by Protocol. Return exactly these columns: Protocol destinations. Use the absolute time window from 2026-09-28 14:00:00 UTC to 2026-09-29 14:00:00 UTC.",
+    "reference_query": "search index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=3 | stats dc(DestinationIp) as destinations by Protocol",
+    "negative_query": "search index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=3 | stats count as destinations by Protocol",
+    "equivalent_query": "index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=3 | stats dc(DestinationIp) as destinations by Protocol",
+    "earliest_time": "1790604000",
+    "latest_time": "1790690400",
+    "row_limit": 100,
+    "fields": [
+      "_time",
+      "EventCode",
+      "Image",
+      "QueryName",
+      "Protocol",
+      "DestinationPort",
+      "SourceIp",
+      "DestinationIp"
+    ]
+  },
+  {
+    "id": "fresh_network_webports_present_source",
+    "question": "Using only index=windows_sysmon, sourcetype=\"XmlWinEventLog\", count EventCode 3 records whose DestinationPort is 80 or 443 and whose SourceIp is present and nonempty, grouped by DestinationPort. Exclude all other ports and EventCodes. Return exactly these columns: DestinationPort count. Use the absolute time window from 2026-09-28 14:00:00 UTC to 2026-09-29 14:00:00 UTC.",
+    "reference_query": "search index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=3 DestinationPort IN (80,443) SourceIp=* SourceIp!=\"\" | stats count by DestinationPort",
+    "negative_query": "search index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=3 DestinationPort IN (80,443) SourceIp=* SourceIp!=\"\" | stats dc(SourceIp) as count by DestinationPort",
+    "equivalent_query": "index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=3 DestinationPort IN (80,443) SourceIp=* SourceIp!=\"\" | stats count by DestinationPort",
+    "earliest_time": "1790604000",
+    "latest_time": "1790690400",
+    "row_limit": 100,
+    "fields": [
+      "_time",
+      "EventCode",
+      "Image",
+      "QueryName",
+      "Protocol",
+      "DestinationPort",
+      "SourceIp",
+      "DestinationIp"
+    ]
+  },
+  {
+    "id": "fresh_dns_first_label_length",
+    "question": "Using only index=windows_sysmon, sourcetype=\"XmlWinEventLog\", for EventCode 22 with present nonempty QueryName, split on the literal dot, measure the string length of the first element, and count events by first_label_length. Do not count DNS labels. Return exactly these columns: first_label_length count. Use the absolute time window from 2026-09-28 14:00:00 UTC to 2026-09-29 14:00:00 UTC.",
+    "reference_query": "search index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=22 QueryName=* QueryName!=\"\" | eval first_label_length=len(mvindex(split(QueryName,\".\"),0)) | stats count by first_label_length",
+    "negative_query": "search index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=22 QueryName=* QueryName!=\"\" | eval first_label_length=mvcount(split(QueryName,\".\")) | stats count by first_label_length",
+    "equivalent_query": "index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=22 QueryName=* QueryName!=\"\" | eval first_label_length=len(mvindex(split(QueryName,\".\"),0)) | stats count by first_label_length",
+    "earliest_time": "1790604000",
+    "latest_time": "1790690400",
+    "row_limit": 100,
+    "fields": [
+      "_time",
+      "EventCode",
+      "Image",
+      "QueryName",
+      "Protocol",
+      "DestinationPort",
+      "SourceIp",
+      "DestinationIp"
+    ]
+  },
+  {
+    "id": "fresh_network_top_protocol_ports_sources",
+    "question": "Using only index=windows_sysmon, sourcetype=\"XmlWinEventLog\", for EventCode 3, rank the six (Protocol, DestinationPort) pairs with the most distinct SourceIp values. Order sources descending, then Protocol alphabetically ascending, then DestinationPort numerically ascending. Return exactly these columns: Protocol DestinationPort sources. Use the absolute time window from 2026-09-28 14:00:00 UTC to 2026-09-29 14:00:00 UTC.",
+    "reference_query": "search index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=3 | stats dc(SourceIp) as sources by Protocol DestinationPort | sort 0 -sources +Protocol +num(DestinationPort) | head 6",
+    "negative_query": "search index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=3 | stats count as sources by Protocol DestinationPort | sort 0 -sources +Protocol +num(DestinationPort) | head 6",
+    "equivalent_query": "index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=3 | stats dc(SourceIp) as sources by Protocol DestinationPort | sort 0 -sources +Protocol +num(DestinationPort) | head 6",
+    "earliest_time": "1790604000",
+    "latest_time": "1790690400",
+    "row_limit": 100,
+    "fields": [
+      "_time",
+      "EventCode",
+      "Image",
+      "QueryName",
+      "Protocol",
+      "DestinationPort",
+      "SourceIp",
+      "DestinationIp"
+    ]
+  },
+  {
+    "id": "fresh_network_hourly_protocol",
+    "question": "Using only index=windows_sysmon, sourcetype=\"XmlWinEventLog\", for EventCode 3, count events by Protocol and occupied one-hour UTC-midnight-aligned bucket. Report bucket timestamps as epoch numbers. Return exactly these columns: bucket_epoch Protocol count. Use the absolute time window from 2026-09-28 14:00:00 UTC to 2026-09-29 14:00:00 UTC.",
+    "reference_query": "search index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=3 | eval bucket_epoch=floor(_time/3600)*3600 | stats count by bucket_epoch Protocol",
+    "negative_query": "search index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=3 | eval bucket_epoch=floor(_time/7200)*7200 | stats count by bucket_epoch Protocol",
+    "equivalent_query": "index=windows_sysmon sourcetype=\"XmlWinEventLog\" EventCode=3 | eval bucket_epoch=floor(_time/3600)*3600 | stats count by bucket_epoch Protocol",
+    "earliest_time": "1790604000",
+    "latest_time": "1790690400",
+    "row_limit": 100,
+    "fields": [
+      "_time",
+      "EventCode",
+      "Image",
+      "QueryName",
+      "Protocol",
+      "DestinationPort",
+      "SourceIp",
+      "DestinationIp"
+    ]
+  }
+]

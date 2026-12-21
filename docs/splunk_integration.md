@@ -383,3 +383,21 @@ Lab validation:
 - Lab is educational and isolated.
 - Credentials/tokens used for examples are temporary and lab-only.
 - All examples must be clearly labeled as not production-safe.
+
+## Calendar-relative search authority
+
+- `today` is dispatched as `earliest_time=@d`, `latest_time=now`.
+- `yesterday` is dispatched as `earliest_time=-1d@d`, `latest_time=@d`.
+- Splunk resolves these native calendar modifiers in the timezone of the MCP
+  bearer-token principal that actually executes the search. The default lab
+  token provisioning user is `mcp`, but the active credential is authoritative.
+- Legion does not calculate these boundaries in the controller, browser,
+  Ollama host, or an assumed UTC timezone. This preserves Splunk-native DST
+  behavior, including 23-hour and 25-hour calendar days.
+- The local Legion UI/operator identity is not forwarded as the Splunk
+  search identity. If a human operator and the MCP principal use different
+  timezones, `today` and `yesterday` follow the MCP principal. The UI time-window
+  tooltip makes this provenance explicit.
+- No extra profile/timezone lookup or timezone cache is required. This keeps
+  calendar-relative searches deterministic and compatible with offline tests
+  and air-gapped deployments.

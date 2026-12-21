@@ -14,18 +14,22 @@ targets:
     skip_if_unreachable: true
   - id: investigation
     url: http://127.0.0.1:8787/
+    auth: agtsmith
     wait_ms: 2000
     skip_if_unreachable: true
   - id: architecture
     url: http://127.0.0.1:8787/architecture
+    auth: agtsmith
     wait_ms: 2000
     skip_if_unreachable: true
   - id: data-domains
     url: http://127.0.0.1:8787/environment
+    auth: agtsmith
     wait_ms: 2000
     skip_if_unreachable: true
   - id: learning
     url: http://127.0.0.1:8787/learning
+    auth: agtsmith
     wait_ms: 2000
     skip_if_unreachable: true
   - id: splunk-home

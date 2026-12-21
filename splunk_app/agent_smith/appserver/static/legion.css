@@ -1,0 +1,53 @@
+/* Scoped to Legion's native dashboard; other Splunk apps retain their styling. */
+.legion-native {
+  color: #e8f0f7;
+  background: #0b1016;
+  border: 1px solid #34495c;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.legion-native-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 20px;
+  background: #141d27;
+  border-bottom: 1px solid #34495c;
+}
+.legion-native-wordmark {
+  display: block;
+  width: 180px;
+  height: 40px;
+  object-fit: contain;
+}
+.legion-native-description { color: #e8f0f7; font-family: system-ui, sans-serif; }
+.legion-native-description p { color: #a6b6c7; margin: 4px 0 0; }
+.legion-native-launch { margin-left: auto; font-family: system-ui, sans-serif; }
+.legion-native-launch p { color: #a6b6c7; margin: 6px 0 0; font-size: 12px; }
+.legion-native .legion-native-console-link {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1px solid #49d9f9;
+  border-radius: 5px;
+  background: #49d9f9;
+  color: #0b1016;
+  font-weight: 600;
+  text-decoration: none;
+}
+.legion-native .legion-native-console-link:hover { background: #8be9fc; color: #0b1016; }
+.legion-native .legion-native-console-link:focus-visible { outline: 3px solid #438cff; outline-offset: 3px; }
+.legion-native-connection-note { color: #a6b6c7; margin: 0; padding: 20px; font-family: system-ui, sans-serif; }
+.legion-native .agtsmith-frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 210px);
+  min-height: 580px;
+  border: 0;
+  background: #0b1016;
+}
+@media (max-width: 600px) {
+  .legion-native-header { gap: 12px; padding: 12px; }
+  .legion-native-launch { margin-left: 0; }
+  .legion-native .agtsmith-frame { height: calc(100vh - 230px); }
+}

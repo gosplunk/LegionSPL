@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Inkling model pictogram</title>
+  <path fill="#ff995c" d="M32 5C25 16 13 27 13 39a19 19 0 0 0 38 0C51 27 39 16 32 5Z"/>
+  <path fill="none" stroke="#372139" stroke-width="4" stroke-linecap="round" d="M22 36a10 10 0 1 0 9-7m-5 5 5-5-4-5"/>
+</svg>

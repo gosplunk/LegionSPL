@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "resource_version": "1.1",
+  "packaged_sha256": "01b43fabd486499cd713e0c62c33c3c21b0de1affd644d0a29171a08e0280268",
+  "legacy_shipped_files": [
+    {
+      "sha256": "194b8d1e6790c309117cfa0264aa7be273026a4c32e49d81c1ae1ee1289b1f62",
+      "version": "1.0",
+      "git_commit": "ded0c4f",
+      "description": "Original catalog before explicit authentication outcome annotations"
+    },
+    {
+      "sha256": "05a2c6ea037c47c3dd5f62ee17fd8d7fd600d72e81b302d35a172a3a31f33c45",
+      "version": "1.0",
+      "git_commit": "cc36ee1",
+      "description": "Added explicit outcomes for4625/4624 without version change"
+    }
+  ]
+}

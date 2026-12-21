@@ -1,0 +1,12 @@
+{
+  "file": "gemma.png",
+  "family": "Gemma",
+  "publisher": "Google",
+  "classification": "unofficial AI-generated reinterpretation",
+  "status": "staged, not integrated",
+  "sha256": "437d85dc83a422d80324a97c44281db6d500a4a27989d77b05248bbf6e54a88c",
+  "dimensions": [
+    256,
+    256
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "unofficial-generated-reinterpretations",
+  "integration_status": "staged only",
+  "dimensions": [
+    256,
+    256
+  ],
+  "assets": {
+    "claude.png": {
+      "sha256": "250ccb97637c991ad00463a107da0315b4bf44475005cfd027c0706df3283c29"
+    },
+    "openai.png": {
+      "sha256": "b96f772a475c991abecc6709ca1e0b279ec326fa6b539a55bf0941d2a19a7b47"
+    },
+    "gemini.png": {
+      "sha256": "4a0f174f8c33408b30ab70836ecfd9703c8424837962d885361ee9c70ba7573b"
+    },
+    "kimi.png": {
+      "sha256": "a9c50432eed93f24a216eca832db82e83c8d5bb83a4f348dbe418a15ade21598"
+    },
+    "grok.png": {
+      "sha256": "f5b336544f009e6d4c5ce7deb6050a355f155d6fbab67c5ffc5ca320d0092406"
+    }
+  }
+}

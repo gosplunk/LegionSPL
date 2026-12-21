@@ -1,3 +1,4 @@
+.venv
 .venv/
 .venv-*/
 node_modules/
@@ -5,6 +6,11 @@ __pycache__/
 *.pyc
 
 config/ui.env
+config/inference_nodes.json
+config/inference_node_secrets.json
+config/inference_nodes.json.pre-providers
+config/inference_node_secrets.json.pre-providers
+config/inference-node-agent.json
 config/.ssh/
 
 artifacts/*
@@ -24,3 +30,6 @@ tmp-shots*/
 output/
 dist/
 docs/build_log.md
+
+# Local preserved handoffs are archived separately; publish only after explicit review.
+HANDOFF/

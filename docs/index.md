@@ -1,8 +1,17 @@
-# A.G.E.N.T. Smith Documentation
+# LegionSPL documentation
 
-This is the **published documentation site** for [gosplunk/agtsmith](https://github.com/gosplunk/agtsmith).
+[First investigation](first-investigation.md) · [Initial setup](runbooks/initial_setup.md)
 
-GitHub's file preview (`blob/...` links) is unreliable for this repository and often shows a server error page. Use this site instead.
+![Investigation workspace](images/current/investigation.png)
+**Local AI for Splunk** · *Multiple models. One investigation.*
+
+Legion is a local AI assistant for Splunk that brings specialized models together through LangGraph. It turns natural-language questions into searches and understandable answers, combining models with complementary strengths into one coordinated investigation workflow.
+
+The name Legion reflects multiple specialized models working together through LangGraph: planning, writing SPL, reviewing queries and evidence, and explaining results form one coordinated investigation.
+
+Security-event triage and SOAR-driven response are roadmap capabilities. The current supported workflow provides guarded, read-only Splunk investigation; security review and case annotations do not establish an operational triage or automated response service.
+
+Start with the [project README](https://github.com/gosplunk/LegionSPL/blob/main/README.md) or the guides below.
 
 ## Start Here
 
@@ -13,8 +22,8 @@ GitHub's file preview (`blob/...` links) is unreliable for this repository and o
 ## Clone And Read Offline
 
 ```bash
-git clone https://github.com/gosplunk/agtsmith.git
-cd agtsmith
+git clone https://github.com/gosplunk/LegionSPL.git LegionSPL
+cd LegionSPL
 less docs/runbooks/initial_setup.md
 ```
 

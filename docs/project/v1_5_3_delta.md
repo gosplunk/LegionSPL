@@ -13,14 +13,14 @@ GitHub web preview for individual files in `gosplunk/agtsmith` (`/blob/main/...`
 ### Published docs site (GitHub Pages)
 
 - MkDocs site built from `docs/` on every push to `main`
-- Workflow: [`.github/workflows/publish-docs.yml`](../../.github/workflows/publish-docs.yml)
-- Public URL: **https://gosplunk.github.io/agtsmith/**
-- Initial Setup Guide: **https://gosplunk.github.io/agtsmith/runbooks/initial_setup/**
+- Workflow: [`.github/workflows/publish-docs.yml`](https://github.com/gosplunk/LegionSPL/blob/main/.github/workflows/publish-docs.yml)
+- Public URL: **https://gosplunk.github.io/LegionSPL/**
+- Initial Setup Guide: **https://gosplunk.github.io/LegionSPL/runbooks/initial_setup/**
 
 ### Repository shortcuts
 
-- Root [`SETUP.md`](../../SETUP.md) points to the canonical setup runbook for clone-only workflows
-- [`docs/README.md`](../README.md) index updated with Pages-first links
+- Root [`SETUP.md`](https://github.com/gosplunk/LegionSPL/blob/main/SETUP.md) points to the canonical setup runbook for clone-only workflows
+- [`docs/index.md`](../index.md) index updated with Pages-first links
 - Removed dev-only `docs/images/screenshots/verify-scheduler/` artifacts from the repo
 
 ### Link hygiene
@@ -31,11 +31,11 @@ GitHub web preview for individual files in `gosplunk/agtsmith` (`/blob/main/...`
 ## Upgrade Notes
 
 1. Pull `main` at tag **`v1.5.3`**
-2. Bookmark **https://gosplunk.github.io/agtsmith/runbooks/initial_setup/**
+2. Bookmark **https://gosplunk.github.io/LegionSPL/runbooks/initial_setup/**
 3. No sidecar rebuild required unless you also want `v1.5.2` engine changes you have not deployed yet
 
 ## Related
 
 - [Initial Setup Guide](../runbooks/initial_setup.md)
 - [v1.5.2 Release Highlights](v1_5_2_delta.md)
-- [CHANGELOG.md](../../CHANGELOG.md)
+- [CHANGELOG.md](https://github.com/gosplunk/LegionSPL/blob/main/CHANGELOG.md)

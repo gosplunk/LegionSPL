@@ -1,0 +1,146 @@
+{
+  "retrieved_at_utc": "2026-10-23T03:20:33.575144+00:00",
+  "scope": "Primary model identity metadata only; no weight requests, generation, endpoint probes, assignments or configuration writes.",
+  "records": [
+    {
+      "model_id": "meta-models/Muse-Glimmer-30B",
+      "status": 200,
+      "source_url": "https://huggingface.co/api/models/meta-models/Muse-Glimmer-30B",
+      "sha": "cec94fcfd6512f2cfe708138c32533b346ea4f69",
+      "author": "meta-models",
+      "base_models": null,
+      "license": "apache-2.0",
+      "pipeline_tag": "image-text-to-text",
+      "gguf_files": []
+    },
+    {
+      "model_id": "meta-models/Muse-Glimmer-30B-GGUF",
+      "status": 200,
+      "source_url": "https://huggingface.co/api/models/meta-models/Muse-Glimmer-30B-GGUF",
+      "sha": "b44f1072cf75e918a1b82a3a17b45c4389b076e7",
+      "author": "meta-models",
+      "base_models": "meta-models/Muse-Glimmer-30B",
+      "license": "apache-2.0",
+      "pipeline_tag": "image-text-to-text",
+      "gguf_files": [
+        "Muse-Glimmer-30B-KQuant-17GB-Q4_K_M.gguf",
+        "Muse-Glimmer-30B-KQuant-Dynamic-Q4_K_XL.gguf",
+        "dflash-Muse-Glimmer-30B-Q4_K_M.gguf",
+        "mmproj-Muse-Glimmer-30B-Q4_K_M.gguf"
+      ]
+    },
+    {
+      "model_id": "meta-models/Muse-Spark-Open-816B-A42B",
+      "status": 200,
+      "source_url": "https://huggingface.co/api/models/meta-models/Muse-Spark-Open-816B-A42B",
+      "sha": "0fb02478b02565b2ce7fc57e6051c91172774ac9",
+      "author": "meta-models",
+      "base_models": null,
+      "license": "other",
+      "pipeline_tag": "image-text-to-text",
+      "gguf_files": []
+    },
+    {
+      "model_id": "meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+      "status": 200,
+      "source_url": "https://huggingface.co/api/models/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+      "sha": "4239e4db19376904f2e82c167e78f70abb5455fe",
+      "author": "meta-models",
+      "base_models": "meta-models/Muse-Spark-Open-816B-A42B",
+      "license": "other",
+      "pipeline_tag": "image-text-to-text",
+      "gguf_files": []
+    },
+    {
+      "model_id": "MoonshotAI/Kimi-K2-Instruct",
+      "status": 200,
+      "source_url": "https://huggingface.co/api/models/MoonshotAI/Kimi-K2-Instruct",
+      "sha": "fd1984e2b7a3350dbf7305fe73a4ede25c14de50",
+      "author": "moonshotai",
+      "base_models": null,
+      "license": "other",
+      "pipeline_tag": "text-generation",
+      "gguf_files": []
+    },
+    {
+      "model_id": "MoonshotAI/Kimi-K2-Base",
+      "status": 200,
+      "source_url": "https://huggingface.co/api/models/MoonshotAI/Kimi-K2-Base",
+      "sha": "ce72df012259dcc55d945e890f815fe7ef69159c",
+      "author": "moonshotai",
+      "base_models": null,
+      "license": "other",
+      "pipeline_tag": "text-generation",
+      "gguf_files": []
+    },
+    {
+      "model_id": "MoonshotAI/Kimi-K2.5",
+      "status": 200,
+      "source_url": "https://huggingface.co/api/models/MoonshotAI/Kimi-K2.5",
+      "sha": "4d01dfe0332d63057c186e0b262165819efb6611",
+      "author": "moonshotai",
+      "base_models": null,
+      "license": "other",
+      "pipeline_tag": "image-text-to-text",
+      "gguf_files": []
+    },
+    {
+      "model_id": "xai-org/grok-1",
+      "status": 200,
+      "source_url": "https://huggingface.co/api/models/xai-org/grok-1",
+      "sha": "5de83eb225f49624b424f1c8aa74f96983b5885c",
+      "author": "xai-org",
+      "base_models": null,
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation",
+      "gguf_files": []
+    },
+    {
+      "model_id": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+      "status": 200,
+      "source_url": "https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+      "sha": "6533e8de2c68e4536bf7c411d7a3ce5734111476",
+      "author": "nvidia",
+      "base_models": [
+        "nvidia/NVIDIA-Nemotron-Nano-12B-v2-Base",
+        "nvidia/NVIDIA-Nemotron-Nano-12B-v2"
+      ],
+      "license": "other",
+      "pipeline_tag": "text-generation",
+      "gguf_files": []
+    },
+    {
+      "model_id": "nomic-ai/nomic-embed-text-v1.5",
+      "status": 200,
+      "source_url": "https://huggingface.co/api/models/nomic-ai/nomic-embed-text-v1.5",
+      "sha": "e9b6763023c676ca8431644204f50c2b100d9aab",
+      "author": "nomic-ai",
+      "base_models": null,
+      "license": "apache-2.0",
+      "pipeline_tag": "sentence-similarity",
+      "gguf_files": []
+    },
+    {
+      "model_id": "Intel/neural-chat-7b-v3-1",
+      "status": 200,
+      "source_url": "https://huggingface.co/api/models/Intel/neural-chat-7b-v3-1",
+      "sha": "8189385e1dc17bcff572511123b0ba7dc553f743",
+      "author": "Intel",
+      "base_models": "mistralai/Mistral-7B-v0.1",
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation",
+      "gguf_files": []
+    },
+    {
+      "model_id": "CohereLabs/North-Mini-Code-1.0",
+      "status": 200,
+      "source_url": "https://huggingface.co/api/models/CohereLabs/North-Mini-Code-1.0",
+      "sha": "d11e61a842617a22dc328552fa5bb86231ee4f37",
+      "author": "CohereLabs",
+      "base_models": null,
+      "license": "apache-2.0",
+      "pipeline_tag": "text-generation",
+      "gguf_files": []
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "unofficial-generated-reinterpretations",
+  "size": [
+    256,
+    256
+  ],
+  "format": "RGBA PNG",
+  "integration_status": "assets staged; resolver unchanged",
+  "assets": {
+    "cohere-command.png": {
+      "sha256": "c742ae5c3055a3ae681134f09f7d9c7867739fd14e8936d4a6a36e1eabd682f1"
+    },
+    "snowflake-arctic.png": {
+      "sha256": "40e6fb6eadf456fa1530320e319297eab1a808760b8e53301900182d0d5c45dc"
+    },
+    "meta-llama.png": {
+      "sha256": "316329daa1f089214b438f85ffefe87450932c229bb03cd47a4187dd6ea36570"
+    },
+    "qwen.png": {
+      "sha256": "6d31f6160ce72153bf0d5975316ba3be1e23c185b0277aa5b0ce7d4cb357e9b2"
+    },
+    "microsoft-phi.png": {
+      "sha256": "2a1dec60ce0bbc320008d5c1f1b88629270cf796ea97dbf35dabe3381884440d"
+    },
+    "nvidia-nemotron.png": {
+      "sha256": "0317b3b640c226ed4e29d55785481f6352b180b887571d776940a45c52b8d1f3"
+    }
+  }
+}

@@ -6,6 +6,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -13,7 +14,7 @@ import langgraph_multi_model_soc as mm
 
 
 class LangGraphCoherenceWiringTests(unittest.TestCase):
-    def test_validate_final_plan_rewrites_incoherent_auth_before_validation(self) -> None:
+    def test_incoherent_auth_remains_blocked_without_broadening_population(self) -> None:
         state = {
             "supported": True,
             "question": "Show failed logon activity in the last 24 hours",
@@ -29,12 +30,32 @@ class LangGraphCoherenceWiringTests(unittest.TestCase):
                 "confidence": 0.9,
             },
         }
-        out = mm.validate_final_plan_node(state)
-        self.assertTrue(out.get("validation_ok", False))
-        query = str(out.get("final_plan", {}).get("tool_args", {}).get("query", ""))
-        ok, reason = mm.validate_platform_sourcetype_coherence(query, "failed_login_activity")
-        self.assertTrue(ok, msg=f"expected coherent query after normalization, got {reason}: {query[:160]}")
-        self.assertNotRegex(query.lower(), r"linux_secure[^|]*eventcode=4625")
+        # A canonical cross-platform template cannot authorize changing the
+        # candidate's Linux population into a Linux-plus-Windows population.
+        # Keep the invalid proposal diagnostic while blocking execution.
+        original_query = state['final_plan']['tool_args']['query']
+        with patch.object(mm, 'run_splunk_query_args', side_effect=AssertionError('unexpected backend call')) as backend, \
+             patch.object(mm, '_call_ollama_json', side_effect=AssertionError('unexpected model call')) as model, \
+             patch.object(mm, 'call_ollama_json', side_effect=AssertionError('unexpected model call')) as direct_model, \
+             patch.object(mm, 'attempt_query_repair_once', return_value={'ok': False, 'reason': 'no_generated_repair'}) as repair:
+            out = mm.validate_final_plan_node(state)
+            self.assertFalse(out.get("validation_ok", False), out)
+            # Natural authentication recognition now reaches the shared semantic
+            # evidence gate before repair. This fixture supplies no discovery
+            # proof, so it must clarify without guessing a wider population.
+            self.assertEqual(out.get('validation_reason'), 'semantic_clarification_required')
+            query = str(out.get("final_plan", {}).get("tool_args", {}).get("query", ""))
+            self.assertIn(query, ('', original_query))
+            self.assertEqual(state['final_plan']['tool_args']['query'], original_query)
+            ok, reason = mm.validate_platform_sourcetype_coherence(original_query, "failed_login_activity")
+            self.assertFalse(ok)
+            self.assertEqual(reason, 'coherence_linux_secure_with_windows_4625')
+            execution = mm.run_tool_node({**state, **out})
+            self.assertEqual(execution['splunk_data'], {})
+            backend.assert_not_called()
+            model.assert_not_called()
+            direct_model.assert_not_called()
+            repair.assert_not_called()
 
     def test_env_constraints_not_doubled_for_template_fallback(self) -> None:
         plan = mm._default_plan_from_template("Show failed logon activity in the last 24 hours")
@@ -45,14 +66,14 @@ class LangGraphCoherenceWiringTests(unittest.TestCase):
         normalized_args = normalized.get("tool_args", {})
         self.assertEqual(str(normalized_args.get("query", "")), query_once)
 
-    def test_missing_writer_query_uses_deterministic_template_fallback(self) -> None:
-        question = "Show failed Splunk logins today."
+    def test_missing_writer_query_remains_a_visible_generation_failure(self) -> None:
+        question = "Show failed Splunk logins in the last 24 hours."
         normalized = mm._normalize_candidate(
             {
                 "selected_tool": "splunk_run_query",
                 "intent": "internal_auth_failures",
                 "tool_args": {
-                    "earliest_time": "@d",
+                    "earliest_time": "-24h",
                     "latest_time": "now",
                     "row_limit": 10,
                 },
@@ -62,9 +83,10 @@ class LangGraphCoherenceWiringTests(unittest.TestCase):
         )
         args = normalized.get("tool_args", {})
         self.assertEqual(normalized.get("intent"), "internal_auth_failures")
-        self.assertEqual(normalized.get("source"), "deterministic_missing_query_fallback")
-        self.assertIn("index=_audit", str(args.get("query", "")))
-        self.assertEqual(args.get("earliest_time"), "@d")
+        self.assertEqual(normalized.get("source"), "model")
+        self.assertEqual(str(args.get("query", "")), "")
+        self.assertEqual(mm.validate_query_args(args, question=question), (False, "missing_query"))
+        self.assertEqual(args.get("earliest_time"), "-24h")
 
 
 if __name__ == "__main__":

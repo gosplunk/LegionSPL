@@ -3,6 +3,6 @@ Description=Refresh Splunk SOC environment profile and offline-docs RAG
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/ai_projects/agtsmith
+WorkingDirectory=%h/LegionSPL
 Environment=HOME=%h
 ExecStart=/usr/bin/make env-profile-refresh

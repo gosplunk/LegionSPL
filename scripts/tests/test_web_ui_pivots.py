@@ -3,113 +3,163 @@
 
 from __future__ import annotations
 
+import json
+import tempfile
+import threading
+import time
+import importlib.util
 import sys
-import types
 from pathlib import Path
 import unittest
+from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-
-def _install_stub_modules() -> None:
-    stubs: dict[str, types.ModuleType] = {}
-
-    mod = types.ModuleType("langgraph_agentic_soc")
-    mod.run_agentic_investigation = lambda *args, **kwargs: {}
-    stubs["langgraph_agentic_soc"] = mod
-
-    mod = types.ModuleType("langgraph_case_state")
-    mod.bootstrap_graph_case_state = lambda *args, **kwargs: {}
-    mod.snapshot_graph_case_state = lambda *args, **kwargs: {}
-    stubs["langgraph_case_state"] = mod
-
-    mod = types.ModuleType("langgraph_multi_model_soc")
-    mod.describe_multi_model_graph = lambda *args, **kwargs: {}
-    mod.run_multi_model_soc = lambda *args, **kwargs: {}
-    stubs["langgraph_multi_model_soc"] = mod
-
-    mod = types.ModuleType("local_learning")
-    mod.ensure_learning_registry = lambda *args, **kwargs: None
-    mod.generate_self_learn_candidates = lambda *args, **kwargs: {}
-    mod.learning_registry_summary = lambda *args, **kwargs: {}
-    mod.load_learning_progress = lambda *args, **kwargs: {}
-    mod.set_learning_record_status = lambda *args, **kwargs: False
-    stubs["local_learning"] = mod
-
-    mod = types.ModuleType("minimal_question_to_answer")
-    mod.map_question_to_template = lambda *args, **kwargs: types.SimpleNamespace(intent="failed_login_activity")
-    mod.run_splunk_get_indexes = lambda *args, **kwargs: {}
-    mod.run_splunk_get_info = lambda *args, **kwargs: {}
-    mod.run_splunk_get_metadata = lambda *args, **kwargs: {}
-    mod.run_splunk_query_args = lambda query_args, **kwargs: {
-        "structured": {
-            "results": [{"Computer": "Jupiter", "Image": "chrome.exe", "QueryName": "slackb.com"}],
-            "total_rows": 1,
-        }
-    }
-    mod.summarize_with_ollama_model = lambda *args, **kwargs: "summary"
-    mod.template_to_query_args = lambda *args, **kwargs: {"query": "search index=test", "earliest_time": "-24h", "latest_time": "now"}
-    mod.MCPRequestTimeout = type("MCPRequestTimeout", (TimeoutError,), {})
-    stubs["minimal_question_to_answer"] = mod
-
-    mod = types.ModuleType("ollama_log_stream")
-    mod.RemoteLogSourceRegistry = type("RemoteLogSourceRegistry", (), {})
-    mod.StreamParams = type("StreamParams", (), {})
-    mod.format_sse = lambda *args, **kwargs: b""
-    mod.get_remote_health_url = lambda *args, **kwargs: ""
-    mod.redact_secrets = lambda value: value
-    mod.role_allowed = lambda role: True
-    stubs["ollama_log_stream"] = mod
-
-    mod = types.ModuleType("environment_profile")
-    mod.load_environment_profile = lambda *args, **kwargs: {}
-    mod.suggest_domains_for_question = lambda *args, **kwargs: []
-    stubs["environment_profile"] = mod
-
-    mod = types.ModuleType("runtime_config")
-    mod.DEFAULT_MODEL_AGENTIC_CONTINUATION_REVIEWER = "stub"
-    mod.DEFAULT_MODEL_EVIDENCE_REVIEWER = "stub"
-    mod.DEFAULT_MODEL_FINAL_SUMMARY = "stub"
-    mod.DEFAULT_MODEL_PEER_REVIEWER = "stub"
-    mod.DEFAULT_MODEL_PEER_REVIEWER_2 = "stub"
-    mod.DEFAULT_MODEL_QUERY_PLANNER = "stub"
-    mod.DEFAULT_MODEL_QUERY_REPAIR = "stub"
-    mod.DEFAULT_MODEL_QUERY_WRITER = "stub"
-    mod.DEFAULT_MODEL_SECURITY_REVIEWER = "stub"
-    mod.UI_ENV_PATH = Path("/tmp/agtsmith-ui.env")
-    mod.display_path = lambda path: str(path)
-    mod.get_edge_llm_enabled = lambda: False
-    mod.get_edge_llm_host = lambda: ""
-    mod.get_edge_llm_model = lambda: ""
-    mod.get_edge_llm_role = lambda: ""
-    mod.get_edge_llm_timeout_sec = lambda: 30
-    mod.get_ollama_host = lambda: ""
-    mod.get_splunk_base_url = lambda: ""
-    mod.get_splunk_mcp_url = lambda: ""
-    mod.get_runtime_secret = lambda name, default="": default
-    mod.parse_env_file = lambda path: ([], {})
-    mod.write_env_file = lambda updates, path: None
-    stubs["runtime_config"] = mod
-
-    mod = types.ModuleType("case_store")
-    mod.build_case_timeline = lambda *args, **kwargs: []
-    mod.case_store_backend = lambda *args, **kwargs: "memory"
-    mod.load_case = lambda *args, **kwargs: {}
-    mod.load_case_node = lambda *args, **kwargs: {}
-    mod.list_recent_cases = lambda *args, **kwargs: []
-    mod.persist_case_result = lambda *args, **kwargs: {}
-    stubs["case_store"] = mod
-
-    for name, module in stubs.items():
-        sys.modules[name] = module
+SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SCRIPTS_ROOT))
 
 
-_install_stub_modules()
+def _load_pivot_ui():
+    # Reuse the maintained import-only stubs, but keep their module replacements
+    # local to this import so test discovery order cannot change the playbooks.
+    with mock.patch.dict(sys.modules):
+        layout_spec = importlib.util.spec_from_file_location(
+            "_pivot_layout_imports", SCRIPTS_ROOT / "tests" / "test_web_ui_layout.py"
+        )
+        layout = importlib.util.module_from_spec(layout_spec)
+        assert layout_spec.loader is not None
+        layout_spec.loader.exec_module(layout)
+        layout._install_stub_modules()
+        playbook_spec = importlib.util.spec_from_file_location(
+            "investigation_playbooks", SCRIPTS_ROOT / "investigation_playbooks.py"
+        )
+        playbooks = importlib.util.module_from_spec(playbook_spec)
+        assert playbook_spec.loader is not None
+        playbook_spec.loader.exec_module(playbooks)
+        sys.modules["investigation_playbooks"] = playbooks
+        ui_spec = importlib.util.spec_from_file_location(
+            "_pivot_web_ui_under_test", SCRIPTS_ROOT / "web_ui_server.py"
+        )
+        ui = importlib.util.module_from_spec(ui_spec)
+        assert ui_spec.loader is not None
+        sys.modules[ui_spec.name] = ui
+        ui_spec.loader.exec_module(ui)
+        return ui
 
-import web_ui_server as wus
+
+wus = _load_pivot_ui()
 
 
 class WebUiPivotTests(unittest.TestCase):
+    def test_http_postprocessing_calls_are_attributed_and_persisted_on_success_and_failure(self):
+        TASK_TRACKER = wus.TASK_TRACKER
+        DEADLINE = wus.bound_investigation_timeout.__globals__["_INVESTIGATION_DEADLINE"]
+        MODELS = wus.investigation_model.__globals__["_INVESTIGATION_MODELS"]
+        for malformed in (False, True):
+            with self.subTest(malformed=malformed), tempfile.TemporaryDirectory() as tmp:
+                investigation_id = f"http-post-{time.monotonic_ns()}"
+                artifact = Path(tmp) / "run.json"
+                original = {"result": {"investigation_id": investigation_id, "actual_model_calls": []},
+                            "meta": {"artifact": str(artifact)}}
+                artifact.write_text(json.dumps(original))
+                snapshot = {}
+                def graph(*args, **kwargs):
+                    snapshot["models"] = dict(MODELS.get())
+                    snapshot["deadline"] = DEADLINE.get()
+                    return original
+                def postprocess(result, parsed, user):
+                    self.assertEqual(MODELS.get(), snapshot["models"])
+                    self.assertEqual(DEADLINE.get(), snapshot["deadline"])
+                    task = TASK_TRACKER.begin(role="agentic_continuation_reviewer", model="assigned-foundation", node_id="local")
+                    TASK_TRACKER.finish(task, success=not malformed, error="malformed_response" if malformed else "",
+                                        metrics={"purpose": "mitre_attack_validation", "done": True})
+                    if malformed:
+                        raise ValueError("malformed_response")
+                    return {"result": dict(result["result"])}
+                with mock.patch.object(wus, "_run_parsed_ask_investigation", side_effect=graph), mock.patch.object(
+                    wus, "_finalize_ask_response", side_effect=postprocess
+                ):
+                    if malformed:
+                        with self.assertRaises(ValueError) as raised:
+                            wus._execute_ask_request({}, {})
+                        self.assertEqual(len(raised.exception.actual_model_calls), 1)
+                    else:
+                        response = wus._execute_ask_request({}, {})
+                        self.assertEqual(response["result"]["actual_model_call_count"], 1)
+                persisted = json.loads(artifact.read_text())["result"]
+                self.assertEqual(persisted["actual_model_call_count"], 1)
+                self.assertEqual(persisted["actual_model_calls"][0]["investigation_id"], investigation_id)
+                self.assertEqual(persisted["actual_model_calls"][0]["success"], not malformed)
+                self.assertEqual(persisted["request_lifecycle_status"], "error" if malformed else "complete")
+
+    def test_http_postprocessing_cannot_start_after_graph_cancellation_or_deadline(self):
+        runtime_globals = wus.bound_investigation_timeout.__globals__
+        DEADLINE = runtime_globals["_INVESTIGATION_DEADLINE"]
+        cancellation_globals = runtime_globals["check_investigation_cancelled"].__globals__
+        CANCEL = cancellation_globals["CANCEL"]
+        InvestigationCancelled = cancellation_globals["InvestigationCancelled"]
+        for cancelled in (False, True):
+            event = threading.Event()
+            token = CANCEL.set(event)
+            def graph(*args, **kwargs):
+                if cancelled:
+                    event.set()
+                else:
+                    DEADLINE.set(time.monotonic() - 1)
+                return {"result": {"investigation_id": "expired-http"}}
+            try:
+                with mock.patch.object(wus, "_run_parsed_ask_investigation", side_effect=graph), mock.patch.object(
+                    wus, "_finalize_ask_response"
+                ) as finalize:
+                    with self.assertRaises(InvestigationCancelled if cancelled else TimeoutError):
+                        wus._execute_ask_request({}, {})
+                    finalize.assert_not_called()
+            finally:
+                CANCEL.reset(token)
+
+    def test_postprocessing_call_has_explicit_inherited_role_and_purpose(self):
+        import ollama_client
+        with mock.patch.object(ollama_client, "call_ollama_json", return_value={}) as shared:
+            wus._call_ollama_json(model="assigned-foundation", system_prompt="review", user_payload={})
+        self.assertEqual(shared.call_args.kwargs["call_role"], "agentic_continuation_reviewer")
+        self.assertEqual(shared.call_args.kwargs["context_manifest"]["purpose"], "mitre_attack_validation")
+
+    def test_mitre_never_infers_attacks_from_descriptive_or_incomplete_results(self):
+        base = {"question": "Count CloudTrail API operations by region", "intent": "aws_cloudtrail_activity",
+                "summary": "15 aggregate rows", "execution_status": "complete", "supported": True,
+                "results_complete": True, "rows_returned": 15}
+        cases = [base,
+                 dict(base, question="Investigate suspicious CloudTrail activity", execution_status="not_executed"),
+                 dict(base, question="Investigate suspicious CloudTrail activity", results_complete=False),
+                 dict(base, question="Investigate suspicious CloudTrail activity", supported=False),
+                 dict(base, question="Investigate suspicious CloudTrail activity", rows_returned=0)]
+        with mock.patch.object(wus, "_call_ollama_json") as call:
+            for result in cases:
+                with self.subTest(result=result):
+                    bundle = wus._mitre_attack_bundle(result)
+                    self.assertFalse(bundle["techniques"])
+                    self.assertEqual(bundle["frame"], "")
+                    validation = wus._mitre_attack_validate(result, bundle)
+                    self.assertEqual(validation["status"], "skipped")
+                    self.assertFalse(validation["validated"])
+        call.assert_not_called()
+
+    def test_explicit_security_request_gets_only_unverified_hypotheses_without_model_endorsement(self):
+        result = {"question": "Investigate suspicious CloudTrail API enumeration and suggest MITRE ATT&CK pivots",
+                  "intent": "aws_cloudtrail_activity", "summary": "2 aggregate rows",
+                  "execution_status": "complete", "supported": True, "results_complete": True, "rows_returned": 2}
+        with mock.patch.object(wus, "_call_ollama_json") as call:
+            bundle = wus._mitre_attack_bundle(result)
+            validation = wus._mitre_attack_validate(result, bundle)
+        self.assertTrue(bundle["techniques"])
+        self.assertTrue(bundle["next_pivots"])
+        self.assertEqual(bundle["status"], "unverified_hypotheses")
+        self.assertFalse(bundle["validated"])
+        self.assertIn("does not establish malicious behavior", bundle["frame"])
+        self.assertNotIn("Observed behavior aligns", bundle["frame"])
+        self.assertTrue(all(item["confidence"] == "unverified hypothesis" for item in bundle["techniques"]))
+        self.assertTrue(all(item["evidence_status"] == "unverified_hypothesis" for item in bundle["possible_progression"]))
+        self.assertEqual(validation["reason"], "topic_hypotheses_are_not_observed_attack_evidence")
+        call.assert_not_called()
+
     def test_dns_pivot_context_prefers_evidence_driven_candidates(self) -> None:
         result_body = {
             "intent": "windows_sysmon_dns_activity",

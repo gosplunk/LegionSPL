@@ -1,0 +1,436 @@
+{
+  "schema_version": 1,
+  "researched_at_utc": "2026-10-22T17:48:35.768772+00:00",
+  "purpose": "Primary-source graphical-use review for a reusable offline model-logo catalog",
+  "scope": "Eight prioritized publisher groups, Alibaba parent-logo investigation and two additional official family candidates",
+  "method": [
+    "Read repository instructions, current identity handoff, catalog and manifest.",
+    "Fresh official-site browsing plus bounded public GitHub API complete-tree/README/license inspections; source commits pinned where available.",
+    "No model weights, generation, saved configuration, assignments, product assets, manifest or catalog modified.",
+    "Official press archive inspection capped at 12 MiB each; oversized archives not extracted or treated as permission evidence."
+  ],
+  "decision_policy": "Public artwork availability, publisher lineage and code/model licensing are separate evidence. Restriction is recorded only for the source and scope actually inspected. Permission not established does not mean logo use is categorically unlawful.",
+  "assets_installed": 0,
+  "production_configuration_accessed": false,
+  "records": [
+    {
+      "key": "qwen",
+      "family_ids": [
+        "qwen"
+      ],
+      "publisher": "Qwen / Alibaba Cloud",
+      "verdict": "project_artwork_permission_unestablished",
+      "ready_for_automatic_bundling": false,
+      "review_summary": "The official Qwen3 README identifies an official family logo, but the current repository has no license file. The legacy Qwen Apache declaration expressly covers source code. The old blog has only a vendored PaperMod theme license. Hosted Qwen service terms reserve named graphical marks; this does not establish the scope of separately distributed project artwork.",
+      "artwork_candidates": [
+        {
+          "url": "https://qianwen-res.oss-accelerate-overseas.aliyuncs.com/logo_qwen3.png",
+          "classification": "official-family",
+          "evidence": "https://raw.githubusercontent.com/QwenLM/Qwen3/7a2f61ffc7a20d47efcd2bf97f6f2bf52729042e/README.md"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/QwenLM/Qwen/2df8e8ac450fa185c421a08b0090ef81826caa6e/assets/logo.jpg",
+          "classification": "official-family",
+          "sha256": "1ca4bfc66a9ba04c7b5335fc4f84a1ab62b8d1fc073a6e82fb07a294e5a2cf1e"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/QwenLM/qwenlm.github.io/1f89f8c81adb85e3808f9cc15180ab1fdacbb900/static/img/logo.png",
+          "classification": "official-family",
+          "bytes": 82358
+        }
+      ],
+      "primary_sources": [
+        {
+          "url": "https://qwen.ai/termsservice",
+          "section": "Intellectual Property; last updated May 19, 2026",
+          "scope": "Qwen Studio and services accessible through qwen.ai",
+          "retrieval": "Direct page is JavaScript-only in web extraction; indexed primary-source text exposes the relevant service and IP clauses."
+        },
+        {
+          "url": "https://github.com/QwenLM/Qwen",
+          "section": "License Agreement",
+          "scope": "Source-code Apache declaration; separate model terms"
+        },
+        {
+          "url": "https://github.com/QwenLM/qwenlm.github.io/tree/1f89f8c81adb85e3808f9cc15180ab1fdacbb900",
+          "section": "Complete recursive GitHub API tree",
+          "scope": "No root project/artwork license found; themes/PaperMod/LICENSE only"
+        }
+      ],
+      "remaining_gap": "Find a project-specific artwork permission or obtain graphical-use permission. Do not infer a public logo license from model weights, code, the CDN address, or a vendored site theme.",
+      "notes": [
+        "Qwen Code is a separate product: its logo must not be substituted for arbitrary Qwen-family artifacts.",
+        "Current upstream identity is independently established; fallback reflects artwork permission, not unknown lineage."
+      ]
+    },
+    {
+      "key": "alibaba-parent",
+      "family_ids": [
+        "qwen"
+      ],
+      "publisher": "Alibaba Group / Alibaba Cloud",
+      "verdict": "explicit_scope_restriction",
+      "ready_for_automatic_bundling": false,
+      "review_summary": "The parent company has a genuine official downloadable media-logo resource. Its stated offer is accredited-media editorial reporting, with credit and proportional resizing only. Other uses require written permission. It is not a general reusable publisher-logo grant for an application catalog.",
+      "artwork_candidates": [
+        {
+          "url": "https://home.alibabagroup.com/en-US/resource-logos",
+          "classification": "official-publisher",
+          "detail": "English/Chinese official download variants"
+        }
+      ],
+      "primary_sources": [
+        {
+          "url": "https://home.alibabagroup.com/en-US/resource-logos",
+          "scope": "Official corporate media resources",
+          "section": "Usage note"
+        },
+        {
+          "url": "https://alicloud-common.oss-ap-southeast-1.aliyuncs.com/Intl%20Marketplace/Alibaba_Cloud_Marketplace_Vendor_Guide_Version_2.2.pdf",
+          "scope": "2018 marketplace/ISV vendor branding guide",
+          "section": "Brand authorization",
+          "caveat": "Older, program-specific document; not used to establish a current general prohibition."
+        }
+      ],
+      "remaining_gap": "A separate software-identification exception or publisher-logo authorization is needed; parent branding does not automatically solve Qwen artwork rights.",
+      "notes": []
+    },
+    {
+      "key": "meta",
+      "family_ids": [
+        "llama",
+        "muse"
+      ],
+      "publisher": "Meta",
+      "verdict": "explicit_graphical_restriction_without_separate_grant",
+      "ready_for_automatic_bundling": false,
+      "review_summary": "Meta Open Source distinguishes software licensing from marks and illustrates nominative identification using the name rather than stylized artwork. Other graphical-mark uses need written permission unless a separate guideline applies. Llama 4 licenses the Llama name for specific derivative-model naming requirements, not a broad graphical logo grant.",
+      "artwork_candidates": [
+        {
+          "url": "https://raw.githubusercontent.com/meta-llama/PurpleLlama/d934ea285d124d81c10f7e15a06a1e1f74eff2c3/CybersecurityBenchmarks/website/static/img/meta_open_source_logo.svg",
+          "classification": "official-publisher",
+          "sha256": "5b39266e70f6d7a9c38e5183713e63d0381c92f725548da4fedbe15f359af21a",
+          "detail": "Official Meta Open Source logo; nested MIT documentation license does not override explicit trademark policy"
+        }
+      ],
+      "primary_sources": [
+        {
+          "url": "https://opensource.fb.com/legal/trademark/",
+          "scope": "Meta Open Source projects",
+          "section": "Trademark policy"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/meta-llama/llama-models/0e0b8c519242d5833d8c11bffc1232b77ad7f301/models/llama4/LICENSE",
+          "scope": "Llama 4 model materials",
+          "section": "1.b.i and 5.a"
+        },
+        {
+          "url": "https://www.meta.com/brand/resources/meta/our-trademarks/",
+          "scope": "Corporate marks, including Llama"
+        }
+      ],
+      "remaining_gap": "Establish a specific Meta/Llama graphical-logo permission covering software catalog identification. Keep Muse distinct from Llama; a Meta publisher asset is not a Muse family logo.",
+      "notes": [
+        "Do not use ggml-org/llama.brand for Meta Llama: that explicitly reusable artwork represents llama.cpp and Llama.app, not the Meta model family."
+      ]
+    },
+    {
+      "key": "microsoft",
+      "family_ids": [
+        "phi"
+      ],
+      "publisher": "Microsoft",
+      "verdict": "explicit_graphical_restriction",
+      "ready_for_automatic_bundling": false,
+      "review_summary": "Microsoft generally permits truthful textual product references but requires an express license for logos and product icons unless a specific guideline supplies permission. The official PhiCookBook README explicitly subjects included marks to those rules; its MIT code license is not sufficient evidence for a Phi or Microsoft graphical mark.",
+      "artwork_candidates": [
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/PhiCookBook/e0e42866aefd65565769f23e7df008696f610e0d/imgs/cover.png",
+          "classification": "official-project-cover-not-approved-logo",
+          "detail": "README cover illustration; do not crop or invent a family logo from it"
+        }
+      ],
+      "primary_sources": [
+        {
+          "url": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+          "section": "Guidelines; Brand Assets; Specific Brand and Product Guidelines",
+          "scope": "Microsoft graphical brand assets"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/PhiCookBook/e0e42866aefd65565769f23e7df008696f610e0d/README.md",
+          "section": "Trademarks",
+          "scope": "Official Phi project"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/trademark-and-copyright-protection",
+          "section": "Microsoft graphical trademarks in apps",
+          "scope": "App-related corroboration"
+        }
+      ],
+      "remaining_gap": "Locate an explicit Phi-family icon grant or applicable product-icon exception. Do not treat unrelated Azure/Office partner branding permissions as Phi permission.",
+      "notes": []
+    },
+    {
+      "key": "nvidia",
+      "family_ids": [
+        "nemotron"
+      ],
+      "publisher": "NVIDIA",
+      "verdict": "explicit_graphical_restriction",
+      "ready_for_automatic_bundling": false,
+      "review_summary": "NVIDIA corporate brand guidance requires express written authorization. Its examples of approved use do not replace that requirement. The current official Nemotron developer repository is Apache-licensed but its complete tree contains no named Nemotron logo/brand graphic. No separate public Nemotron-family artwork permission was located.",
+      "artwork_candidates": [
+        {
+          "url": "https://nvidianews.nvidia.com/multimedia/corporate/nvidia-logos",
+          "classification": "official-publisher",
+          "detail": "Official downloadable corporate logo gallery; availability is not authorization"
+        }
+      ],
+      "primary_sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/",
+          "section": "Introduction; approved uses; logo integrity",
+          "scope": "NVIDIA logo and branded elements"
+        },
+        {
+          "url": "https://github.com/NVIDIA-NeMo/Nemotron/tree/1c3e781f09daff7a9f9dd6eabd9787d57940ddbc",
+          "scope": "Official Nemotron developer repository, complete GitHub API tree"
+        },
+        {
+          "url": "https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/",
+          "section": "Open-model licensing FAQ",
+          "scope": "Model rights, not a graphical-artwork grant"
+        }
+      ],
+      "remaining_gap": "Obtain graphical-mark authorization or find an expressly licensed Nemotron-family asset. Do not infer corporate-logo rights from open model/code licenses.",
+      "notes": [
+        "NVIDIA/Nemotron is not the official repository (404); NVIDIA-NeMo/Nemotron is the checked repository."
+      ]
+    },
+    {
+      "key": "zyphra",
+      "family_ids": [
+        "zamba"
+      ],
+      "publisher": "Zyphra",
+      "verdict": "website_restriction_project_artwork_unestablished",
+      "ready_for_automatic_bundling": false,
+      "review_summary": "Current website terms cover logo and graphic materials under reserved Zyphra ownership; website use is limited to evaluation/information or agreed integrations. The separate Apache-licensed Zamba2 source repo has architecture/evaluation pictures, not a named model-family logo. No separate graphical-logo redistribution grant was located.",
+      "artwork_candidates": [
+        {
+          "url": "https://www.zyphra.com/",
+          "classification": "official-publisher",
+          "detail": "Website brand source only; no approved local asset selected"
+        }
+      ],
+      "primary_sources": [
+        {
+          "url": "https://www.zyphra.com/legal/terms-of-use",
+          "section": "5. Zyphra Materials; last updated May 4, 2026",
+          "scope": "Website, linked documentation/developer and marketing materials"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Zyphra/Zamba2/1b182f40f2257f822cc06dd785df53d67d691a15/README.md",
+          "scope": "Separate Zamba2 project; architecture/performance images only"
+        }
+      ],
+      "remaining_gap": "Find an explicitly reusable publisher/model-family graphic, rather than repurposing an architecture picture or assuming the code license covers externally hosted brand assets.",
+      "notes": [
+        "The attempted /press page returned 404; not reported as an inspected press-kit grant."
+      ]
+    },
+    {
+      "key": "cohere",
+      "family_ids": [
+        "north",
+        "command"
+      ],
+      "publisher": "Cohere / Cohere Labs",
+      "verdict": "explicit_graphical_restriction",
+      "ready_for_automatic_bundling": false,
+      "review_summary": "Cohere supplies a current official newsroom press kit and publisher SVG. Its terms reserve graphical marks and require express written consent. No broader application-UI logo grant was established from the newsroom download invitation. The press ZIP exceeded the bounded review size, so its internal terms remain uninspected.",
+      "artwork_candidates": [
+        {
+          "url": "https://cohere.com/logo.svg",
+          "classification": "official-publisher",
+          "evidence": "Linked by current official newsroom HTML"
+        },
+        {
+          "url": "https://cdn.sanity.io/files/rjtqmwfu/web3-prod/0671b7ad97014967e69e3f7be10acc9a8b0a577b.zip",
+          "classification": "official-publisher",
+          "evidence": "Official newsroom Download press kit link",
+          "review_limit_bytes": 12582912,
+          "internal_terms_inspected": false
+        }
+      ],
+      "primary_sources": [
+        {
+          "url": "https://cohere.com/newsroom",
+          "section": "Media resources / Logos and media assets",
+          "scope": "Official source and press-kit provenance"
+        },
+        {
+          "url": "https://cohere.com/terms-of-use",
+          "section": "9. Ownership; last updated September 7, 2022 on currently served page",
+          "scope": "Website, content and services"
+        }
+      ],
+      "remaining_gap": "Establish an application-identification graphical-use exception or written permission; inspect any specific press-kit usage terms before replacing fallback.",
+      "notes": [
+        "Cohere Labs publisher identity is not automatically a Command/North family-logo identity. CoHire is an unrelated company; its brand rules were excluded."
+      ]
+    },
+    {
+      "key": "intel",
+      "family_ids": [
+        "neural_chat"
+      ],
+      "publisher": "Intel",
+      "verdict": "explicit_graphical_restriction",
+      "ready_for_automatic_bundling": false,
+      "review_summary": "Intel explicitly requires a license or written permission for third-party use of its corporate logos. The official NeuralChat repository includes Intel artwork in sample UIs, but no standalone NeuralChat family-logo grant was established. Apache source licensing is not taken as authorization to redistribute Intel graphical marks.",
+      "artwork_candidates": [
+        {
+          "url": "https://raw.githubusercontent.com/intel/intel-extension-for-transformers/087056c348f3321a78bffde6fc35c81a6aaf19d9/workflows/chatbot/demo/advanced_frontend/src/lib/assets/Logo_Intel.svg",
+          "classification": "official-publisher",
+          "detail": "Intel logo in official example UI, not a NeuralChat family logo"
+        }
+      ],
+      "primary_sources": [
+        {
+          "url": "https://www.intel.com/content/www/us/en/support/articles/000015080/programs.html",
+          "section": "Can I Use the Intel Logo?; reviewed October 10, 2025",
+          "scope": "Third-party Intel logo use"
+        },
+        {
+          "url": "https://github.com/intel/intel-extension-for-transformers/tree/087056c348f3321a78bffde6fc35c81a6aaf19d9",
+          "scope": "Official NeuralChat/sample UI asset provenance"
+        }
+      ],
+      "remaining_gap": "Find a distinct licensed NeuralChat family graphic or obtain publisher-logo permission. Mistral base-model lineage must not be misrepresented as Intel publisher branding.",
+      "notes": []
+    },
+    {
+      "key": "poolside",
+      "family_ids": [
+        "laguna"
+      ],
+      "publisher": "Poolside",
+      "verdict": "conditional_integration_permission_scope_unestablished",
+      "ready_for_automatic_bundling": false,
+      "review_summary": "Poolside has real no-prior-approval exceptions, including open-source integrations. Section 12 nominative uses are plain text unless separately authorized; section 14 integrations require relational naming, an OSI license, an explicit non-endorsement disclaimer and truthful capabilities. This general model catalog does not clearly satisfy that specialized project-name condition. Logo usage is not universally prohibited.",
+      "artwork_candidates": [
+        {
+          "url": "https://poolside.ai/brand/Poolside-logo.zip",
+          "classification": "official-publisher"
+        },
+        {
+          "url": "https://poolside.ai/brand/Poolside-logomark.zip",
+          "classification": "official-publisher"
+        },
+        {
+          "url": "https://poolside.ai/brand/Poolside-press-kit.zip",
+          "classification": "official-publisher",
+          "review_limit_bytes": 12582912,
+          "internal_terms_inspected": false
+        }
+      ],
+      "primary_sources": [
+        {
+          "url": "https://poolside.ai/legal/trademark-guidelines",
+          "section": "3, 4, 8, 12 and 14; updated June 29, 2026",
+          "scope": "Poolside/product names and logos; conditional community-integration offer"
+        }
+      ],
+      "remaining_gap": "Determine whether this catalog use qualifies for the integration-logo exception or obtain specific permission. Do not silently convert conditional text/relational permission into an unrestricted logo license.",
+      "notes": [
+        "Official logo images must remain unaltered and readable with clear space. Press ZIP exceeded the bounded inspection size; internal terms not claimed read."
+      ]
+    },
+    {
+      "key": "yi-extra",
+      "family_ids": [
+        "yi"
+      ],
+      "publisher": "01.AI",
+      "verdict": "project_artwork_permission_unestablished",
+      "ready_for_automatic_bundling": false,
+      "review_summary": "Official Yi source contains exact light/dark logo SVGs, but its README describes Apache rights for code and model weights. The hosted API platform agreement separately restricts corporate-name/logo use. That agreement is service-scoped, so it is not treated as a conclusive global ban on all separately released Yi project graphics.",
+      "artwork_candidates": [
+        {
+          "url": "https://raw.githubusercontent.com/01-ai/Yi/f73194cc16e82df438bc01240b8e4b622209f3eb/assets/img/Yi_logo_icon_dark.svg",
+          "classification": "official-family",
+          "bytes": 869
+        },
+        {
+          "url": "https://raw.githubusercontent.com/01-ai/Yi/f73194cc16e82df438bc01240b8e4b622209f3eb/assets/img/Yi_logo_icon_light.svg",
+          "classification": "official-family",
+          "bytes": 865
+        }
+      ],
+      "primary_sources": [
+        {
+          "url": "https://raw.githubusercontent.com/01-ai/Yi/f73194cc16e82df438bc01240b8e4b622209f3eb/README.md",
+          "section": "Header and License",
+          "scope": "Official family artwork and code/weights license statement"
+        },
+        {
+          "url": "https://platform.01.ai/useragreement",
+          "section": "10. Brand Terms of Use",
+          "scope": "Hosted API platform user agreement"
+        }
+      ],
+      "remaining_gap": "Establish artwork-specific license scope or a graphical identification exception before bundling; preserve exact supplied SVG, attribution and notices if granted.",
+      "notes": []
+    },
+    {
+      "key": "glm-extra",
+      "family_ids": [
+        "glm"
+      ],
+      "publisher": "Z.ai / Zhipu AI",
+      "verdict": "project_artwork_permission_unestablished",
+      "ready_for_automatic_bundling": false,
+      "review_summary": "The official GLM-4.5 repository contains a genuine compact logo SVG. Its repository license is Apache 2.0; the README MIT statement concerns model releases and is not a separate logo grant. Hosted Z.ai terms reserve marks by prior-consent clause. The service scope does not conclusively decide standalone local OSS-artwork use.",
+      "artwork_candidates": [
+        {
+          "url": "https://raw.githubusercontent.com/zai-org/GLM-4.5/170f20b2c10659008fdbc909d478bc2a75bc3627/resources/logo.svg",
+          "classification": "official-family-or-publisher-needs-visual-classification",
+          "bytes": 11036,
+          "sha256": "e60742a0b37f805e654249dedb7b6ca11c785a60a2dd9ae33864668dce217693"
+        }
+      ],
+      "primary_sources": [
+        {
+          "url": "https://raw.githubusercontent.com/zai-org/GLM-4.5/170f20b2c10659008fdbc909d478bc2a75bc3627/README.md",
+          "section": "Header logo and model release licensing",
+          "scope": "Official asset provenance"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/zai-org/GLM-4.5/170f20b2c10659008fdbc909d478bc2a75bc3627/LICENSE",
+          "section": "2, 4 and 6",
+          "scope": "Repository copyright and customary-origin trademark exception"
+        },
+        {
+          "url": "https://chat.z.ai/legal-agreement/terms-of-service",
+          "section": "V.2; updated April 14, 2026",
+          "scope": "Hosted services"
+        }
+      ],
+      "remaining_gap": "Clarify whether customary-origin use covers this specific graphical identification, or locate a specific brand grant. Do not claim the service agreement globally supersedes the separate project license.",
+      "notes": []
+    }
+  ],
+  "additional_positive_source_review": {
+    "publisher": "MiniMax",
+    "url": "https://www.minimax.cn/brand-vi",
+    "section": "Our Logo",
+    "finding": "Official brand-specific source expressly offers the logo for external company identification and supplies downloads. This is a positive conditional-use source, unlike a bare logo found in website HTML.",
+    "parent_reviewed_conditions": "Parent agent reviewed the linked usage modal: non-transferable, no sublicensing, preserve supplied mark and no endorsement. This specialist independently confirmed the brand-page offer, not the full modal text.",
+    "recommendation": "Conditional company-identification use is supportable if the recorded exact usage conditions are met; do not label it an open license or let an exporter purport to grant downstream logo rights."
+  },
+  "separate_provider_identity_note": {
+    "url": "https://github.com/ggml-org/llama.brand/blob/master/BRAND-USAGE.md",
+    "finding": "Explicit additional permission covers commercial/software redistribution and adaptations with attribution and no endorsement, despite underlying CC-BY-NC label. Applies to Llama.app/llama.cpp only; it is not a Meta Llama model-family asset."
+  }
+}

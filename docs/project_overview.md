@@ -1,5 +1,11 @@
-# A.G.E.N.T. Smith
+# Legion
 ## Documentation Overview
+
+**Local AI for Splunk** · *Multiple models. One investigation.*
+
+Legion is a local AI assistant for Splunk that brings specialized models together through LangGraph. It turns natural-language questions into searches and understandable answers, combining models with complementary strengths into one coordinated investigation workflow.
+
+The name Legion reflects multiple specialized models working together through LangGraph: planning, writing SPL, reviewing queries and evidence, and explaining results form one coordinated investigation.
 
 This page is the reader's starting point. It does not try to explain the whole platform again. It tells you which document to read next based on what you need.
 
@@ -10,8 +16,8 @@ If you want the short explanation of what changed in `v1.5.3`, read:
 If you want the short explanation of what changed in `v1.5.2`, read:
 - [v1.5.2 Release Highlights](project/v1_5_2_delta.md)
 
-If you want the shortest explanation of what A.G.E.N.T. Smith is, read:
-- [What A.G.E.N.T. Smith Is](whitepapers/project_one_page_white_paper.md)
+If you want the shortest explanation of what Legion is, read:
+- [What Legion Is](whitepapers/project_one_page_white_paper.md)
 
 If you are trying to stand the platform up for the first time, read:
 - [Initial Setup Guide](runbooks/initial_setup.md)
@@ -30,7 +36,7 @@ If you want the live workflow view in the UI, open:
 
 ## Read By Audience
 - Business or leadership reader:
-  - [What A.G.E.N.T. Smith Is](whitepapers/project_one_page_white_paper.md)
+  - [What Legion Is](whitepapers/project_one_page_white_paper.md)
   - [Executive Summary](whitepapers/executive_white_paper.md)
 - Security engineer or architect:
   - [Technical Deep Dive](whitepapers/technical_deep_dive.md)
@@ -63,13 +69,13 @@ If you want the live workflow view in the UI, open:
 - Internal/Linux SPL benchmark programs and ten-domain learning loop (`v1.5.2`)
 
 ## Scope Boundary
-- Detect, Triage, and Investigate are implemented
-- Respond and Recover are still manual
-- SOAR is planned, not active
+- Guarded, read-only Splunk investigation is supported
+- Security-event triage and SOAR-driven response are roadmap capabilities
+- Respond and Recover are manual
 - The current system is a guarded MVP analyst augmentation platform, not yet a production control plane
 
 ## Recommended Reading Order
-1. [What A.G.E.N.T. Smith Is](whitepapers/project_one_page_white_paper.md)
+1. [What Legion Is](whitepapers/project_one_page_white_paper.md)
 2. [Technical Deep Dive](whitepapers/technical_deep_dive.md)
 3. [Initial Setup Guide](runbooks/initial_setup.md)
 4. [Health Check](runbooks/health_check.md)
@@ -84,7 +90,6 @@ The `docs/reference/` tree is the advanced knowledge and RAG support library. It
 ## GitHub Link Note
 Browse these docs from the repository root with normal relative links (for example `docs/runbooks/initial_setup.md` from `README.md`).
 
-**If GitHub blob preview fails** (unicorn / server error page), use the published site:
-**https://gosplunk.github.io/agtsmith/runbooks/initial_setup/**
+Use the [Initial Setup Guide](runbooks/initial_setup.md) from this checkout. Published documentation may still reflect the previous project name during the transition.
 
-See also the [Documentation Index](README.md).
+See also the [Documentation Index](index.md).

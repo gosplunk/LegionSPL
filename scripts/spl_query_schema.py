@@ -6,6 +6,8 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from datetime import date, datetime
+import math
 from typing import Any
 
 
@@ -36,7 +38,7 @@ class WritePlan:
         extra = data.get("extra_pipeline", data.get("pipeline", []))
         return cls(
             index_expr=str(data.get("index_expr", data.get("index", "index=* NOT index=_*"))).strip(),
-            sourcetype=str(data.get("sourcetype", "")).strip(),
+            sourcetype=str("" if data.get("sourcetype") is None else data["sourcetype"]).strip(),
             filters=[str(f).strip() for f in filters if str(f).strip()] if isinstance(filters, list) else [],
             aggregation=str(data.get("aggregation", "count")).strip().lower() or "count",
             group_by=[str(g).strip() for g in group_by if str(g).strip()] if isinstance(group_by, list) else [],
@@ -238,18 +240,26 @@ def constrained_writer_schema_hint() -> str:
     )
 
 
-# AnalyticalPlan is deliberately additive. WritePlan remains the constrained
-# writer contract until the planner-migration phase switches callers.
-ANALYTICAL_PLAN_VERSION = "1.0"
+# AnalyticalPlan is the authoritative semantic handoff for compiler-supported
+# routine analysis. WritePlan remains the bounded writer contract for explicit
+# unsupported/specialized fallback paths.
+ANALYTICAL_PLAN_VERSION = "1.3"
+LEGACY_ANALYTICAL_PLAN_VERSIONS = {"1.0", "1.1"}
+BOOLEAN_ANALYTICAL_PLAN_VERSION = "1.2"
+SUPPORTED_ANALYTICAL_PLAN_VERSIONS = {
+    ANALYTICAL_PLAN_VERSION,
+    BOOLEAN_ANALYTICAL_PLAN_VERSION,
+}
 MAX_ANALYTICAL_ROWS = 200
 MAX_DATASET_BRANCHES = 8
 MAX_PLAN_ITEMS = 32
+MAX_BOOLEAN_GROUP_MEMBERS = 8
 
 ALLOWED_FILTER_OPERATORS = {
     "eq", "neq", "lt", "lte", "gt", "gte", "in", "not_in",
-    "exists", "not_exists", "contains", "prefix", "suffix",
+    "exists", "not_exists", "contains", "prefix", "suffix", "cidr",
 }
-ALLOWED_NORMALIZATION_KINDS = {"native", "coalesce", "rex", "spath"}
+ALLOWED_NORMALIZATION_KINDS = {"native", "coalesce", "basename", "rex", "spath"}
 ALLOWED_MEASURE_FUNCTIONS = {
     "count", "dc", "sum", "avg", "min", "max", "values", "list",
     "earliest", "latest", "first", "last",
@@ -260,9 +270,12 @@ ALLOWED_MATERIALIZATION_PROFILES = {"probe", "interactive", "bounded"}
 ALLOWED_TIME_SPANS = re.compile(r"^(?:[1-9]\d*)(?:s|m|h|d|w|mon|q|y)$")
 ALLOWED_TIME_VALUES = re.compile(
     r"^(?:0|now|-[1-9]\d*(?:s|m|h|d|w|mon|q|y)"
-    r"(?:@(?:s|m|h|d|w|mon|q|y))?|@(?:s|m|h|d|w|mon|q|y)(?:\+\d+[smhdw])?)$",
+    r"(?:@(?:s|m|h|d|mon|q|y|w[0-6]?))?|"
+    r"@(?:s|m|h|d|mon|q|y|w[0-6]?)(?:\+\d+[smhdw])?"
+    r"|\d{4}-\d{2}-\d{2}|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)$",
     re.IGNORECASE,
 )
+UTC_ISO_DATETIME = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 SAFE_IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_.:-]*$")
 SAFE_DATASET_NAME = re.compile(r"^[A-Za-z0-9_*.:-]+$")
 SAFE_PLATFORM = re.compile(r"^[A-Za-z0-9_.:-]+$")
@@ -280,6 +293,34 @@ def _list_of_strings(value: Any) -> list[str]:
     return [str(item).strip() for item in value if str(item).strip()]
 
 
+def normalize_dataset_branches(branches: list["DatasetBranch"]) -> list["DatasetBranch"]:
+    """Deduplicate structural dataset branches while preserving analyst order."""
+    normalized: list[DatasetBranch] = []
+    seen: set[tuple[Any, ...]] = set()
+    for branch in branches:
+        filter_key = tuple(
+            sorted(
+                (
+                    str(item.get("field", "")).strip().casefold(),
+                    str(item.get("operator", "")).strip().casefold(),
+                    json.dumps(item.get("value"), sort_keys=True, separators=(",", ":")),
+                )
+                for item in branch.filters
+                if isinstance(item, dict)
+            )
+        )
+        key = (
+            branch.index.casefold(),
+            branch.sourcetype.casefold(),
+            branch.platform.casefold(),
+            filter_key,
+        )
+        if key not in seen:
+            normalized.append(branch)
+            seen.add(key)
+    return normalized
+
+
 @dataclass
 class DatasetBranch:
     index: str
@@ -291,8 +332,8 @@ class DatasetBranch:
     def from_dict(cls, data: dict[str, Any]) -> "DatasetBranch":
         return cls(
             index=str(data.get("index", "")).strip(),
-            sourcetype=str(data.get("sourcetype", "")).strip(),
-            platform=str(data.get("platform", "")).strip(),
+            sourcetype=str("" if data.get("sourcetype") is None else data["sourcetype"]).strip(),
+            platform=str("" if data.get("platform") is None else data["platform"]).strip(),
             filters=_list_of_dicts(data.get("filters")),
         )
 
@@ -367,18 +408,76 @@ class AnalyticalExecution:
 
 
 @dataclass
+class PredicateGroup:
+    operator: str = "or"
+    members: list[dict[str, Any]] = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "PredicateGroup":
+        return cls(
+            operator=str(data.get("operator", "or")).strip().lower(),
+            members=_list_of_dicts(data.get("members")),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"operator": self.operator, "members": self.members}
+
+
+@dataclass
+class AnalyticalSemantics:
+    """Reasoning-model interpretation metadata; never direct execution authority."""
+
+    domains: list[str] = field(default_factory=list)
+    activities: list[str] = field(default_factory=list)
+    qualifiers: list[dict[str, Any]] = field(default_factory=list)
+    relationships: list[dict[str, Any]] = field(default_factory=list)
+    assumptions: list[str] = field(default_factory=list)
+    confidence: float = 0.0
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any] | None) -> "AnalyticalSemantics":
+        payload = data if isinstance(data, dict) else {}
+        try:
+            confidence = float(payload.get("confidence", 0.0) or 0.0)
+        except (TypeError, ValueError):
+            confidence = -1.0
+        return cls(
+            domains=_list_of_strings(payload.get("domains")),
+            activities=_list_of_strings(payload.get("activities")),
+            qualifiers=_list_of_dicts(payload.get("qualifiers")),
+            relationships=_list_of_dicts(payload.get("relationships")),
+            assumptions=_list_of_strings(payload.get("assumptions")),
+            confidence=confidence,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "domains": self.domains,
+            "activities": self.activities,
+            "qualifiers": self.qualifiers,
+            "relationships": self.relationships,
+            "assumptions": self.assumptions,
+            "confidence": self.confidence,
+        }
+
+
+@dataclass
 class AnalyticalPlan:
     version: str = ANALYTICAL_PLAN_VERSION
     datasets: list[DatasetBranch] = field(default_factory=list)
     normalizations: list[FieldNormalization] = field(default_factory=list)
     dimensions: list[str] = field(default_factory=list)
     measures: list[dict[str, Any]] = field(default_factory=list)
+    pre_aggregation_predicates: list[dict[str, Any]] = field(default_factory=list)
+    pre_aggregation_predicate_groups: list[PredicateGroup] = field(default_factory=list)
     post_aggregation_predicates: list[dict[str, Any]] = field(default_factory=list)
     time_bin: dict[str, Any] | None = None
     ratios: list[dict[str, Any]] = field(default_factory=list)
     intersections: list[dict[str, Any]] = field(default_factory=list)
     ranking: list[dict[str, Any]] = field(default_factory=list)
     output_fields: list[str] = field(default_factory=list)
+    unresolved_requirements: list[dict[str, Any]] = field(default_factory=list)
+    semantics: AnalyticalSemantics = field(default_factory=AnalyticalSemantics)
     execution: AnalyticalExecution = field(default_factory=AnalyticalExecution)
 
     @classmethod
@@ -387,18 +486,37 @@ class AnalyticalPlan:
         analysis = data.get("analysis", {})
         analysis = analysis if isinstance(analysis, dict) else {}
         raw_time_bin = analysis.get("time_bin")
+        raw_version = str(data.get("version", ANALYTICAL_PLAN_VERSION)).strip()
+        has_boolean_groups = bool(
+            _list_of_dicts(analysis.get("pre_aggregation_predicate_groups"))
+        )
+        version = (
+            ANALYTICAL_PLAN_VERSION
+            if raw_version in LEGACY_ANALYTICAL_PLAN_VERSIONS
+            and not has_boolean_groups
+            else raw_version
+        )
         return cls(
-            version=str(data.get("version", ANALYTICAL_PLAN_VERSION)).strip(),
-            datasets=[
+            version=version,
+            datasets=normalize_dataset_branches([
                 DatasetBranch.from_dict(item)
                 for item in _list_of_dicts(data.get("datasets"))
-            ],
+            ]),
             normalizations=[
                 FieldNormalization.from_dict(item)
                 for item in _list_of_dicts(data.get("normalizations"))
             ],
             dimensions=_list_of_strings(analysis.get("dimensions")),
             measures=_list_of_dicts(analysis.get("measures")),
+            pre_aggregation_predicates=_list_of_dicts(
+                analysis.get("pre_aggregation_predicates")
+            ),
+            pre_aggregation_predicate_groups=[
+                PredicateGroup.from_dict(item)
+                for item in _list_of_dicts(
+                    analysis.get("pre_aggregation_predicate_groups")
+                )
+            ],
             post_aggregation_predicates=_list_of_dicts(
                 analysis.get("post_aggregation_predicates")
             ),
@@ -407,6 +525,10 @@ class AnalyticalPlan:
             intersections=_list_of_dicts(analysis.get("intersections")),
             ranking=_list_of_dicts(analysis.get("ranking")),
             output_fields=_list_of_strings(analysis.get("output_fields")),
+            unresolved_requirements=_list_of_dicts(
+                analysis.get("unresolved_requirements", data.get("unresolved_requirements"))
+            ),
+            semantics=AnalyticalSemantics.from_dict(data.get("semantics")),
             execution=AnalyticalExecution.from_dict(data.get("execution")),
         )
 
@@ -418,13 +540,26 @@ class AnalyticalPlan:
             "analysis": {
                 "dimensions": self.dimensions,
                 "measures": self.measures,
+                "pre_aggregation_predicates": self.pre_aggregation_predicates,
+                **(
+                    {
+                        "pre_aggregation_predicate_groups": [
+                            item.to_dict()
+                            for item in self.pre_aggregation_predicate_groups
+                        ]
+                    }
+                    if self.pre_aggregation_predicate_groups
+                    else {}
+                ),
                 "post_aggregation_predicates": self.post_aggregation_predicates,
                 "time_bin": self.time_bin,
                 "ratios": self.ratios,
                 "intersections": self.intersections,
                 "ranking": self.ranking,
                 "output_fields": self.output_fields,
+                "unresolved_requirements": self.unresolved_requirements,
             },
+            "semantics": self.semantics.to_dict(),
             "execution": self.execution.to_dict(),
         }
 
@@ -451,6 +586,35 @@ def _valid_identifier(value: Any) -> bool:
     return bool(SAFE_IDENTIFIER.fullmatch(str(value or "").strip()))
 
 
+def _valid_time_value(value: Any) -> bool:
+    text = str(value or "").strip()
+    if re.fullmatch(r'\d+(?:\.\d+)?', text):
+        numeric = float(text)
+        if not math.isfinite(numeric) or not numeric.is_integer():
+            return False
+        try:
+            from datetime import timezone
+            datetime.fromtimestamp(numeric, timezone.utc)
+            return True
+        except (OverflowError, OSError, ValueError):
+            return False
+    if not ALLOWED_TIME_VALUES.fullmatch(text):
+        return False
+    if re.search(r"\d{4}-\d{2}-\d{2}[Tt]", text):
+        if not UTC_ISO_DATETIME.fullmatch(text):
+            return False
+        try:
+            datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ")
+        except ValueError:
+            return False
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        try:
+            date.fromisoformat(text)
+        except ValueError:
+            return False
+    return True
+
+
 def _validate_predicate(predicate: dict[str, Any], *, fields_are_measures: bool = False) -> str:
     field_name = str(predicate.get("field", "")).strip()
     operator = str(predicate.get("operator", "")).strip().lower()
@@ -471,8 +635,41 @@ def _validate_predicate(predicate: dict[str, Any], *, fields_are_measures: bool 
 
 def validate_analytical_plan(plan: AnalyticalPlan) -> tuple[bool, list[str]]:
     errors: list[str] = []
-    if plan.version != ANALYTICAL_PLAN_VERSION:
+    if plan.version not in SUPPORTED_ANALYTICAL_PLAN_VERSIONS:
         errors.append(f"unsupported_version:{plan.version}")
+    if (
+        plan.pre_aggregation_predicate_groups
+        and plan.version
+        not in {BOOLEAN_ANALYTICAL_PLAN_VERSION, ANALYTICAL_PLAN_VERSION}
+    ):
+        errors.append("boolean_group_version_required")
+    if (
+        len(plan.semantics.domains) > 16
+        or len(plan.semantics.activities) > 16
+        or len(plan.semantics.qualifiers) > 16
+        or len(plan.semantics.relationships) > 16
+        or len(plan.semantics.assumptions) > 16
+    ):
+        errors.append("semantic_interpretation_count_invalid")
+    if any(not _valid_identifier(item) for item in plan.semantics.domains):
+        errors.append("semantic_domain_invalid")
+    if any(not _valid_identifier(item) for item in plan.semantics.activities):
+        errors.append("semantic_activity_invalid")
+    if (
+        any(
+            not item
+            or len(json.dumps(item, sort_keys=True, ensure_ascii=True)) > 1024
+            for item in [*plan.semantics.qualifiers, *plan.semantics.relationships]
+        )
+    ):
+        errors.append("semantic_relationship_invalid")
+    if any(
+        len(item) > 256 or any(ord(char) < 32 and char not in "\t" for char in item)
+        for item in plan.semantics.assumptions
+    ):
+        errors.append("semantic_assumption_invalid")
+    if not 0.0 <= plan.semantics.confidence <= 1.0:
+        errors.append("semantic_confidence_invalid")
     if not plan.datasets or len(plan.datasets) > MAX_DATASET_BRANCHES:
         errors.append("dataset_branch_count_invalid")
     for branch in plan.datasets:
@@ -503,6 +700,8 @@ def validate_analytical_plan(plan: AnalyticalPlan) -> tuple[bool, list[str]]:
             errors.append(f"normalization_native_arity_invalid:{normalization.output}")
         if normalization.kind == "coalesce" and len(normalization.fields) < 2:
             errors.append(f"normalization_coalesce_arity_invalid:{normalization.output}")
+        if normalization.kind == "basename" and not normalization.fields:
+            errors.append(f"normalization_basename_arity_invalid:{normalization.output}")
         if normalization.kind == "rex":
             if (
                 not _valid_identifier(normalization.source_field)
@@ -531,7 +730,7 @@ def validate_analytical_plan(plan: AnalyticalPlan) -> tuple[bool, list[str]]:
         measure_names.add(name)
         if function not in ALLOWED_MEASURE_FUNCTIONS:
             errors.append(f"measure_function_not_allowed:{function}")
-        if function != "count" and not _valid_identifier(field_name):
+        if (function != "count" or field_name) and not _valid_identifier(field_name):
             errors.append(f"measure_field_invalid:{name}")
         condition = measure.get("condition")
         if condition is not None:
@@ -541,8 +740,43 @@ def validate_analytical_plan(plan: AnalyticalPlan) -> tuple[bool, list[str]]:
                 reason = _validate_predicate(condition)
                 if reason:
                     errors.append(f"measure_condition_invalid:{name}:{reason}")
+    if len(plan.pre_aggregation_predicates) > MAX_PLAN_ITEMS:
+        errors.append("pre_aggregation_predicate_count_invalid")
+    for predicate in plan.pre_aggregation_predicates:
+        reason = _validate_predicate(predicate)
+        if reason:
+            errors.append(f"pre_aggregation_{reason}")
+    grouped_item_count = 0
+    if plan.pre_aggregation_predicate_groups and len(plan.datasets) != 1:
+        errors.append("boolean_group_dataset_branch_count_invalid")
+    for group in plan.pre_aggregation_predicate_groups:
+        if group.operator != "or":
+            errors.append(f"boolean_group_operator_not_allowed:{group.operator}")
+        if not 2 <= len(group.members) <= MAX_BOOLEAN_GROUP_MEMBERS:
+            errors.append("boolean_group_member_count_invalid")
+        grouped_item_count += len(group.members)
+        for member in group.members:
+            if any(key in member for key in ("members", "predicates", "groups")):
+                errors.append("boolean_group_depth_invalid")
+                continue
+            operator = str(member.get("operator", "")).strip().lower()
+            if operator not in {"eq", "in"}:
+                errors.append(f"boolean_group_member_operator_not_allowed:{operator}")
+                continue
+            reason = _validate_predicate(member)
+            if reason:
+                errors.append(f"boolean_group_member_{reason}")
+    if len(plan.pre_aggregation_predicates) + grouped_item_count > MAX_PLAN_ITEMS:
+        errors.append("pre_aggregation_predicate_count_invalid")
     if not plan.measures and not plan.output_fields:
         errors.append("analysis_requires_measure_or_output")
+    for unresolved in plan.unresolved_requirements:
+        role = str(unresolved.get("semantic_role", "")).strip()
+        reason = str(unresolved.get("reason", "")).strip()
+        if not _valid_identifier(role) or not reason or len(reason) > 256:
+            errors.append("unresolved_requirement_invalid")
+        elif bool(unresolved.get("required", True)):
+            errors.append(f"required_semantic_role_unresolved:{role}")
     if plan.time_bin is not None:
         field_name = str(plan.time_bin.get("field", "_time")).strip()
         span = str(plan.time_bin.get("span", "")).strip()
@@ -598,6 +832,8 @@ def validate_analytical_plan(plan: AnalyticalPlan) -> tuple[bool, list[str]]:
             limit = int(rank.get("limit", plan.execution.row_limit))
         except (TypeError, ValueError):
             limit = 0
+        if str(rank.get("comparison", "auto")) not in {"auto", "num", "str", "ip"}:
+            errors.append("ranking_comparison_unsupported")
         if not _valid_identifier(field_name) or direction not in ALLOWED_RANK_DIRECTIONS:
             errors.append("ranking_invalid")
         elif plan.measures and field_name not in result_fields:
@@ -609,10 +845,36 @@ def validate_analytical_plan(plan: AnalyticalPlan) -> tuple[bool, list[str]]:
     if plan.measures and any(item not in result_fields for item in plan.output_fields):
         errors.append("output_field_unknown")
     execution = plan.execution
-    if not ALLOWED_TIME_VALUES.fullmatch(execution.earliest):
+    if not _valid_time_value(execution.earliest):
         errors.append("earliest_time_invalid")
-    if not ALLOWED_TIME_VALUES.fullmatch(execution.latest):
+    if not _valid_time_value(execution.latest):
         errors.append("latest_time_invalid")
+    if (re.fullmatch(r'\d+(?:\.\d+)?', execution.earliest)
+            and re.fullmatch(r'\d+(?:\.\d+)?', execution.latest)
+            and _valid_time_value(execution.earliest) and _valid_time_value(execution.latest)
+            and float(execution.earliest) >= float(execution.latest)):
+        errors.append('time_range_invalid')
+    if (
+        re.fullmatch(r"\d{4}-\d{2}-\d{2}", execution.earliest)
+        and re.fullmatch(r"\d{4}-\d{2}-\d{2}", execution.latest)
+    ):
+        try:
+            if date.fromisoformat(execution.earliest) >= date.fromisoformat(execution.latest):
+                errors.append("time_range_invalid")
+        except ValueError:
+            pass
+    if (
+        UTC_ISO_DATETIME.fullmatch(execution.earliest)
+        and UTC_ISO_DATETIME.fullmatch(execution.latest)
+    ):
+        try:
+            if datetime.strptime(execution.earliest, "%Y-%m-%dT%H:%M:%SZ") >= datetime.strptime(
+                execution.latest,
+                "%Y-%m-%dT%H:%M:%SZ",
+            ):
+                errors.append("time_range_invalid")
+        except ValueError:
+            pass
     if execution.row_limit <= 0 or execution.row_limit > MAX_ANALYTICAL_ROWS:
         errors.append("row_limit_out_of_range")
     if execution.materialization not in ALLOWED_MATERIALIZATION_PROFILES:

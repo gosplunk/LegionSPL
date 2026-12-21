@@ -1,7 +1,7 @@
 # Security Policy
 
 ## Scope
-A.G.E.N.T. Smith is a homelab and research project centered on guarded, read-only Splunk investigation workflows. It is not marketed as a production security control plane.
+Legion is a homelab and research project centered on guarded, read-only Splunk investigation workflows. It is not marketed as a production security control plane.
 
 ## Supported Use
 This repository is intended for:

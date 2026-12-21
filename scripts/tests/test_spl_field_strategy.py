@@ -8,6 +8,7 @@ import sys
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -19,6 +20,7 @@ from spl_field_strategy import (  # noqa: E402
     field_exists,
     resolve_field_strategy,
     rewrite_query_fields_first,
+    _verify_domain_fields,
 )
 from query_templates import TEMPLATES  # noqa: E402
 from run_unknown_env_benchmark import evaluate_field_strategy_oracle  # noqa: E402
@@ -35,6 +37,22 @@ APACHE_QUERY = (
 class SplFieldStrategyTests(unittest.TestCase):
     def setUp(self) -> None:
         clear_field_verification_cache()
+
+    def test_native_inventory_partial_state_survives_cache_boundary(self) -> None:
+        with patch("spl_field_strategy._default_live_verifier", return_value={
+            "structured": {"results": [{"field": "SourceIp"}], "total_rows": 201, "truncated": True}
+        }) as probe:
+            first = _verify_domain_fields("windows_sysmon", "XmlWinEventLog", "1", "2", verifier=None, cache_ttl_seconds=60)
+            cached = _verify_domain_fields("windows_sysmon", "XmlWinEventLog", "1", "2", verifier=None, cache_ttl_seconds=60)
+        self.assertEqual(first, ({"SourceIp"}, "field_inventory_truncated", False))
+        self.assertEqual(cached, ({"SourceIp"}, "field_inventory_truncated", True))
+        probe.assert_called_once()
+
+    def test_tstats_generating_command_is_preserved_exactly(self) -> None:
+        query = "| tstats count where index=* NOT index=_* by index | sort - count"
+        rewritten, actions = rewrite_query_fields_first(query, {})
+        self.assertEqual(rewritten, query)
+        self.assertEqual(actions, ["preserved_tstats_generating_command"])
 
     @staticmethod
     def _bound(index_expr: str = "index=linux") -> dict:
@@ -75,6 +93,30 @@ class SplFieldStrategyTests(unittest.TestCase):
         self.assertEqual(strategy["trusted_coalesce_hints"], {})
         self.assertEqual(calls, [("linux", "access_combined")])
         self.assertTrue(any(action.startswith("removed_redundant_rex") for action in actions))
+
+    def test_verified_fields_retain_bounded_discovery_samples_as_hints(self) -> None:
+        strategy = resolve_field_strategy(
+            "Show top Apache client IPs",
+            {
+                "intent": "apache_access_top_ips",
+                "canonical_template_query": APACHE_QUERY,
+            },
+            field_bind_output=self._bound(),
+            field_discovery_output={
+                "field_samples": {"clientip": ["192.0.2.4", "", "198.51.100.7"]},
+                "field_samples_source": "bounded_live_probe",
+            },
+            verifier=lambda *_args: {"clientip", "status", "method"},
+            profile={},
+        )
+        self.assertEqual(
+            strategy["roles"]["src_ip"]["observed_values"],
+            ["192.0.2.4", "198.51.100.7"],
+        )
+        self.assertEqual(
+            strategy["roles"]["src_ip"]["value_evidence_source"],
+            "bounded_live_probe",
+        )
 
     def test_raw_only_apache_keeps_regex_fallback(self) -> None:
         strategy = resolve_field_strategy(
@@ -278,6 +320,8 @@ class SplFieldStrategyTests(unittest.TestCase):
                 "fields_first_stale_profile_evidence",
                 "fields_first_sparse_profile_evidence",
                 "fields_first_vpc_rex_preservation",
+                "semantic_binding_http_method_native_post",
+                "semantic_binding_http_method_misleading_name",
             },
         )
         results = [evaluate_field_strategy_oracle(case) for case in oracle_cases]

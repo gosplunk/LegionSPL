@@ -22,7 +22,7 @@ LAB_DATA_LAYOUT=existing_lab
 LAB_DATA_ENABLED=0      # set 1 to enforce verify gate in spl-autonomy-check
 ```
 
-See [config/ui.env.example](../../config/ui.env.example) for placeholders.
+See [config/ui.env.example](https://github.com/gosplunk/LegionSPL/blob/main/config/ui.env.example) for placeholders.
 
 ### MCP token (verify step)
 
@@ -40,7 +40,7 @@ Existing `SPLUNK_LAB_BEARER_TOKEN` in `config/ui.env` is used by `lab_data_verif
 | `cloud_only` | AWS CloudTrail and Microsoft 365 activity |
 | `expanded_lab` | All on-premises, multi-index, test, and cloud mappings |
 
-Config: [config/lab_data_layout.yaml](../../config/lab_data_layout.yaml)
+Config: [config/lab_data_layout.yaml](https://github.com/gosplunk/LegionSPL/blob/main/config/lab_data_layout.yaml)
 
 Auto-detect: if profile has `soc_linux` + `soc_windows` → `multi_index_ideal`; elif `linux` + `botsv3` → `existing_lab`; else → `minimal_ci`.
 
@@ -127,7 +127,7 @@ source-native event format.
 
 ## Event catalog
 
-[config/lab_data_events.yaml](../../config/lab_data_events.yaml) defines:
+[config/lab_data_events.yaml](https://github.com/gosplunk/LegionSPL/blob/main/config/lab_data_events.yaml) defines:
 
 - `linux_failed_ssh` — Failed password / Invalid user (auth benchmark)
 - `linux_sudo` — sudo privilege escalation
@@ -170,7 +170,7 @@ make spl-autonomy-check
 |---------|-----|
 | HEC 403 | Token missing index permission; add target indexes to HEC token |
 | `sudo -u splunk` permission errors | This lab runs `splunkd` as **root** — use `sudo /opt/splunk/bin/splunk edit user dev ...` or REST via `SPLUNK_ADMIN_*` |
-| `make lab-data-install` not found | Run from repo: `cd ~/ai_projects/agtsmith && make lab-data-install` |
+| `make lab-data-install` not found | Run from repo: `cd /home/operator/LegionSPL && make lab-data-install` |
 | Verify 0 rows | Wait 30s for indexing; widen `--hours`; run `make lab-data-generate` again |
 | Wrong index in SPL | Run `make env-profile-refresh` after generate |
 | Cleanup incomplete | Events outside `-7d` window; run cleanup with `--hours 168` |

@@ -69,6 +69,41 @@ class SourcetypeCardsTests(unittest.TestCase):
             ctx = format_cards_context(rows)
             self.assertIn("[SOURCETYPE_CARDS]", ctx)
 
+    def test_zero_score_does_not_inject_arbitrary_first_card(self) -> None:
+        cards = [
+            {
+                "sourcetype": "irrelevant:first",
+                "card_text": "totally unrelated telemetry",
+                "use_cases": [],
+            }
+        ]
+        self.assertEqual(
+            cards_for_question("count POST requests", intent="web_count", cards=cards),
+            [],
+        )
+
+    def test_explicit_dataset_lock_filters_cards_before_similarity(self) -> None:
+        cards = [
+            {
+                "sourcetype": "access_combined",
+                "indexes": ["web"],
+                "card_text": "POST HTTP requests",
+                "use_cases": ["web_count"],
+            },
+            {
+                "sourcetype": "custom:app",
+                "indexes": ["other"],
+                "card_text": "POST HTTP requests with a stronger lexical match",
+                "use_cases": ["web_count"],
+            },
+        ]
+        chosen = cards_for_question(
+            'count POST requests in index="web" sourcetype="access_combined"',
+            intent="web_count",
+            cards=cards,
+        )
+        self.assertEqual([row["sourcetype"] for row in chosen], ["access_combined"])
+
 
 if __name__ == "__main__":
     unittest.main()

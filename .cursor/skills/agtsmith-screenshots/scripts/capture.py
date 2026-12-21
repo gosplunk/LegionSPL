@@ -63,8 +63,9 @@ def agtsmith_login(page, base_url: str) -> None:
 
 
 def assert_authenticated(page) -> None:
-    if "/login" in page.url or page.locator('input[name="password"], #password, #login-password').count():
-        raise AuthenticationError("authenticated screenshot target redirected to login")
+    if ("/login" in page.url or "/setup/first-run" in page.url
+            or page.locator('input[name="password"], #password, #login-password').count()):
+        raise AuthenticationError("authenticated screenshot target requires sign-in or first-run setup")
 
 
 def _target_tags(target: dict, configure_ui_tag: str) -> list[str]:

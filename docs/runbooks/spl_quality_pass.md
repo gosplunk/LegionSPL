@@ -7,7 +7,7 @@
 
 ## Command
 ```bash
-cd ~/agtsmith
+cd ~/LegionSPL
 make model-spl-quality-deep
 ```
 

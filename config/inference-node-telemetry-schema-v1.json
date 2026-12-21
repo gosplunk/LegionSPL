@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-smith.local/schemas/inference-node-telemetry-v1.json",
+  "title": "A.G.E.N.T. Smith Inference Node Telemetry v1",
+  "type": "object",
+  "required": ["schema_version", "telemetry_version", "node", "ollama", "compute", "logs", "timestamp"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "telemetry_version": {"type": "string"},
+    "node": {
+      "type": "object",
+      "required": ["id", "hostname", "os", "architecture"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "maxLength": 63},
+        "display_name": {"type": "string"},
+        "hostname": {"type": "string"},
+        "os": {"enum": ["linux", "windows", "darwin", "unknown"]},
+        "os_release": {"type": "string"},
+        "architecture": {"type": "string"}
+      }
+    },
+    "ollama": {
+      "type": "object",
+      "required": ["reachable", "version", "models_installed", "models_loaded"],
+      "properties": {
+        "reachable": {"type": "boolean"},
+        "version": {"type": "string"},
+        "models_installed": {"type": "integer", "minimum": 0},
+        "installed_models": {"type": "array", "items": {"type": "object"}},
+        "models_loaded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {"type": "string"},
+              "size_bytes": {"type": ["integer", "number", "null"]},
+              "size_vram_bytes": {"type": ["integer", "number", "null"]},
+              "expires_at": {"type": ["string", "null"]}
+            }
+          }
+        }
+      }
+    },
+    "compute": {
+      "type": "object",
+      "required": ["cpu", "accelerators"],
+      "properties": {
+        "cpu": {
+          "type": "object",
+          "required": ["available"],
+          "properties": {
+            "available": {"type": "boolean"},
+            "utilization_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+            "logical_cores": {"type": ["integer", "null"], "minimum": 1},
+            "provider": {"type": "string"}
+          }
+        },
+        "accelerators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["provider", "index", "name"],
+            "properties": {
+              "provider": {"type": "string"},
+              "index": {"type": ["integer", "string"]},
+              "name": {"type": "string"},
+              "utilization_pct": {"type": ["number", "null"]},
+              "memory_utilization_pct": {"type": ["number", "null"]},
+              "vram_used_mib": {"type": ["number", "null"]},
+              "vram_total_mib": {"type": ["number", "null"]},
+              "temperature_c": {"type": ["number", "null"]},
+              "power_draw_w": {"type": ["number", "null"]}
+            }
+          }
+        }
+      }
+    },
+    "logs": {
+      "type": "object",
+      "required": ["available", "provider"],
+      "properties": {
+        "available": {"type": "boolean"},
+        "provider": {"type": "string"}
+      }
+    },
+    "timestamp": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": true
+}

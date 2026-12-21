@@ -61,6 +61,12 @@ class IndexActivityProfileTests(unittest.TestCase):
         self.assertEqual(structured.get("profile_window"), "-1h")
         self.assertGreaterEqual(int(structured.get("total_rows", 0)), 1)
 
+    def test_profile_cannot_rank_event_fields_or_list_inactive_indexes(self) -> None:
+        profile = _fresh_profile()
+        for question in ("In the windows index over the last hour extract the five most frequent IDs",
+                         "List available indexes in the last hour"):
+            self.assertIsNone(profile_inventory_structured_results(question, profile))
+
     def test_profile_is_fresh_respects_age(self) -> None:
         profile = _fresh_profile()
         self.assertTrue(profile_is_fresh(profile, max_age_minutes=60))

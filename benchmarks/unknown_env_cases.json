@@ -225,5 +225,58 @@
     "required_patterns": ["\\|\\s*rex\\b"],
     "forbidden_patterns": ["\\|\\s*spath\\b"],
     "required_action_prefixes": ["preserved_raw_required_extraction"]
+  },
+  {
+    "id": "semantic_binding_http_method_native_post",
+    "benchmark_mode": "field_strategy_oracle",
+    "question": "How many POST requests show up in my Apache logs?",
+    "expected_intent": "apache_access_top_ips",
+    "sourcetype": "access_combined",
+    "index_expr": "index=web",
+    "canonical_query": "search index=web sourcetype=access_combined | rex field=_raw \"\\\"(?<method>[A-Z]+) \\S+\" | stats count by method",
+    "role_mappings": {"method": ["method"]},
+    "live_fields_by_index": {"web": ["method", "_raw"]},
+    "semantic_evidence_by_index": {
+      "web": {
+        "sampled_events": 100,
+        "populated_events": 100,
+        "recognized_events": 100,
+        "recognized_distinct": 3,
+        "required_literal_hits": 0,
+        "observed_values": ["GET", "HEAD", "PATCH"]
+      }
+    },
+    "expected_trusted_fields": ["method"],
+    "expected_method_binding_status": "verified",
+    "expected_method_binding_kind": "native",
+    "required_patterns": ["\\|\\s*stats count by method"],
+    "forbidden_patterns": ["\\|\\s*rex\\b"],
+    "required_action_prefixes": ["removed_redundant_rex"]
+  },
+  {
+    "id": "semantic_binding_http_method_misleading_name",
+    "benchmark_mode": "field_strategy_oracle",
+    "question": "How many POST requests show up in my Apache logs?",
+    "expected_intent": "apache_access_top_ips",
+    "sourcetype": "access_combined",
+    "index_expr": "index=business",
+    "canonical_query": "search index=business sourcetype=access_combined | rex field=_raw \"\\\"(?<method>[A-Z]+) \\S+\" | stats count by method",
+    "role_mappings": {"method": ["method"]},
+    "live_fields_by_index": {"business": ["method", "_raw"]},
+    "semantic_evidence_by_index": {
+      "business": {
+        "sampled_events": 100,
+        "populated_events": 100,
+        "recognized_events": 33,
+        "recognized_distinct": 1,
+        "required_literal_hits": 0,
+        "observed_values": ["DELETE"]
+      }
+    },
+    "expected_trusted_fields": [],
+    "expected_method_binding_status": "unresolved",
+    "required_patterns": ["\\|\\s*rex\\b"],
+    "forbidden_patterns": [],
+    "required_action_prefixes": ["preserved_rex_fallback"]
   }
 ]

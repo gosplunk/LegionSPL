@@ -1,7 +1,7 @@
-# A.G.E.N.T. Smith - System Design
+# Legion - System Design
 
 ## Purpose
-This document is the concise implementation reference for A.G.E.N.T. Smith. It describes the current runtime components, the control model, and the boundary between what exists today and what is planned later.
+This document is the concise implementation reference for Legion. It describes the current runtime components, the control model, and the boundary between what exists today and what is planned later.
 
 ## Current Runtime
 - Controller node: Linux host, for example a Raspberry Pi or small server
@@ -126,12 +126,11 @@ flowchart TD
 - This is local runtime access control and auditability, not enterprise IAM
 
 ## Current Scope
-- Detect: implemented
-- Triage: implemented
-- Investigate: implemented
+- Guarded, read-only Splunk investigation: supported
+- Security-event triage: roadmap
 - Respond: manual only
 - Recover: manual only
-- SOAR: planned only
+- SOAR-driven response: roadmap
 
 ## Offline Optimization Layer
 - Gold corpus generation uses the live LangGraph pipeline to capture reference intent, tool choice, SPL shape, and result behavior.

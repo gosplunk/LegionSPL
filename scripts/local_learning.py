@@ -22,7 +22,7 @@ from runtime_config import (
     DEFAULT_MODEL_QUERY_PLANNER,
     DEFAULT_MODEL_QUERY_WRITER,
     DEFAULT_MODEL_SECURITY_REVIEWER,
-    get_ollama_host,
+    get_model_assignment,
     parse_env_file,
 )
 
@@ -157,9 +157,9 @@ def _runtime_models() -> dict[str, str]:
     _lines, file_values = parse_env_file()
     values = {**file_values, **env}
     return {
-        "planner": str(values.get("OLLAMA_MODEL_QUERY_PLANNER", DEFAULT_MODEL_QUERY_PLANNER)).strip() or DEFAULT_MODEL_QUERY_PLANNER,
-        "writer": str(values.get("OLLAMA_MODEL_QUERY_WRITER", DEFAULT_MODEL_QUERY_WRITER)).strip() or DEFAULT_MODEL_QUERY_WRITER,
-        "reviewer": str(values.get("OLLAMA_MODEL_SECURITY_REVIEWER", DEFAULT_MODEL_SECURITY_REVIEWER)).strip() or DEFAULT_MODEL_SECURITY_REVIEWER,
+        "planner": get_model_assignment("OLLAMA_MODEL_QUERY_PLANNER", DEFAULT_MODEL_QUERY_PLANNER),
+        "writer": get_model_assignment("OLLAMA_MODEL_QUERY_WRITER", DEFAULT_MODEL_QUERY_WRITER),
+        "reviewer": get_model_assignment("OLLAMA_MODEL_SECURITY_REVIEWER", DEFAULT_MODEL_SECURITY_REVIEWER),
         "writer_alt": str(values.get("OLLAMA_MODEL_SPL_OPTIMIZER_WRITER_ALT", DEFAULT_SPL_OPTIMIZER_WRITER_ALT)).strip() or DEFAULT_SPL_OPTIMIZER_WRITER_ALT,
         "judge": str(values.get("OLLAMA_MODEL_SPL_OPTIMIZER_JUDGE", DEFAULT_SPL_OPTIMIZER_JUDGE)).strip() or DEFAULT_SPL_OPTIMIZER_JUDGE,
         "distiller": str(values.get("OLLAMA_MODEL_SPL_OPTIMIZER_DISTILLER", DEFAULT_SPL_OPTIMIZER_DISTILLER)).strip() or DEFAULT_SPL_OPTIMIZER_DISTILLER,
@@ -191,25 +191,10 @@ def _extract_json_object(text: str) -> dict[str, Any]:
     raise ValueError("json_object_not_found")
 
 
-def _call_ollama_json(*, model: str, system_prompt: str, user_payload: dict[str, Any], timeout: float = 120.0) -> dict[str, Any]:
-    payload = {
-        "model": model,
-        "prompt": (
-            f"{system_prompt}\n\n"
-            "Return strict JSON only. No prose.\n\n"
-            f"INPUT:\n{json.dumps(user_payload, indent=2)}"
-        ),
-        "stream": False,
-        "think": False,
-    }
-    with httpx.Client(timeout=timeout) as client:
-        resp = client.post(f"{get_ollama_host()}/api/generate", json=payload)
-        resp.raise_for_status()
-        body = resp.json()
-    raw = str(body.get("response") or "").strip()
-    parsed = _extract_json_object(raw)
-    parsed["_raw_text_preview"] = raw[:1000]
-    return parsed
+def _call_ollama_json(*, model: str, system_prompt: str, user_payload: dict[str, Any], timeout: float = 120.0, call_role: str = "optimization") -> dict[str, Any]:
+    from ollama_client import call_ollama_json
+    return call_ollama_json(model=model, system_prompt=system_prompt,
+                            user_payload=user_payload, timeout=timeout, call_role=call_role)
 
 
 def _default_registry() -> dict[str, Any]:
@@ -636,13 +621,14 @@ def _learning_benchmark_timeout_override(module: Any, timeout: float):
         yield
         return
 
-    def _wrapped_call_ollama_json(*, model: str, system_prompt: str, user_payload: dict[str, Any], timeout: float = 180.0) -> dict[str, Any]:
+    def _wrapped_call_ollama_json(*, model: str, system_prompt: str, user_payload: dict[str, Any], timeout: float = 180.0, **kwargs) -> dict[str, Any]:
         bounded_timeout = min(float(timeout or LEARNING_BENCHMARK_MODEL_TIMEOUT_SECONDS), float(LEARNING_BENCHMARK_MODEL_TIMEOUT_SECONDS))
         return original(
             model=model,
             system_prompt=system_prompt,
             user_payload=user_payload,
             timeout=bounded_timeout,
+            **kwargs,
         )
 
     setattr(module, "_call_ollama_json", _wrapped_call_ollama_json)
@@ -1024,6 +1010,7 @@ def _planner_decision(bundle: dict[str, Any], models: dict[str, str]) -> dict[st
         return _normalize_learning_candidate(
             _call_ollama_json(
                 model=models["planner"],
+                call_role="planner",
                 system_prompt=system,
                 user_payload=payload,
                 timeout=LEARNING_MODEL_TIMEOUT_SECONDS,
@@ -1073,6 +1060,7 @@ def _writer_candidate(bundle: dict[str, Any], planner: dict[str, Any], models: d
     try:
         raw = _call_ollama_json(
             model=models["writer"],
+                call_role="writer",
             system_prompt=system,
             user_payload=payload,
             timeout=LEARNING_MODEL_TIMEOUT_SECONDS,
@@ -1125,6 +1113,7 @@ def _review_candidate(bundle: dict[str, Any], planner: dict[str, Any], writer: d
     try:
         raw = _call_ollama_json(
             model=models["reviewer"],
+                call_role="security_reviewer",
             system_prompt=system,
             user_payload=payload,
             timeout=LEARNING_MODEL_TIMEOUT_SECONDS,
@@ -1258,6 +1247,7 @@ def _optimization_pattern_candidate(
             _emit(f"optimization asset writer step using {model_key}", _step_pct(0.18 if model_key == "writer" else 0.34))
             raw = _call_ollama_json(
                 model=models[model_key],
+                call_role="writer" if model_key == "writer" else "optimization_writer_alt",
                 system_prompt=system,
                 user_payload=payload,
                 timeout=LEARNING_MODEL_TIMEOUT_SECONDS,

@@ -1,3 +1,7 @@
 <nav>
-  <view name="investigate" default="true" />
+  <view name="cases" default="true" />
+  <view name="activity" />
+  <view name="agents" />
+  <view name="companion_status" />
+  <view name="investigate" />
 </nav>

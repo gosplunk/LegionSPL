@@ -1,12 +1,10 @@
 # Documentation Index
 
-> **Published site (use this when GitHub blob links fail):**  
-> **https://gosplunk.github.io/agtsmith/**
+Documentation for **Legion — Local AI for Splunk**. Start with the [project overview](project_overview.md).
 
 ## First-Time Install
-- [Initial Setup Guide on GitHub Pages](https://gosplunk.github.io/agtsmith/runbooks/initial_setup/)
 - [Initial Setup Guide (repo source)](runbooks/initial_setup.md)
-- [Root SETUP.md shortcut](../SETUP.md) — same content for `less SETUP.md` after clone
+- [Root SETUP.md shortcut](https://github.com/gosplunk/LegionSPL/blob/main/SETUP.md) — same content for `less SETUP.md` after clone
 - [Local Splunk Dev](runbooks/local_splunk_dev.md)
 - [Splunk App Install](runbooks/splunk_app_install.md)
 
@@ -17,7 +15,7 @@
 - [Documentation Overview](project_overview.md)
 
 ## Platform
-- [What A.G.E.N.T. Smith Is](whitepapers/project_one_page_white_paper.md)
+- [What Legion Is](whitepapers/project_one_page_white_paper.md)
 - [Technical Deep Dive](whitepapers/technical_deep_dive.md)
 - [Executive Summary](whitepapers/executive_white_paper.md)
 - [Model Strategy](model_strategy.md)
@@ -44,7 +42,7 @@
 - [Live Domain SPL Benchmark](project/live_domain_spl_benchmark.md)
 
 ## Repository Root
-- [README](../README.md)
-- [CHANGELOG](../CHANGELOG.md)
+- [README](https://github.com/gosplunk/LegionSPL/blob/main/README.md)
+- [CHANGELOG](https://github.com/gosplunk/LegionSPL/blob/main/CHANGELOG.md)
 
-If GitHub shows a unicorn / “No server is currently available” page on `blob/...` links, use the **published site** above or clone the repository and read files locally.
+If a hosted preview is unavailable, clone the repository and read these guides locally.

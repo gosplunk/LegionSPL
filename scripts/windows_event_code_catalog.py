@@ -4,7 +4,10 @@
 from __future__ import annotations
 
 import json
+import hashlib
+import os
 import re
+from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -16,21 +19,109 @@ except ImportError:  # pragma: no cover
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = PROJECT_ROOT / "config" / "windows_event_code_catalog.yaml"
+PACKAGED_CATALOG_PATH = PROJECT_ROOT / "data" / "windows_event_codes" / "catalog.yaml"
+MANIFEST_PATH = PACKAGED_CATALOG_PATH.with_name("manifest.json")
+OVERRIDE_ENV = "AGTSMITH_WINDOWS_EVENT_CATALOG_PATH"
 RAG_DOC_PATH = PROJECT_ROOT / "docs" / "reference" / "rag_sources" / "windows_event_code_catalog.md"
 
 
-def _load_yaml(path: Path) -> dict[str, Any]:
+def _resource_path(path: Path) -> str:
+    path = path.resolve()
+    return str(path.relative_to(PROJECT_ROOT)) if path.is_relative_to(PROJECT_ROOT) else str(path)
+
+
+@lru_cache(maxsize=16)
+def _parse_catalog(content: bytes) -> dict[str, Any]:
     if yaml is None:
         raise RuntimeError("PyYAML required to load windows event code catalog")
-    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
-    return payload if isinstance(payload, dict) else {}
+    class UniqueMappingLoader(yaml.SafeLoader):
+        pass
+
+    def mapping(loader, node, deep=False):
+        keys = [loader.construct_object(key, deep=deep) for key, _ in node.value]
+        if len(keys) != len(set(keys)):
+            raise ValueError("duplicate_catalog_key")
+        return yaml.SafeLoader.construct_mapping(loader, node, deep=deep)
+
+    UniqueMappingLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, mapping)
+    payload = yaml.load(content.decode("utf-8"), Loader=UniqueMappingLoader)
+    if (not isinstance(payload, dict) or type(payload.get("version")) not in {str, int}
+            or not str(payload["version"]).strip() or not isinstance(payload.get("entries"), list)
+            or not all(isinstance(entry, dict) for entry in payload["entries"])
+            or not isinstance(payload.get("intent_index", {}), dict)):
+        raise ValueError("invalid_catalog_structure")
+    return payload
 
 
-@lru_cache(maxsize=1)
+def _selection() -> tuple[dict[str, Any], dict[str, Any]]:
+    """Select shipped knowledge without writing to the persistent config volume.
+
+    Only byte-identical historical shipped files are superseded automatically.
+    Any other legacy file is a complete operator override, including removals.
+    An explicit override path can deliberately pin even a historical version.
+    Reads are content keyed so same-process configuration changes are visible.
+    """
+    identity: dict[str, Any] = {"status": "unavailable", "selected_path": "",
+        "selected_sha256": "", "selected_version": "", "source_kind": "",
+        "packaged": {"path": _resource_path(PACKAGED_CATALOG_PATH)},
+        "legacy": {"path": _resource_path(CATALOG_PATH), "present": CATALOG_PATH.exists()}}
+    try:
+        packaged = PACKAGED_CATALOG_PATH.read_bytes()
+        packaged_sha = hashlib.sha256(packaged).hexdigest()
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        identity["packaged"].update(sha256=packaged_sha, version=manifest.get("resource_version"))
+        if (manifest.get("schema_version") != 1 or manifest.get("packaged_sha256") != packaged_sha
+                or not isinstance(manifest.get("legacy_shipped_files"), list)):
+            raise ValueError("packaged_catalog_manifest_mismatch")
+        original = CATALOG_PATH.read_bytes() if CATALOG_PATH.exists() else None
+        original_sha = hashlib.sha256(original).hexdigest() if original is not None else ""
+        historical = next((row for row in manifest["legacy_shipped_files"]
+            if isinstance(row, dict) and row.get("sha256") == original_sha), None)
+        identity["legacy"].update(sha256=original_sha, known_shipped=historical is not None)
+        if historical:
+            identity["legacy"].update(version=historical.get("version"), git_commit=historical.get("git_commit"))
+        explicit = os.environ.get(OVERRIDE_ENV, "").strip()
+        if explicit:
+            selected = Path(explicit).expanduser()
+            if not selected.is_absolute():
+                selected = PROJECT_ROOT / selected
+            identity.update(selected_path=_resource_path(selected), source_kind="explicit_operator_override")
+            content = selected.read_bytes()
+        elif original is not None and not historical:
+            identity.update(selected_path=_resource_path(CATALOG_PATH), source_kind="legacy_operator_override")
+            content = original
+        else:
+            identity.update(selected_path=_resource_path(PACKAGED_CATALOG_PATH), source_kind="packaged")
+            content = packaged
+        identity["selected_sha256"] = hashlib.sha256(content).hexdigest()
+        catalog = deepcopy(_parse_catalog(content))
+        identity["selected_version"] = str(catalog["version"])
+        if identity["source_kind"] == "packaged" and identity["selected_version"] != str(manifest["resource_version"]):
+            raise ValueError("packaged_catalog_version_mismatch")
+        if identity["source_kind"] == "legacy_operator_override":
+            identity["legacy"]["version"] = identity["selected_version"]
+        identity["status"] = "available"
+        catalog["provenance"] = deepcopy(identity)
+        return catalog, identity
+    except (OSError, ValueError, TypeError, RuntimeError, yaml.YAMLError if yaml else ValueError) as exc:
+        # Never replace a broken operator override with different shipped meaning.
+        # Optional enrichment can remain unavailable while valid searches finish.
+        identity["error"] = "catalog_unavailable:" + type(exc).__name__
+        return {"version": "unavailable", "entries": [], "intent_index": {},
+                "provenance": deepcopy(identity)}, identity
+
+
 def load_catalog() -> dict[str, Any]:
-    if not CATALOG_PATH.is_file():
-        return {"entries": [], "intent_index": {}}
-    return _load_yaml(CATALOG_PATH)
+    return _selection()[0]
+
+
+# Preserve the old maintenance/test hook; selection itself is never cached.
+load_catalog.cache_clear = _parse_catalog.cache_clear
+
+
+def catalog_provenance() -> dict[str, Any]:
+    """Read-only selected and packaged identities; never return file contents."""
+    return _selection()[1]
 
 
 def catalog_entries() -> list[dict[str, Any]]:
@@ -59,6 +150,16 @@ def lookup_by_event_code(code: str | int) -> dict[str, Any] | None:
         if token in codes:
             return entry
     return None
+
+
+def authentication_outcome_entries() -> list[dict[str, Any]]:
+    """Return only catalog entries with explicit canonical auth semantics."""
+    return [
+        entry
+        for entry in catalog_entries()
+        if str(entry.get("authentication_outcome", "")).strip().casefold()
+        in {"success", "failure"}
+    ]
 
 
 def intents_for_question(question: str) -> list[str]:

@@ -24,7 +24,7 @@ from ollama_ops_monitor import (  # noqa: E402
 class TestOllamaOpsMonitor(unittest.TestCase):
     def test_resolve_log_source_mode_prefers_explicit(self) -> None:
         with patch.dict("os.environ", {"OLLAMA_LOG_SOURCE": "remote_windows"}, clear=False):
-            self.assertEqual(resolve_log_source_mode(), "remote_windows")
+            self.assertEqual(resolve_log_source_mode(), "remote_agent")
 
     def test_resolve_log_source_mode_uses_local_command(self) -> None:
         with patch.dict(

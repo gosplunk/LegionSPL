@@ -5,17 +5,19 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from holdout_firewall import filter_holdout_records
+from retrieval_eligibility import inference_record_eligible, inference_provenance
 
-DEFAULT_SOURCE = Path(
-    "/home/joehaga/ai_projects/Splunk4Offlinedocs/artifacts/staging/"
-    "splunk_offline_docs/appserver/static/docs/manifest/search-index.json"
-)
+DEFAULT_SOURCE = Path(os.environ.get("SPL_OFFLINE_DOCS_SOURCE") or (
+    Path(__file__).resolve().parents[2] / "Splunk4Offlinedocs/artifacts/staging"
+    / "splunk_offline_docs/appserver/static/docs/manifest/search-index.json"
+))
 OUT_DEFAULT = Path("artifacts/knowledge/spl_offline_docs_rag_index.json")
 
 SPL_PATH_MARKERS: tuple[str, ...] = (
@@ -30,7 +32,7 @@ SPL_PATH_MARKERS: tuple[str, ...] = (
     "command-quick-reference",
     "eval-function",
     "statistical-and-charting",
-    "quick-reference-guide",
+    "quick-reference",
     "transforming-commands",
     "metadata",
     "metasearch",
@@ -120,12 +122,12 @@ def _topic_category(path: str, title: str) -> str:
 
 
 def _is_spl_relevant(row: dict[str, Any]) -> bool:
-    path = str(row.get("path", "")).lower()
+    # Shipped and upstream manifests use both separator spellings. This is
+    # topic classification only; preserve the original path in provenance.
+    path = str(row.get("path", "")).lower().replace("_", "-")
     title = str(row.get("title", "")).lower()
     text = _normalize_space(str(row.get("text", "")))
     if len(text) < 80:
-        return False
-    if any(term in text.lower() for term in FORBIDDEN_TERMS):
         return False
     if any(marker in path for marker in SPL_PATH_MARKERS):
         return True
@@ -152,15 +154,25 @@ def build_index(
     *,
     max_text_chars: int,
 ) -> dict[str, Any]:
-    topics: list[dict[str, str]] = []
-    for row in rows:
-        if not isinstance(row, dict) or not _is_spl_relevant(row):
+    topics: list[dict[str, Any]] = []
+    eligible = [row for row in rows if inference_record_eligible(row)]
+    provenance_rejected = len(rows) - len(eligible)
+    eligible, source_rejected = filter_holdout_records(eligible)
+    from spl_context_units import complete_context_units
+    for row in eligible:
+        # Mixed references can contain both read-only guidance and write-command
+        # examples. Exclude unsafe complete units, not every useful topic in the
+        # document; runtime rendering independently applies the same restriction.
+        safe_text = "\n".join(unit for unit in complete_context_units(str(row.get("text", "")))
+                              if not any(term in unit.lower() for term in FORBIDDEN_TERMS))
+        if not _is_spl_relevant({**row, "text": safe_text}):
             continue
-        text = _trim_text(str(row.get("text", "")), max_chars=max_text_chars)
+        text = _trim_text(safe_text, max_chars=max_text_chars)
         if not text:
             continue
         topics.append(
             {
+                "provenance": inference_provenance(row),
                 "id": str(row.get("id", "")).strip(),
                 "title": _normalize_space(str(row.get("title", ""))),
                 "path": str(row.get("path", "")).strip(),
@@ -175,7 +187,8 @@ def build_index(
         "source": "splunk-offline-docs",
         "built_at": datetime.now(timezone.utc).isoformat(),
         "topic_count": len(topics),
-        "holdout_rejected_count": len(rejected),
+        "holdout_rejected_count": len(source_rejected) + len(rejected),
+        "provenance_rejected_count": provenance_rejected,
         "topics": topics,
     }
 

@@ -19,8 +19,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-DEFAULT_HAILO_HOST = "http://192.168.169.49:11434"
-DEFAULT_HAILO_SSH = "joe@192.168.169.49"
+DEFAULT_HAILO_HOST = "http://192.0.2.49:11434"
+DEFAULT_HAILO_SSH = "operator@192.0.2.49"
 DEFAULT_INTER_REQUEST_DELAY_SEC = 12.0
 
 FORBIDDEN_TERMS = ("delete", "drop", "outputlookup", "| outputcsv", "| sendemail", "| map ", " collect ")

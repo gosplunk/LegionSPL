@@ -1,0 +1,323 @@
+{
+  "schema_version": "LEGION_HOSTS_V1",
+  "registry_revision": "20261027.6",
+  "campaign_id": "MAPPING_PENDING",
+  "milestone_id": "MAPPING_PENDING",
+  "initial_track_score": "UNKNOWN",
+  "acceptance_baseline": "UNKNOWN",
+  "no_progress_streak": "UNKNOWN",
+  "hosts": [
+    {
+      "id": "legion",
+      "hostname": "legion-host",
+      "ip": "192.0.2.247",
+      "os": "Linux aarch64",
+      "account": "operator",
+      "ssh_alias": "legion-lab-controller",
+      "roles": [
+        "controller",
+        "ui",
+        "companion-backend",
+        "model-lab",
+        "synthetic-worker"
+      ],
+      "paths": {
+        "source": "/home/operator/LegionSPL-lab-orchestrator",
+        "configuration": "/app/config",
+        "artifacts": "/app/artifacts",
+        "model_ledger": "/app/artifacts/model_lab/ledger.sqlite3",
+        "synthetic_ledger": "/app/artifacts/synthetic_data/jobs.sqlite3"
+      },
+      "owner": "Joe / existing Legion deployment",
+      "contract": "LEGION_LAB_V1"
+    },
+    {
+      "id": "curriculum",
+      "hostname": "piai1",
+      "ip": "192.0.2.49",
+      "os": "Linux aarch64",
+      "account": "operator",
+      "ssh_alias": "legion-lab-curriculum",
+      "roles": [
+        "curriculum-authority",
+        "artifact-storage",
+        "authoritative-spljudge-engine",
+        "authoritative-spljudge-repository"
+      ],
+      "paths": {
+        "source": "/home/operator/src/LegionSPL-curriculum-forwarding",
+        "canonical": "/srv/ai-storage/data/legionspl/curriculum",
+        "release": "/srv/ai-storage/data/legionspl/curriculum/releases/curriculum-0.3.2-20261026",
+        "exports": "/srv/ai-storage/data/legionspl/curriculum/exports/curriculum-0.3.2-20261026",
+        "spljudge": "/srv/ai-storage/data/spljudge"
+      },
+      "source_revision": "0db6cea02458fae3a7fe00e7d618e1b6a04b9085",
+      "release_manifest_sha256": "60c64edb215ab8f1de5db5b011656800dc2a3826f6557ed6d210c119e8b6d47c",
+      "owner": "curriculum canonical handoff on .49",
+      "contract": "curriculum-0.3.2"
+    },
+    {
+      "id": "rpi3",
+      "hostname": "rpi3",
+      "ip": "192.0.2.135",
+      "os": "Linux6.18.39+rpt-rpi-v8 aarch64",
+      "account": "root",
+      "ssh_alias": "legion-lab-rpi3",
+      "roles": [
+        "original-synthetic-lab",
+        "private-gitea",
+        "historical-spljudge-source"
+      ],
+      "paths": {
+        "synthetic": "/root/synthetic_splunk_lab_v1",
+        "judge_candidate": "/root/spljudge-k5-native-20261026"
+      },
+      "owner": "Original synthetic authority; SPLJudge engine/repository migrated to .49",
+      "contract": "legionlab.consumer/1; environment-factory/2.2; original archive-pinned modules",
+      "source_revision": "byte-pinned62modules from qualified archive3c5d25b8"
+    },
+    {
+      "id": "rpi2",
+      "hostname": "rpi2",
+      "ip": "192.0.2.246",
+      "os": "UNKNOWN",
+      "account": "root",
+      "ssh_alias": "legion-lab-rpi2",
+      "roles": [
+        "retired-spljudge-rollback"
+      ],
+      "paths": {
+        "historical": "/mnt/spljudge"
+      },
+      "owner": "Retired by verified pi5-migration-20261027; services stopped and disabled; never auto-restart",
+      "contract": "MAPPING_PENDING"
+    },
+    {
+      "id": "splunk",
+      "hostname": "splunkSPLUNK",
+      "ip": "192.0.2.122",
+      "os": "Linux x86_64",
+      "account": "API_ONLY",
+      "ssh_alias": "legion-lab-splunk",
+      "roles": [
+        "native-development-search",
+        "hec",
+        "companion"
+      ],
+      "paths": {
+        "companion_build": "/home/devbot/legion-companion-build-20261026"
+      },
+      "api": "https://192.0.2.122:9444",
+      "management_api": "https://192.0.2.122:8089",
+      "owner": "existing Splunk/synthetic-lab and Companion component authorities",
+      "contract": "legion-companion-v1",
+      "authentication_route": "Companion dedicated publisher; native development via qualified original .135 client; direct SSH not required",
+      "application_version": "Splunk10.0.1 c486717c322b"
+    },
+    {
+      "id": "indexer52",
+      "hostname": "pidx1",
+      "ip": "192.0.2.52",
+      "os": "Linux aarch64",
+      "account": "API_ONLY",
+      "roles": [
+        "configured-indexer-peer"
+      ],
+      "api": "https://192.0.2.52:8089",
+      "owner": "existing Splunk cluster owner",
+      "contract": "Splunk management API",
+      "authentication_route": "Existing original .135 protected management helper; direct .247 API TCP readiness remains distinct",
+      "application_version": "Splunk9.3.2 ARM build d8bb32809498; preserve existing build"
+    },
+    {
+      "id": "indexer46",
+      "hostname": "pidx2",
+      "ip": "192.0.2.46",
+      "os": "Linux aarch64",
+      "account": "API_ONLY",
+      "roles": [
+        "configured-indexer-peer"
+      ],
+      "api": "https://192.0.2.46:8089",
+      "owner": "existing Splunk cluster owner",
+      "contract": "Splunk management API",
+      "authentication_route": "Existing original .135 protected management helper; direct .247 API TCP readiness remains distinct",
+      "application_version": "Splunk9.3.2 ARM build d8bb32809498; preserve existing build"
+    },
+    {
+      "id": "indexer59",
+      "hostname": "pidx3",
+      "ip": "192.0.2.59",
+      "os": "Linux aarch64",
+      "account": "API_ONLY",
+      "roles": [
+        "configured-indexer-peer"
+      ],
+      "api": "https://192.0.2.59:8089",
+      "owner": "existing Splunk cluster owner",
+      "contract": "Splunk management API",
+      "authentication_route": "Existing original .135 protected management helper; direct .247 API TCP readiness remains distinct",
+      "application_version": "Splunk9.3.2 ARM build d8bb32809498; preserve existing build"
+    },
+    {
+      "id": "jupiter",
+      "hostname": "Jupiter",
+      "ip": "192.0.2.173",
+      "os": "Windows native; WSL excluded",
+      "account": "MAPPING_PENDING",
+      "roles": [
+        "historical-RTX3090",
+        "configured-ollama"
+      ],
+      "api": "http://192.0.2.173:11434",
+      "gpu_allocation": "NOT_ALLOCATED_GAMING_GPU",
+      "owner": "Joe; current native Windows worker and GPU availability must be verified",
+      "contract": "worker readiness pending"
+    },
+    {
+      "id": "granite-amd",
+      "hostname": "nixgamer",
+      "ip": "192.0.2.141",
+      "os": "Native Manjaro Linux6.12.64 x86_64",
+      "account": "operator",
+      "roles": [
+        "native-amd-worker",
+        "cpu-data-compatibility"
+      ],
+      "owner": "Joe; existing AMD worker qualification STOP remains binding",
+      "contract": "AMD_WORKER_SOFTWARE_INCOMPATIBLE; no model load/training",
+      "ssh_alias": "legion-lab-granite-amd",
+      "paths": {
+        "worker": "/home/operator/legionspl-amd-worker",
+        "code": "/home/operator/legionspl-amd-worker/code",
+        "python": "/home/operator/legionspl-amd-worker/venv/bin/python",
+        "result": "/home/operator/legionspl-amd-worker/evidence/WORKER_RESULT.json"
+      }
+    },
+    {
+      "id": "splunk-manager",
+      "hostname": "splunkMGMT",
+      "ip": "192.0.2.154",
+      "os": "Linux x86_64",
+      "account": "API_ONLY",
+      "roles": [
+        "cluster-manager",
+        "deployment-server",
+        "license-manager"
+      ],
+      "api": "https://192.0.2.154:8089",
+      "authentication_route": "Existing .135 homelab management helper; authenticated server/cluster readback",
+      "application_version": "Splunk10.0.0 e8eb0c4654f8",
+      "owner": "existing Splunk cluster authority; no topology or build change",
+      "contract": "existing management API; no new controller credential"
+    }
+  ],
+  "storage": {
+    "share": "smb://192.0.2.49/ai_storage",
+    "server_local": "/srv/ai-storage/data",
+    "controller_mount": "UNMOUNTED; use authenticated .49 transport",
+    "private_key_storage": "/home/operator/.local/state/legion-orchestrator/ssh; controller only"
+  },
+  "limits": {
+    "canaries": 3,
+    "events_per_canary": 100,
+    "events": 300,
+    "model_calls": 6,
+    "search_jobs": 40,
+    "training_steps": 0,
+    "companion_cases": 1
+  },
+  "services": [
+    {
+      "id": "spljudge-engine",
+      "host": "curriculum",
+      "api": "http://192.0.2.49:8796",
+      "authentication": "Existing LAN read/screen contract; no certification or writes",
+      "authority": "screening_only",
+      "schema_sha256": "d48eb39dbef7b93507e5bc5a743d966b5fd433f2d2d113b38048d7e6c9ca1aac",
+      "owner": "spljudge.service / spljudge",
+      "source": "/srv/ai-storage/data/spljudge/app/releases/pi5-lan-20261027"
+    },
+    {
+      "id": "spljudge-repository",
+      "host": "curriculum",
+      "api": "http://192.0.2.49:8797",
+      "authentication": "Existing anonymous LAN reads; privileged writes retain existing role credentials",
+      "owner": "spljudge-repository.service / spljudge-repo",
+      "source": "/srv/ai-storage/data/spljudge/app/releases/q2-curation-20261027",
+      "selected_release": "repo-q2-curated-16-offline-review-20261027",
+      "release_manifest_sha256": "f89b119045b24557f1cc63da0799ad6951a1c785bf6ac0012ca01932bfcf2bae",
+      "review": "/srv/ai-storage/data/spljudge/reports/q2-astra-rereview-20261027/HANDOFF.md",
+      "scope": "16 positive bounded offline targets; full78 review70 PASS/7 CONDITIONAL/1 FAIL; authority NONE; no default activation"
+    },
+    {
+      "id": "legion-ui",
+      "host": "legion",
+      "api": "https://192.0.2.247:9443",
+      "owner": "agtsmith-ui-deploy; existing Legion admin sessions",
+      "contract": "existing Legion UI/API; same-origin changes"
+    },
+    {
+      "id": "synthetic-worker",
+      "host": "legion",
+      "owner": "agtsmith-synthetic-worker; existing synthetic jobs.sqlite3",
+      "contract": "durable synthetic worker; separate scoped destination gate"
+    },
+    {
+      "id": "model-lab-api",
+      "host": "legion",
+      "api": "http://127.0.0.1:8798",
+      "owner": "existing Model Lab experiment service; currently unconfigured",
+      "contract": "Model Lab authenticated loopback API; operational jobs reuse its ledger directly"
+    },
+    {
+      "id": "companion",
+      "host": "splunk",
+      "api": "https://192.0.2.122:9444/services/legion_companion/v1",
+      "owner": "existing native Companion broker and Legion exchange",
+      "contract": "legion.case-exchange/1.0"
+    },
+    {
+      "id": "curriculum-release",
+      "host": "curriculum",
+      "owner": "canonical curriculum handoff on .49",
+      "contract": "frozen0.3.2 release/export pins; worker qualification separate"
+    },
+    {
+      "id": "native-development",
+      "host": "rpi3",
+      "api": "https://192.0.2.122:8089",
+      "owner": "original qualified .135 lab; owned bounded .122 jobs",
+      "contract": "development fixtures and exact source/absolute-time bounds"
+    },
+    {
+      "id": "jupiter-inference",
+      "host": "jupiter",
+      "api": "http://192.0.2.173:11434",
+      "owner": "existing configured inference node; Joe controls allocation",
+      "contract": "exact model/runtime/digest; no model load before explicit allocation"
+    },
+    {
+      "id": "granite-worker",
+      "host": "granite-amd",
+      "owner": "Joe / retained nixgamer AMD worker qualification",
+      "contract": "CPU tokenizer/data checks; AMD_WORKER_SOFTWARE_INCOMPATIBLE STOP retained; no GPU model qualification retry",
+      "source": "/home/operator/legionspl-amd-worker"
+    }
+  ],
+  "curriculum_intake_source": {
+    "host": "curriculum",
+    "path": "/home/operator/src/LegionSPL-curriculum-orchestrator",
+    "branch": "curriculum/orchestrator-intake-20261027",
+    "revision": "341596a",
+    "canonical_release_changed": false
+  },
+  "retired_workers": [
+    {
+      "id": "legionspl-wsl-worker",
+      "historical_registry_id": "rtx1000ada",
+      "state": "retired_excluded",
+      "reason": "Joe explicitly retired WSL on continuation; absence is not an acceptance blocker; no restoration or configuration"
+    }
+  ]
+}

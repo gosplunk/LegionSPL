@@ -11,8 +11,7 @@ from typing import Any
 
 from build_environment_profile import _extract_field_inventory, _field_summary_query
 from environment_profile import PROFILE_PATH_DEFAULT, load_environment_profile
-from minimal_question_to_answer import map_question_to_template, run_splunk_query_args, template_to_query_args
-from query_templates import TEMPLATES
+from minimal_question_to_answer import run_splunk_query_args
 from sourcetype_cards import CARDS_PATH_DEFAULT, semantic_for_sourcetype
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -26,11 +25,9 @@ def _truncate(text: str, limit: int = 240) -> str:
 
 
 def _gold_fragment_for_sourcetype(sourcetype: str, indexes: list[str]) -> str:
-    st_l = sourcetype.lower()
-    for template in TEMPLATES:
-        query = str(template_to_query_args(template, f"investigate {template.intent}").get("query", ""))
-        if st_l in query.lower():
-            return _truncate(query, 320)
+    # A card is evidence about the observed sourcetype/index pair. Borrowing a
+    # domain template here can introduce unrelated datasets or environment
+    # rewrites, which makes the card contradict the profile that produced it.
     idx_expr = " OR ".join(f"index={idx}" for idx in indexes[:3]) if indexes else "index=*"
     return f'search ({idx_expr}) sourcetype="{sourcetype}" | stats count'
 

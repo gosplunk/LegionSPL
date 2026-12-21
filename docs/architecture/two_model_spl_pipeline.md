@@ -2,7 +2,7 @@
 
 ## Overview
 
-A.G.E.N.T. Smith uses a split-role path for SPL generation and security review (`v1.5.1` US-primary defaults):
+Legion uses a split-role path for SPL generation and security review (`v1.5.1` US-primary defaults):
 
 - `Planner`: `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` (FR / Mistral AI)
 - `SPL Writer` / `Query Repair`: `granite4:3b` (US / IBM)

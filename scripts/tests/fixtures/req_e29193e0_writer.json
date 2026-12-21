@@ -1,0 +1,10 @@
+{
+  "source": "historical checkpoint b824d654d56d4ea4b07216b4dc9e508f.sqlite3",
+  "request_id": "req_e29193e0",
+  "investigation_id": "d7fe17c6f27f457599806cc5533f946d",
+  "operation_receipt_id": "150bff432968462fb06da718ad17234e",
+  "model": "legionspl-ct24-01:ct24-job07-extract",
+  "raw_response_sha256": "d877b2f168e4b8f3575ec409145d58d8803f543f43b0009192db5672a3c6cc89",
+  "raw_ollama_content": "{\"selected_tool\":\"splunk_run_query\",\"tool_args\":{\"query\":\"search index=windows sourcetype=XmlWinEventLog | rex \\\"<EventID>(?<xml_event_id>\\\\\\b\\\\d+\\\\b)\\\"\\\" | where isnotnull(xml_event_id) | stats count as events by xml_event_id | sort 0 -events | head 5\",\"earliest_time\":\"-1h\",\"latest_time\":\"now\",\"row_limit\":5},\"confidence\":1.0,\"reason\":\"Apply the requested extraction and ranking.\",\"caveats\":null}",
+  "decoded_writer_query": "search index=windows sourcetype=XmlWinEventLog | rex \"<EventID>(?<xml_event_id>\\\b\\d+\\b)\"\" | where isnotnull(xml_event_id) | stats count as events by xml_event_id | sort 0 -events | head 5"
+}

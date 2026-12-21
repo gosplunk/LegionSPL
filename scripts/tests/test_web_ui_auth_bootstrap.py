@@ -8,6 +8,7 @@ import json
 import sys
 import tempfile
 import types
+from contextlib import nullcontext
 from pathlib import Path
 import unittest
 
@@ -53,6 +54,10 @@ def _install_stub_modules() -> None:
     mod.run_multi_model_soc = lambda *args, **kwargs: {}
     stubs["langgraph_multi_model_soc"] = mod
 
+    mod = types.ModuleType("mcp_deterministic_routing")
+    mod.resolve_mcp_chat_pipeline = lambda *args, **kwargs: {}
+    stubs["mcp_deterministic_routing"] = mod
+
     mod = types.ModuleType("local_learning")
     mod.ensure_learning_registry = lambda *args, **kwargs: None
     mod.generate_self_learn_candidates = lambda *args, **kwargs: {}
@@ -73,16 +78,41 @@ def _install_stub_modules() -> None:
     stubs["minimal_question_to_answer"] = mod
 
     mod = types.ModuleType("ollama_log_stream")
+    mod.LocalLogSourceRegistry = type("LocalLogSourceRegistry", (), {})
     mod.RemoteLogSourceRegistry = type("RemoteLogSourceRegistry", (), {})
     mod.StreamParams = type("StreamParams", (), {})
+    mod.check_remote_health = lambda *args, **kwargs: {"ok": True}
     mod.format_sse = lambda *args, **kwargs: b""
     mod.get_remote_health_url = lambda *args, **kwargs: ""
     mod.redact_secrets = lambda value: value
+    mod.infer_level = lambda value: "info"
+    mod.line_matches_filters = lambda *args, **kwargs: True
+    mod.utc_now_iso = lambda: "2026-09-05T00:00:00+00:00"
+    mod.RemoteLogSource = type("RemoteLogSource", (), {})
     mod.role_allowed = lambda role: role in {"admin", "ops"}
     stubs["ollama_log_stream"] = mod
 
+    mod = types.ModuleType("ollama_ops_monitor")
+    mod.build_local_log_command = lambda *args, **kwargs: ""
+    mod.collect_analyst_ops_summary = lambda *args, **kwargs: {}
+    mod.collect_ops_snapshot = lambda *args, **kwargs: {}
+    mod.ollama_log_config_status = lambda *args, **kwargs: {}
+    mod.probe_ollama_host = lambda *args, **kwargs: {"connected": False, "models_loaded": []}
+    stubs["ollama_ops_monitor"] = mod
+
+    mod = types.ModuleType("inference_nodes")
+    mod.InferenceNode = type("InferenceNode", (), {})
+    mod.NodeRegistry = type("NodeRegistry", (), {})
+    mod.get_inference_node_manager = lambda *args, **kwargs: None
+    stubs["inference_nodes"] = mod
+
     mod = types.ModuleType("environment_profile")
+    mod.INDEX_ALIASES_OVERRIDE_PATH = Path("/tmp/index_aliases_override.json")
+    mod.build_index_alias_map = lambda *args, **kwargs: {}
+    mod.infer_index_aliases_from_profile = lambda *args, **kwargs: {}
     mod.load_environment_profile = lambda *args, **kwargs: {}
+    mod.load_index_alias_overrides = lambda *args, **kwargs: {}
+    mod.save_index_alias_overrides = lambda *args, **kwargs: Path("/tmp/index_aliases_override.json")
     mod.suggest_domains_for_question = lambda *args, **kwargs: []
     stubs["environment_profile"] = mod
 
@@ -93,26 +123,50 @@ def _install_stub_modules() -> None:
     stubs["investigation_playbooks"] = mod
 
     mod = types.ModuleType("runtime_config")
+    mod.investigation_model_assignments = nullcontext
+    mod.investigation_model = lambda name: "stub"
+    mod.bound_investigation_timeout = lambda requested: requested
     mod.DEFAULT_MODEL_AGENTIC_CONTINUATION_REVIEWER = "stub"
     mod.DEFAULT_MODEL_EVIDENCE_REVIEWER = "stub"
     mod.DEFAULT_MODEL_FINAL_SUMMARY = "stub"
     mod.DEFAULT_MODEL_PEER_REVIEWER = "stub"
     mod.DEFAULT_MODEL_PEER_REVIEWER_2 = "stub"
     mod.DEFAULT_MODEL_QUERY_PLANNER = "stub"
+    mod.DEFAULT_MODEL_QUERY_PLANNER_FALLBACK = "stub-fallback"
     mod.DEFAULT_MODEL_QUERY_REPAIR = "stub"
     mod.DEFAULT_MODEL_QUERY_WRITER = "stub"
     mod.DEFAULT_MODEL_SECURITY_REVIEWER = "stub"
+    mod.DEFAULT_MODEL_ASSIGNMENTS = {}
+    mod.MODEL_ASSIGNMENT_KEYS = []
+    mod.MODEL_PROFILE_ENV_KEY = "AGTSMITH_MODEL_PROFILE"
+    mod.MODEL_PULL_EXTRA_KEYS = []
+    mod.MODEL_ROLE_FAMILIES = []
     mod.UI_ENV_PATH = Path("/tmp/agtsmith-ui.env")
+    mod.apply_model_family_assignments = lambda values: values
+    mod.auto_assign_recommended_model_stack = lambda values, models=None: (dict(values), [])
+    mod.model_assignment_readiness = lambda values=None, models=None: {"family_count": 0, "assigned_family_count": 0, "ready_family_count": 0, "families": [], "effective_assignments": {}, "missing_assignments": [], "missing_models": [], "complete": False}
+    mod.resolve_effective_model_assignments = lambda values=None, include_defaults=True: dict(values or {})
     mod.display_path = lambda path: str(path)
+    mod.detect_model_profile = lambda values=None: "CUSTOM"
     mod.get_edge_llm_enabled = lambda: False
     mod.get_edge_llm_host = lambda: ""
     mod.get_edge_llm_model = lambda: ""
     mod.get_edge_llm_role = lambda: ""
     mod.get_edge_llm_timeout_sec = lambda: 30
     mod.get_ollama_host = lambda: ""
+    mod.get_model_assignment = lambda name, default="": default
+    mod.get_env_profile_auto_refresh_enabled = lambda: False
+    mod.get_env_profile_refresh_interval_minutes = lambda: 60
+    mod.get_soc_ui_session_remember_timeout_min = lambda: 480
+    mod.get_soc_ui_session_timeout_min = lambda: 60
+    mod.is_local_ollama_host = lambda *args, **kwargs: True
+    mod.expected_ollama_models = lambda *args, **kwargs: []
+    mod.model_stack_summary = lambda *args, **kwargs: {}
     mod.get_splunk_base_url = lambda: ""
     mod.get_splunk_mcp_url = lambda: ""
     mod.get_runtime_secret = lambda name, default="": default
+    mod.get_runtime_setting = lambda name, default="": default
+    mod.get_semantic_disposition_mode = lambda: "off"
     mod.parse_env_file = _parse_env_file
     mod.write_env_file = _write_env_file
     stubs["runtime_config"] = mod
@@ -183,6 +237,28 @@ class WebUiAuthBootstrapTests(unittest.TestCase):
             wus._load_auth_users(),
             {"opsadmin": {"password": "pbkdf2_sha256$example", "role": "admin"}},
         )
+
+    def test_configured_user_hash_is_the_login_credential(self) -> None:
+        configured_password = "operator-selected-password"
+        hashed = wus._hash_password(configured_password)
+        wus.UI_ENV_PATH.write_text(
+            "\n".join(
+                [
+                    "SOC_UI_AUTH_ENABLED=1",
+                    "SOC_UI_AUTH_INITIALIZED=1",
+                    f'SOC_UI_AUTH_USERS_JSON=[{{"username":"configured-operator","password":"{hashed}","role":"admin"}}]',
+                ]
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        for name in ("SOC_UI_AUTH_INITIALIZED", "SOC_UI_AUTH_USERS_JSON", "SOC_UI_AUTH_USERNAME", "SOC_UI_AUTH_PASSWORD", "SOC_UI_AUTH_ROLE"):
+            os.environ.pop(name, None)
+
+        users = wus._load_auth_users()
+        stored = users["configured-operator"]["password"]
+        self.assertTrue(wus._password_matches(stored, configured_password))
+        self.assertFalse(wus._password_matches(stored, "changeme"))
 
     def test_uninitialized_example_placeholder_password_requires_first_run(self) -> None:
         wus.UI_ENV_PATH.write_text(

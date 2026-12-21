@@ -1,5 +1,9 @@
-.PHONY: help check status snapshot all langgraph-status langgraph-policy-status langgraph-policy-snapshot langgraph-policy-trend langgraph-policy-freshness langgraph-policy-trend-freshness langgraph-policy-trend-anomaly langgraph-docs-check langgraph-artifacts-check langgraph-tool-routing-check langgraph-session-check langgraph-thresholds langgraph-ops langgraph-ops-strict langgraph-run langgraph-demo langgraph-policy-demo langgraph-tool-demo langgraph-metadata-demo langgraph-chain-demo langgraph-session-demo langgraph-demo-ready langgraph-all langgraph-all-quick langgraph-gold-build langgraph-eval-prompts langgraph-topology-eval langgraph-topology-optimize agentic-check agentic-run agentic-demo agentic-session-demo agentic-status agentic-case-report agentic-demo-ready multi-model-run multi-model-check multi-model-demo multi-model-status multi-model-demo-ready model-show model-smoke model-spl-eval model-planner-eval model-planner-eval-hf model-planner-vram-smoke model-rag-ab model-spl-quality-deep spl-hardening-benchmark live-domain-benchmark live-domain-benchmark-offline spl-hardening-benchmark-botsv3 spl-hardening-benchmark-botsv3-inventory check-gold-oracles investigation-e2e spl-autonomy-check spl-autonomy-nightly env-profile-build env-profile-check env-profile-refresh env-profile-tests env-profile-schedule-install env-profile-schedule-show sourcetype-research spl-skillpack-refresh dev ui-dev docker-build docker-up docker-down docker-logs docker-deploy-build docker-deploy-up docker-deploy-down docker-deploy-logs docker-deploy-manual deployment-auth-tests ollama-log-tests tdir-core-tests kvstore-case-tests docs-index report-freshness refresh-reports ops prune-summary prune-snapshot prune-trend prune-freshness prune-dry-run prune-apply prune-ops splunk-app-package splunk-app-install-local splunk-app-symlink-dev screenshots screenshots-diff configure-check configure-screenshots configure-screenshots-diff configure-e2e configure-tag-show configure-tag-record local-lab-preflight setup-local-ui-env
-.PHONY: lab-data-ui lab-data-extractions
+.PHONY: help check status snapshot all langgraph-status langgraph-policy-status langgraph-policy-snapshot langgraph-policy-trend langgraph-policy-freshness langgraph-policy-trend-freshness langgraph-policy-trend-anomaly langgraph-docs-check langgraph-artifacts-check langgraph-tool-routing-check langgraph-session-check langgraph-thresholds langgraph-ops langgraph-ops-strict langgraph-run langgraph-demo langgraph-policy-demo langgraph-tool-demo langgraph-metadata-demo langgraph-chain-demo langgraph-session-demo langgraph-demo-ready langgraph-all langgraph-all-quick langgraph-gold-build langgraph-eval-prompts langgraph-topology-eval langgraph-topology-optimize agentic-check agentic-run agentic-demo agentic-session-demo agentic-status agentic-case-report agentic-demo-ready multi-model-run multi-model-check multi-model-demo multi-model-status multi-model-demo-ready model-show model-smoke model-spl-eval model-planner-eval model-planner-eval-hf model-planner-vram-smoke model-rag-ab model-spl-quality-deep spl-hardening-benchmark live-domain-benchmark live-domain-benchmark-offline spl-hardening-benchmark-botsv3 spl-hardening-benchmark-botsv3-inventory check-gold-oracles investigation-e2e data-domains-e2e spl-autonomy-check spl-autonomy-nightly env-profile-build env-profile-check env-profile-refresh env-profile-tests env-profile-schedule-install env-profile-schedule-show sourcetype-research spl-skillpack-refresh dev ui-dev docker-build docker-up docker-down docker-logs docker-deploy-build docker-deploy-up docker-deploy-down docker-deploy-logs docker-deploy-manual deployment-auth-tests ollama-log-tests tdir-core-tests kvstore-case-tests docs-index report-freshness refresh-reports ops prune-summary prune-snapshot prune-trend prune-freshness prune-dry-run prune-apply prune-ops splunk-app-package splunk-app-install-local splunk-app-symlink-dev screenshots screenshots-diff configure-check configure-screenshots configure-screenshots-diff configure-e2e configure-tag-show configure-tag-record local-lab-preflight setup-local-ui-env
+.PHONY: lab-data-ui lab-data-extractions analyst-requirement-tests analytical-plan-authority-tests semantic-binding-tests semantic-compositional-v2-build semantic-compositional-v2 semantic-live-v2 spl-runtime-validation-tests phase5-prompt-tests phase6-runtime-tests generated-scenario-reconciliation-tests protected-generated-scenario-integrity-tests check-protected-access-trap demo-quality-profile demo-preflight demo-rehearsal
+.PHONY: public-adversarial-spl-challenge public-adversarial-spl-challenge-live public-adversarial-live-stability-v1 public-adversarial-spl-challenge-tests writer-bakeoff-v1-tests writer-bakeoff-v1 writer-bakeoff-starcoder2-v1-tests writer-bakeoff-starcoder2-v1 writer-bakeoff-ornith-v1-tests writer-bakeoff-ornith-v1 writer-bakeoff-ornith9b-intelligence-v1-tests writer-bakeoff-ornith9b-intelligence-v1 writer-bakeoff-ornith35-v2-tests writer-bakeoff-ornith35-v2 writer-bakeoff-ornith9-q4-v1-tests writer-bakeoff-ornith9-q4-v1
+.PHONY: spl-writer-intelligence-granite8b-thinkfalse-parity-v2-tests spl-writer-intelligence-granite8b-thinkfalse-parity-v2
+.PHONY: spl-domain-specialization-v1-tests spl-domain-specialization-v1
+.PHONY: spl-specialization-holdout-v1-tests spl-specialization-holdout-v1-build spl-specialization-holdout-v1-integrity spl-specialization-holdout-v1-baseline
 .PHONY: docker-deploy-up-nvidia docker-deploy-hotpatch docker-deploy-contract-tests
 .PHONY: internal-spl-discover internal-spl-accuracy internal-spl-accuracy-offline internal-spl-accuracy-multimodel check-internal-spl-oracles
 .PHONY: linux-spl-discover linux-spl-accuracy linux-spl-accuracy-offline linux-spl-accuracy-multimodel check-linux-spl-oracles linux-sourcetype-cards spl-quality-tracker phase2-automation ten-domain-learning-loop
@@ -18,7 +22,7 @@ FOCUS_HOST ?=
 # fall back to python3 so env-profile-refresh and friends work in both contexts.
 PYTHON_BIN := $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 SPL_QUALITY_TRACKER_PORT ?= 8791
-SPLUNK_APP_VERSION ?= 0.2.0-splunk
+SPLUNK_APP_VERSION ?= 1.1.1
 SPLUNK_HOME ?= /opt/splunk
 SCREENSHOT_VERSION ?= v1.5.2
 CONFIGURE_UI_TAG ?= configure-ui-dev
@@ -40,6 +44,11 @@ SPL_LIVE_CASE_TIMEOUT_SEC ?= 120
 SPL_LIVE_RUN_TIMEOUT_SEC ?= 900
 SPL_LIVE_CONCURRENCY ?= 2
 SPL_LIVE_PREFLIGHT_CONCURRENCY ?= 1
+ENV_PROFILE_MAX_AGE_MINUTES ?= 60
+PUBLIC_ADVERSARIAL_OUT ?= artifacts/benchmark/public_adversarial_spl_challenge/latest.json
+PUBLIC_ADVERSARIAL_LIVE_OUT ?= artifacts/benchmark/public_adversarial_spl_challenge/live_core_latest.json
+PUBLIC_ADVERSARIAL_LIVE_BASELINE_OUT ?= benchmarks/public_adversarial_spl_challenge_live_baseline_v1.json
+PUBLIC_ADVERSARIAL_LIVE_OLLAMA_ENDPOINT ?=
 
 help:
 	@echo "Available targets:"
@@ -102,13 +111,18 @@ help:
 	@echo "  make spl-hardening-benchmark-botsv3-inventory # planner-backed overview benchmark across the full BOTSv3 sourcetype inventory"
 	@echo "  make check-gold-oracles # offline gold SPL oracle validation (no MCP)"
 	@echo "  make investigation-e2e # Playwright Investigation UI E2E (live lab)"
+	@echo "  make data-domains-e2e # Playwright Data Domains explorer E2E (deployed UI)"
 	@echo "  make spl-improvement-loop [SPL_IMPROVEMENT_REPORT=...] # classify benchmark failures into learning candidates"
 	@echo "  make holdout-baseline-replay # verify protected eval21 baseline without generation or MCP"
 	@echo "  make holdout-eval-live # explicitly run protected eval21 release holdout"
+	@echo "  make check-protected-access-trap # prove ordinary make check cannot access protected evaluation paths"
+	@echo "  make public-adversarial-spl-challenge # informational 120-case raw + adjudication revisions 1/2/3"
+	@echo "  make public-adversarial-spl-challenge-live # bounded 30-case configured-model challenge (no Splunk execution)"
 	@echo "  make spl-plan-parity # record typed-plan/template parity manifest"
 	@echo "  make spl-scenario-generate # reproducibly generate metadata-derived scenario splits"
 	@echo "  make spl-train-scenario-eval # evaluate every generated training composition"
 	@echo "  make spl-dev-scenario-eval # evaluate every generated development composition"
+	@echo "  make generated-scenario-reconciliation-tests # validate versioned fixtures and static train/dev gates"
 	@echo "  make spl-live-equivalence ROLLOUT_MODE=observe|prefer|enforce # live dev MCP equivalence"
 	@echo "  make spl-rollout-release-gate # full regressions, sequential live modes, protected holdout"
 	@echo "  make spl-rollout-report # aggregate manifests without protected case details"
@@ -181,20 +195,52 @@ help:
 	@echo "  make configure-e2e # Playwright configure flow (live lab)"
 	@echo "  make configure-tag-show / configure-tag-record # Configure UI version tags"
 	@echo "  make local-lab-preflight # curl checks for local Splunk/Ollama/sidecar"
+	@echo "  make demo-quality-profile # select QUALITY writer profile and restart deployed sidecar"
+	@echo "  make demo-preflight # bounded live-presentation dependency and safety checks"
+	@echo "  make demo-rehearsal # run the non-protected rehearsal set through the deployed API"
+	@echo "  make semantic-compositional-v2 # write the 200+50 static semantic report"
+	@echo "  make semantic-live-v2 # run 25 seeded questions through the deployed API"
 	@echo "  (override keeps: KEEP_REGRESSION, KEEP_SNAPSHOTS, KEEP_LANGGRAPH)"
 	@echo "  (override policy anomaly threshold: POLICY_MAX_ABS_DELTA)"
 	@echo "  (override policy trend freshness threshold: POLICY_TREND_MAX_AGE_MINUTES)"
 	@echo "  (override policy summary freshness threshold: POLICY_SUMMARY_MAX_AGE_MINUTES)"
 
 check:
+	@$(MAKE) --no-print-directory lab-orchestrator-tests
+	@$(MAKE) --no-print-directory model-provider-tests
+	@$(MAKE) --no-print-directory regex-sme-tests
+	@$(MAKE) --no-print-directory native-reliability-tests
+	@$(MAKE) --no-print-directory domain-grounding-tests
+	@$(MAKE) --no-print-directory forensic-spl-regressions
+	@$(MAKE) --no-print-directory intent-fidelity-regressions
+	@$(MAKE) --no-print-directory intent-compatibility-regressions
+	@$(MAKE) --no-print-directory coverage-authority-regressions
+	@$(MAKE) --no-print-directory investigation-system-tests
 	@echo "[check] wrapper parsing regression"
 	@./scripts/test_run_lab_checks.sh
+	@echo "[check] immutable analyst requirements"
+	@$(MAKE) --no-print-directory analyst-requirement-tests
+	@echo "[check] authoritative analytical-plan compilation"
+	@$(MAKE) --no-print-directory analytical-plan-authority-tests
+	@echo "[check] evidence-backed semantic field binding"
+	@$(MAKE) --no-print-directory semantic-binding-tests
+	@echo "[check] Splunk parser and bounded result validation"
+	@$(MAKE) --no-print-directory spl-runtime-validation-tests
+	@$(MAKE) --no-print-directory phase5-prompt-tests
+	@echo "[check] Phase 6 conditional runtime routing"
+	@$(MAKE) --no-print-directory phase6-runtime-tests
+	@echo "[check] generated scenario benchmark reconciliation"
+	@$(MAKE) --no-print-directory generated-scenario-reconciliation-tests
+	@echo "[check] inference node telemetry"
+	@$(MAKE) --no-print-directory inference-node-tests
+	@echo "[check] local acceptance account administration"
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest scripts.tests.test_local_acceptance_account
 	@echo "[check] Docker deployment contract"
 	@$(MAKE) --no-print-directory docker-deploy-contract-tests
 	@echo "[check] template safety"
-	@.venv/bin/python scripts/check_query_templates.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/check_query_templates.py
 	@echo "[check] query policy regression"
-	@.venv/bin/python scripts/check_query_policy.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/check_query_policy.py
 	@echo "[check] environment profile helper tests"
 	@$(MAKE) --no-print-directory env-profile-tests
 	@echo "[check] lab data studio"
@@ -235,6 +281,444 @@ check:
 	@echo "[check] deployment auth contract"
 	@$(MAKE) --no-print-directory deployment-auth-tests
 	@echo "[check] complete"
+
+.PHONY: investigation-system-tests
+investigation-system-tests:
+	@PYTHONPATH=.:scripts .venv/bin/python -m pytest -q \
+		scripts/tests/test_attack_catalog.py scripts/tests/test_investigation_behaviors.py \
+		scripts/tests/test_windows_event_code_catalog.py scripts/tests/test_investigation_resource_recovery.py \
+		scripts/tests/test_investigation_derived_evidence_projection.py \
+		scripts/tests/test_specialist_evidence_anchors.py \
+		scripts/tests/test_inline_absolute_time_lowering.py scripts/tests/test_executed_search_projection.py \
+		scripts/tests/test_authentication_mixed_context_reuse.py \
+		scripts/tests/test_authentication_absolute_time_intent.py \
+		scripts/tests/test_authentication_count_continuation.py \
+		scripts/tests/test_http_discovery_lifecycle.py \
+		scripts/tests/test_http_count_compiler_contract.py \
+		scripts/tests/test_scalar_result_meaning.py \
+		scripts/tests/test_clarification_time_anchor.py \
+		scripts/tests/test_linked_investigation_time_integration.py \
+		scripts/tests/test_case_request_checkpoints.py \
+		scripts/tests/test_durable_investigation_graph.py scripts/tests/test_investigation_recovery_view.py scripts/tests/test_investigation_recovery_security_qa.py \
+		scripts/tests/test_investigation_search_dispatch_budget.py scripts/tests/test_generic_investigation_discovery.py \
+		scripts/tests/test_clarification_outcome_selection.py scripts/tests/test_investigation_end_to_end_contracts.py \
+		scripts/tests/test_adaptive_investigation_discovery.py scripts/tests/test_investigation_acceptance_oracle.py \
+		scripts/tests/test_discovery_stage_timing.py \
+		scripts/tests/test_durable_authentication_semantics.py scripts/tests/test_inference_compatibility_verification.py \
+		scripts/tests/test_documented_authentication_lifecycle_v2.py scripts/tests/test_inference_compatibility_lifecycle.py \
+		scripts/tests/test_authentication_compatible_sample_reuse.py scripts/tests/test_authentication_sample_discovery.py \
+		scripts/tests/test_authentication_fresh_schema.py \
+		scripts/tests/test_investigation_request_integration.py \
+		scripts/tests/test_case_workspace.py scripts/tests/test_investigation_followup_web.py scripts/tests/test_investigation_failure_persistence.py \
+		scripts/tests/test_ordinary_followup_context.py scripts/tests/test_investigation_clarification_web.py \
+		scripts/tests/test_environment_clarification.py scripts/tests/test_environment_rank_sources.py \
+		scripts/tests/test_environment_population_scale.py scripts/tests/test_planner_clarification_wording.py \
+		scripts/tests/test_environment_clarification_integration.py \
+		scripts/tests/test_clarification_composer.py scripts/tests/test_mcp_composer_turns.py \
+		scripts/tests/test_clarification_discovery_continuation.py scripts/tests/test_scoped_activity_summary_integration.py \
+		scripts/tests/test_authentication_evidence_independence.py \
+		scripts/tests/test_investigation_system_evidence_integration.py \
+		scripts/tests/test_investigation_system_graph_integration.py scripts/tests/test_raw_record_search_contract.py \
+		scripts/tests/test_raw_record_writer_delivery.py scripts/tests/test_regex_gate_diagnostics.py \
+		scripts/tests/test_activity_record_result_shape.py scripts/tests/test_writer_prompt_budget_specialization.py scripts/tests/test_investigation_native_analysis_context.py \
+		scripts/tests/test_terminal_query_validation_diagnostics.py \
+		scripts/tests/test_shared_inference_repair_budget.py scripts/tests/test_repair_machine_final_adapter.py \
+		scripts/tests/test_playbook_observation.py
+	@node --test scripts/tests/test_investigation_view.cjs scripts/tests/test_investigation_trail.cjs scripts/tests/test_case_navigation.cjs scripts/tests/test_guided_finding.cjs scripts/tests/test_investigation_result_presentation.cjs \
+		scripts/tests/test_discovery_evidence_navigation.cjs scripts/tests/test_investigation_output_info.cjs \
+		scripts/tests/test_mcp_splunk_links.cjs scripts/tests/test_mcp_spl_display.cjs \
+		scripts/tests/test_playbook_state.cjs scripts/tests/test_playbook_map.cjs
+
+native-reliability-tests:
+	@echo "[native-reliability-tests] request, candidate, response and terminal boundaries (offline)"
+	@PYTHONPATH=.:scripts .venv/bin/python -m pytest -q \
+		scripts/tests/test_index_activity_inventory.py \
+		scripts/tests/test_event_frequency_request.py scripts/tests/test_raw_event_xml_frequency.py \
+		scripts/tests/test_frequency_source_binding.py \
+		scripts/tests/test_frequency_result_projection.py \
+		scripts/tests/test_source_inventory.py \
+		scripts/tests/test_source_selection_generalization.py \
+		scripts/tests/test_source_selection_contracts.py \
+		scripts/tests/test_leading_search_admission.py \
+		scripts/tests/test_stats_group_presence_proof.py \
+		scripts/tests/test_native_analyst_contract.py \
+		scripts/tests/test_shared_output_contract.py \
+		scripts/tests/test_request_interpretation_contract.py \
+		scripts/tests/test_request_contract_grounding.py \
+		scripts/tests/test_campaign_request_and_sort.py \
+		scripts/tests/test_native_recovery_contract.py \
+		scripts/tests/test_request_time_contract.py \
+		scripts/tests/test_dataset_source_identity.py \
+		scripts/tests/test_source_measure_grammar.py \
+		scripts/tests/test_requested_derivation_contract.py \
+		scripts/tests/test_bounded_measure_ranking_grammar.py \
+		scripts/tests/test_native_ranked_field_contract.py \
+		scripts/tests/test_native_sourcetype_preservation.py \
+		scripts/tests/test_native_candidate_handoff.py \
+		scripts/tests/test_native_result_completeness.py \
+		scripts/tests/test_mcp_dispatch_ledger.py \
+		scripts/tests/test_literal_rename_pipeline_proof.py \
+		scripts/tests/test_native_runtime_boundaries.py \
+		scripts/tests/test_web_ui_layout.py \
+		scripts/tests/test_public_result_projection.py \
+		scripts/tests/test_request_field_strategy.py \
+		scripts/tests/test_closed_schema_sort_proof.py \
+		scripts/tests/test_native_semantic_measure_binding.py \
+		scripts/tests/test_aggregate_synonym_proof.py \
+		scripts/tests/test_epoch_bin_pipeline_proof.py \
+		scripts/tests/test_binned_epoch_identity.py \
+		scripts/tests/test_where_field_quote_proof.py \
+		scripts/tests/test_native_collection_budget.py \
+		scripts/tests/test_repaired_candidate_probe_authority.py \
+		scripts/tests/test_native_summary_fallback.py \
+		scripts/tests/test_verified_aggregate_summary.py \
+		scripts/tests/test_platform_summary_provenance.py \
+		scripts/tests/test_native_writer_failure_terminal.py \
+		scripts/tests/test_writer_response_recovery.py \
+		scripts/tests/test_investigation_failure_diagnostics.py \
+		scripts/tests/test_writer_example_integrity.py \
+		scripts/tests/test_field_hint_provenance.py \
+		scripts/tests/test_retrieval_eligibility.py \
+		scripts/tests/test_live_writer_packet_authority.py \
+		scripts/tests/test_native_metadata_request_authority.py \
+		scripts/tests/test_native_metadata_bucket_boundaries.py \
+		scripts/tests/test_literal_field_inventory_delivery.py \
+		scripts/tests/test_eval_field_hint_rendering.py \
+		scripts/tests/test_native_rag_unit_integrity.py \
+		scripts/tests/test_guardrail_disposition_refactor.py \
+		scripts/tests/test_numeric_sort_population_proof.py scripts/tests/test_lexical_sort_population_proof.py \
+		scripts/tests/test_lossless_numeric_cast_proof.py \
+		scripts/tests/test_event_count_proof.py \
+		scripts/tests/test_conditional_negation_proof.py \
+		scripts/tests/test_negation_derivation_composition.py \
+		scripts/tests/test_writer_context_fidelity.py \
+		scripts/tests/test_profile_scope_context.py \
+		scripts/tests/test_rag_ingestion_provenance.py \
+		scripts/tests/test_planner_projection_authority.py \
+		scripts/tests/test_offline_docs_relevance.py \
+		scripts/tests/test_document_example_scope.py \
+		scripts/tests/test_requirement_identifier_delivery.py \
+		scripts/tests/test_conditional_derivation_proof.py \
+		scripts/tests/test_spl_function_reference.py \
+		scripts/tests/test_unused_eval_proof.py \
+		scripts/tests/test_stats_operand_context.py \
+		scripts/tests/test_explicit_clause_requirements.py \
+		scripts/tests/test_conditional_exclusion_requirements.py \
+		scripts/tests/test_planner_binding_diagnostics.py \
+		scripts/tests/test_optional_planner_repair_routing.py \
+		scripts/tests/test_advisory_planner_repair.py \
+		scripts/tests/test_smith_evidence_assessment.py \
+		scripts/tests/test_bounded_http_lifecycle.py \
+		scripts/tests/test_http_request_ingest.py \
+		scripts/tests/test_ranked_result_materialization.py \
+		scripts/tests/test_security_relevance_peer.py \
+		scripts/tests/test_security_relevance_routing.py \
+		scripts/tests/test_security_relevance_role_overlap.py \
+		scripts/tests/test_investigation_cancellation.py \
+		scripts/tests/test_mcp_backend_failure.py
+
+
+check-protected-access-trap:
+	@echo "[check-protected-access-trap] running the public aggregate with protected paths trapped"
+	@AGTSMITH_PUBLIC_VALIDATION_TRAP=1 $(MAKE) --no-print-directory check
+	@echo "[check-protected-access-trap] complete"
+
+public-adversarial-spl-challenge-tests:
+	@echo "[public-adversarial-spl-challenge-tests] validating corpus, frozen baseline, revision chain, scoring, budgets, and public boundary"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest \
+		scripts.tests.test_public_adversarial_spl_challenge \
+		scripts.tests.test_public_adversarial_live_runtime \
+		scripts.tests.test_live_model_stability_study_v1 \
+		scripts.tests.test_live_writer_packet_authority \
+		scripts.tests.test_live_writer_scoring_v2 \
+		scripts.tests.test_writer_model_comparison_v1 \
+		scripts.tests.test_writer_bakeoff_v1 \
+		scripts.tests.test_writer_bakeoff_starcoder2_v1 \
+		scripts.tests.test_writer_bakeoff_ornith_v1 \
+		scripts.tests.test_writer_bakeoff_ornith9b_intelligence_v1 \
+		scripts.tests.test_writer_bakeoff_ornith35_v2 \
+		scripts.tests.test_writer_bakeoff_ornith9_q4_v1 \
+		scripts.tests.test_spl_writer_intelligence_v1 \
+		scripts.tests.test_spl_writer_intelligence_granite8b_capacity_v1 \
+		scripts.tests.test_spl_writer_intelligence_granite30b_capacity_v1 \
+		scripts.tests.test_spl_writer_intelligence_granite30b_capacity_v2 \
+		scripts.tests.test_spl_writer_intelligence_granite30b_capacity_v3 \
+		scripts.tests.test_spl_writer_intelligence_granite8b_thinkfalse_parity_v2
+	@echo "[public-adversarial-spl-challenge-tests] complete"
+
+writer-bakeoff-v1-tests:
+	@echo "[writer-bakeoff-v1-tests] validating frozen corpus, production packets, and structural oracles"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest scripts.tests.test_writer_bakeoff_v1
+	@echo "[writer-bakeoff-v1-tests] complete"
+
+writer-bakeoff-v1: writer-bakeoff-v1-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_writer_bakeoff_v1.py \
+		--target-ollama-endpoint "http://192.0.2.173:11434"
+
+writer-bakeoff-starcoder2-v1-tests:
+	@echo "[writer-bakeoff-starcoder2-v1-tests] validating frozen inputs, rotation, and scoring parity"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest scripts.tests.test_writer_bakeoff_starcoder2_v1
+	@echo "[writer-bakeoff-starcoder2-v1-tests] complete"
+
+writer-bakeoff-starcoder2-v1: writer-bakeoff-starcoder2-v1-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_writer_bakeoff_starcoder2_v1.py \
+		--target-ollama-endpoint "http://192.0.2.173:11434"
+
+writer-bakeoff-ornith-v1-tests:
+	@echo "[writer-bakeoff-ornith-v1-tests] validating frozen inputs, model gate, serial controls, and scoring parity"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest scripts.tests.test_writer_bakeoff_ornith_v1
+	@echo "[writer-bakeoff-ornith-v1-tests] complete"
+
+writer-bakeoff-ornith-v1: writer-bakeoff-ornith-v1-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_writer_bakeoff_ornith_v1.py \
+		--target-ollama-endpoint "http://192.0.2.173:11434"
+
+writer-bakeoff-ornith9b-intelligence-v1-tests:
+	@echo "[writer-bakeoff-ornith9b-intelligence-v1-tests] validating corrected gate and frozen append-only replay"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest scripts.tests.test_writer_bakeoff_ornith9b_intelligence_v1
+	@echo "[writer-bakeoff-ornith9b-intelligence-v1-tests] complete"
+
+writer-bakeoff-ornith9b-intelligence-v1: writer-bakeoff-ornith9b-intelligence-v1-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_writer_bakeoff_ornith9b_intelligence_v1.py \
+		--target-ollama-endpoint "http://192.0.2.173:11434"
+
+writer-bakeoff-ornith35-v2-tests:
+	@echo "[writer-bakeoff-ornith35-v2-tests] validating frozen replay, explicit thinking control, and serial execution"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest \
+		scripts.tests.test_ollama_prompt_telemetry \
+		scripts.tests.test_writer_bakeoff_ornith35_v2
+	@echo "[writer-bakeoff-ornith35-v2-tests] complete"
+
+writer-bakeoff-ornith35-v2: writer-bakeoff-ornith35-v2-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_writer_bakeoff_ornith35_v2.py \
+		--target-ollama-endpoint "http://192.0.2.173:11434"
+
+writer-bakeoff-ornith9-q4-v1-tests:
+	@echo "[writer-bakeoff-ornith9-q4-v1-tests] validating quantization isolation, profile separation, and frozen replay"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest \
+		scripts.tests.test_ollama_prompt_telemetry \
+		scripts.tests.test_writer_bakeoff_ornith9_q4_v1
+	@echo "[writer-bakeoff-ornith9-q4-v1-tests] complete"
+
+writer-bakeoff-ornith9-q4-v1: writer-bakeoff-ornith9-q4-v1-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_writer_bakeoff_ornith9_q4_v1.py \
+		--target-ollama-endpoint "http://192.0.2.173:11434"
+
+spl-writer-intelligence-v1-tests:
+	@echo "[spl-writer-intelligence-v1-tests] validating hybrid retrieval, leakage, authority, and repair bounds"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest scripts.tests.test_spl_writer_intelligence_v1
+	@echo "[spl-writer-intelligence-v1-tests] complete"
+
+spl-writer-intelligence-v1: spl-writer-intelligence-v1-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_spl_writer_intelligence_v1.py \
+		--target-ollama-endpoint "http://192.0.2.173:11434"
+
+spl-domain-specialization-v1-tests:
+	@echo "[spl-domain-specialization-v1-tests] validating schema, typed generation, repair evidence, leakage firewall, and grouped split"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest scripts.tests.test_spl_domain_specialization_v1
+	@echo "[spl-domain-specialization-v1-tests] complete"
+
+spl-domain-specialization-v1: spl-domain-specialization-v1-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/build_spl_domain_specialization_v1.py
+
+spl-specialization-holdout-v1-tests:
+	@echo "[spl-specialization-holdout-v1-tests] independent authoring, overlap, seal, and training-access gates"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest scripts.tests.test_spl_specialization_holdout_v1
+	@echo "[spl-specialization-holdout-v1-tests] complete"
+
+spl-specialization-holdout-v1-build: spl-specialization-holdout-v1-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/build_spl_specialization_holdout_v1.py
+
+spl-specialization-holdout-v1-integrity:
+	@AGTSMITH_PROTECTED_EVAL_ACCESS=1 PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/build_spl_specialization_holdout_v1.py --verify
+
+spl-specialization-holdout-v1-baseline: spl-specialization-holdout-v1-integrity
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_spl_specialization_holdout_v1_baseline.py
+
+spl-writer-intelligence-granite8b-capacity-v1-tests:
+	@echo "[spl-writer-intelligence-granite8b-capacity-v1-tests] validating frozen retrieval replay and capacity isolation"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest scripts.tests.test_spl_writer_intelligence_granite8b_capacity_v1
+	@echo "[spl-writer-intelligence-granite8b-capacity-v1-tests] complete"
+
+spl-writer-intelligence-granite8b-capacity-v1: spl-writer-intelligence-granite8b-capacity-v1-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_spl_writer_intelligence_granite8b_capacity_v1.py \
+		--target-ollama-endpoint "http://192.0.2.173:11434"
+
+spl-writer-intelligence-granite30b-capacity-v1-tests:
+	@echo "[spl-writer-intelligence-granite30b-capacity-v1-tests] validating frozen replay and 30B-only capacity isolation"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest scripts.tests.test_spl_writer_intelligence_granite30b_capacity_v1
+	@echo "[spl-writer-intelligence-granite30b-capacity-v1-tests] complete"
+
+spl-writer-intelligence-granite30b-capacity-v1: spl-writer-intelligence-granite30b-capacity-v1-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_spl_writer_intelligence_granite30b_capacity_v1.py \
+		--target-ollama-endpoint "http://192.0.2.173:11434"
+
+spl-writer-intelligence-granite30b-capacity-v2-tests:
+	@echo "[spl-writer-intelligence-granite30b-capacity-v2-tests] validating bounded serving recovery, frozen replay, and circuit breaker"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest scripts.tests.test_spl_writer_intelligence_granite30b_capacity_v2
+	@echo "[spl-writer-intelligence-granite30b-capacity-v2-tests] complete"
+
+spl-writer-intelligence-granite30b-capacity-v2: spl-writer-intelligence-granite30b-capacity-v2-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_spl_writer_intelligence_granite30b_capacity_v2.py \
+		--target-ollama-endpoint "http://192.0.2.173:11434"
+
+spl-writer-intelligence-granite30b-capacity-v3-tests:
+	@echo "[spl-writer-intelligence-granite30b-capacity-v3-tests] validating top-level think control, frozen replay, and operational gates"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest \
+		scripts.tests.test_ollama_prompt_telemetry \
+		scripts.tests.test_spl_writer_intelligence_granite30b_capacity_v3
+	@echo "[spl-writer-intelligence-granite30b-capacity-v3-tests] complete"
+
+spl-writer-intelligence-granite30b-capacity-v3: spl-writer-intelligence-granite30b-capacity-v3-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_spl_writer_intelligence_granite30b_capacity_v3.py \
+		--target-ollama-endpoint "http://192.0.2.173:11434"
+
+spl-writer-intelligence-granite8b-thinkfalse-parity-v2-tests:
+	@echo "[spl-writer-intelligence-granite8b-thinkfalse-parity-v2-tests] validating think:false parity and frozen replay"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest \
+		scripts.tests.test_ollama_prompt_telemetry \
+		scripts.tests.test_spl_writer_intelligence_granite8b_thinkfalse_parity_v2
+	@echo "[spl-writer-intelligence-granite8b-thinkfalse-parity-v2-tests] complete"
+
+spl-writer-intelligence-granite8b-thinkfalse-parity-v2: spl-writer-intelligence-granite8b-thinkfalse-parity-v2-tests
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_spl_writer_intelligence_granite8b_thinkfalse_parity_v2.py \
+		--target-ollama-endpoint "http://192.0.2.173:11434"
+
+public-adversarial-spl-challenge: public-adversarial-spl-challenge-tests
+	@echo "[public-adversarial-spl-challenge] running informational raw + revision-1 + revision-2 + revision-3 offline challenge"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_public_adversarial_spl_challenge.py \
+		--mode offline --slice all --json-out "$(PUBLIC_ADVERSARIAL_OUT)"
+	@echo "[public-adversarial-spl-challenge] informational results written to $(PUBLIC_ADVERSARIAL_OUT)"
+
+public-adversarial-spl-challenge-live: public-adversarial-spl-challenge-tests
+	@echo "[public-adversarial-spl-challenge-live] running bounded configured-model live_core challenge"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_public_adversarial_spl_challenge.py \
+		--mode live --slice live_core --max-model-calls 42 \
+		--live-baseline-out "$(PUBLIC_ADVERSARIAL_LIVE_BASELINE_OUT)" \
+		$(if $(strip $(PUBLIC_ADVERSARIAL_LIVE_OLLAMA_ENDPOINT)),--target-ollama-endpoint "$(PUBLIC_ADVERSARIAL_LIVE_OLLAMA_ENDPOINT)",) \
+		--json-out "$(PUBLIC_ADVERSARIAL_LIVE_OUT)"
+	@echo "[public-adversarial-spl-challenge-live] informational results written to $(PUBLIC_ADVERSARIAL_LIVE_OUT)"
+
+public-adversarial-live-stability-v1: public-adversarial-spl-challenge-tests
+	@echo "[public-adversarial-live-stability-v1] running four write-once POST_BASELINE_DIAGNOSTIC repetitions"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_live_model_stability_study_v1.py \
+		$(if $(strip $(PUBLIC_ADVERSARIAL_LIVE_OLLAMA_ENDPOINT)),--target-ollama-endpoint "$(PUBLIC_ADVERSARIAL_LIVE_OLLAMA_ENDPOINT)",)
+
+analyst-requirement-tests:
+	@echo "[analyst-requirement-tests] extraction, plan retention, semantic gate, and scope normalization"
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest \
+		scripts.tests.test_semantic_disposition \
+		scripts.tests.test_semantic_compositional_v2
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest \
+		scripts.tests.test_boolean_v1 \
+		scripts.tests.test_analyst_requirements \
+		scripts.tests.test_spl_query_schema \
+		scripts.tests.test_spl_plan_compiler \
+		scripts.tests.test_scalar_aggregate_requirement_v1 \
+		scripts.tests.test_unresolved_ratio_intent_v1 \
+		scripts.tests.test_output_projection_requirement_v1 \
+		scripts.tests.test_time_series_interval_authority_v1 \
+		scripts.tests.test_typed_measure_field_authority_v1 \
+		scripts.tests.test_grouping_clause_boundary_v1 \
+		scripts.tests.test_grouped_threshold_requirement_v1 \
+		scripts.tests.test_dataset_intersection_requirement_v1 \
+		scripts.tests.test_parallel_dataset_count_comparison_v1 \
+		 scripts.tests.test_planner_analytical_migration \
+		 scripts.tests.test_spl_semantic_coverage
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_boolean_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_absolute_time_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_relative_duration_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_single_day_absolute_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_utc_datetime_range_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_one_sided_utc_datetime_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_calendar_relative_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_scalar_aggregate_requirement_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_output_projection_requirement_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_time_series_interval_authority_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_typed_measure_field_authority_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_grouping_clause_boundary_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_grouped_threshold_requirement_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_dataset_intersection_requirement_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_parallel_dataset_count_comparison_v1_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_user_literal_boundary_v1_oracles.py
+	@echo "[analyst-requirement-tests] complete"
+
+semantic-compositional-v2-build:
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/build_semantic_compositional_v2.py
+
+semantic-compositional-v2:
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_semantic_compositional_v2.py
+
+semantic-live-v2:
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/run_live_semantic_v2.py --resume
+
+analytical-plan-authority-tests:
+	@echo "[analytical-plan-authority-tests] capability, compiler families, routing, and Phase 1 retention"
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest \
+		scripts.tests.test_analytical_plan_authority \
+		scripts.tests.test_spl_plan_compiler \
+		scripts.tests.test_planner_analytical_migration \
+		scripts.tests.test_analyst_requirements \
+		scripts.tests.test_spl_semantic_coverage
+	@echo "[analytical-plan-authority-tests] complete"
+
+semantic-binding-tests:
+	@echo "[semantic-binding-tests] scoped semantic evidence, binding, and compiler handoff"
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest \
+		scripts.tests.test_semantic_field_binding \
+		scripts.tests.test_http_status_binding \
+		scripts.tests.test_directional_ip_binding \
+		scripts.tests.test_directional_port_binding \
+		scripts.tests.test_user_identity_binding \
+		scripts.tests.test_authentication_outcome_binding \
+		scripts.tests.test_process_name_binding \
+		scripts.tests.test_process_path_binding \
+		scripts.tests.test_spl_field_strategy \
+		scripts.tests.test_spl_field_discovery \
+		scripts.tests.test_analyst_requirements \
+		scripts.tests.test_analytical_plan_authority \
+		scripts.tests.test_spl_semantic_coverage
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_unknown_env_benchmark.py --oracle-only --no-live
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_http_status_binding_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_directional_ip_binding_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_directional_port_binding_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_user_identity_binding_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_authentication_outcome_binding_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_process_name_binding_oracles.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_process_path_binding_oracles.py
+	@echo "[semantic-binding-tests] complete"
+
+spl-runtime-validation-tests:
+	@echo "[spl-runtime-validation-tests] parser, result schema, invariants, zero classification, and repair budget"
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest \
+		scripts.tests.test_spl_candidate_validation \
+		scripts.tests.test_semantic_candidate_select \
+		scripts.tests.test_post_execution_diagnostics \
+		scripts.tests.test_spl_query_repair \
+		scripts.tests.test_planner_analytical_migration
+	@echo "[spl-runtime-validation-tests] complete"
+
+phase5-prompt-tests:
+	@echo "[phase5-prompt-tests] bounded packets, scoped retrieval, and telemetry"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest \
+		scripts.tests.test_spl_prompt_packets \
+		scripts.tests.test_phase5_prompt_rag_eval \
+		scripts.tests.test_phase5_role_smoke \
+		scripts.tests.test_ollama_prompt_telemetry \
+		scripts.tests.test_spl_rag_context \
+		scripts.tests.test_spl_offline_docs_rag \
+		scripts.tests.test_sourcetype_cards \
+		scripts.tests.test_spl_writer_prompt
+	@echo "[phase5-prompt-tests] complete"
+
+phase6-runtime-tests:
+	@echo "[phase6-runtime-tests] conditional routing, deterministic summaries, and offline path matrix"
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest \
+		scripts.tests.test_phase6_runtime_routing \
+		scripts.tests.test_phase6_benchmark_target \
+		scripts.tests.test_runtime_config
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_phase6_runtime_eval.py
+	@echo "[phase6-runtime-tests] complete"
 
 status:
 	@echo "[status] artifact-only dashboard"
@@ -583,6 +1067,11 @@ investigation-e2e:
 	@PYTHONPATH=.:scripts .venv/bin/python scripts/investigation_e2e.py
 	@echo "[investigation-e2e] complete"
 
+data-domains-e2e:
+	@echo "[data-domains-e2e] Playwright Data Domains explorer flow"
+	@python3 scripts/data_domains_e2e.py
+	@echo "[data-domains-e2e] complete"
+
 SPL_AUTONOMY_OUT ?= artifacts/spl_autonomy
 SPL_AUTONOMY_CASES ?= benchmarks/pilot_live_20_cases.json
 SPL_IMPROVEMENT_REPORT ?= artifacts/benchmark/spl_hardening_benchmark_latest.json
@@ -594,18 +1083,36 @@ spl-improvement-loop:
 
 holdout-baseline-replay:
 	@echo "[holdout-baseline-replay] verifying frozen eval21 baseline"
-	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_holdout_eval.py
+	@AGTSMITH_PROTECTED_EVAL_ACCESS=1 PYTHONPATH=.:scripts .venv/bin/python scripts/run_holdout_eval.py
 	@echo "[holdout-baseline-replay] complete"
 
 holdout-eval-live:
 	@echo "[holdout-eval-live] running protected release holdout; never feed this report to improvement targets"
-	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_holdout_eval.py --live --min-equivalence 0.75 --out artifacts/benchmark/holdout_eval/latest.json
+	@AGTSMITH_PROTECTED_EVAL_ACCESS=1 PYTHONPATH=.:scripts .venv/bin/python scripts/run_holdout_eval.py --live --min-equivalence 0.75 --out artifacts/benchmark/holdout_eval/latest.json
 	@echo "[holdout-eval-live] complete"
 
 spl-plan-parity:
 	@echo "[spl-plan-parity] validating template representation and read-only policy"
 	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_spl_plan_parity.py
 	@echo "[spl-plan-parity] complete"
+
+generated-scenario-reconciliation-tests:
+	@echo "[generated-scenario-reconciliation-tests] public train/dev contracts, mutations, splits, and static gates"
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest \
+		scripts.tests.test_public_validation_boundary \
+		scripts.tests.test_generated_scenario_eval \
+		scripts.tests.test_spl_semantic_coverage
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_generated_scenario_eval.py \
+		--split train --execution static --mode observe
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/run_generated_scenario_eval.py \
+		--split dev --execution static --mode observe
+	@echo "[generated-scenario-reconciliation-tests] complete"
+
+protected-generated-scenario-integrity-tests:
+	@echo "[protected-generated-scenario-integrity-tests] explicit protected fixture integrity checks"
+	@echo "[protected-generated-scenario-integrity-tests] do not run during ordinary development"
+	@AGTSMITH_PROTECTED_EVAL_ACCESS=1 PYTHONPATH=.:scripts .venv/bin/python -m unittest scripts.tests.test_generate_profile_scenarios
+	@echo "[protected-generated-scenario-integrity-tests] complete"
 
 spl-scenario-generate:
 	@echo "[spl-scenario-generate] profile=$(SPL_SCENARIO_PROFILE)"
@@ -711,17 +1218,17 @@ spl-improvement-cycle:
 		$(if $(filter 1,$(SPL_PHASE_QUICK)),--quick,)
 	@echo "[spl-improvement-cycle] complete"
 
-SPL_OFFLINE_DOCS_SOURCE ?= /home/joehaga/ai_projects/Splunk4Offlinedocs/artifacts/staging/splunk_offline_docs/appserver/static/docs/manifest/search-index.json
+SPL_OFFLINE_DOCS_SOURCE ?= ../Splunk4Offlinedocs/artifacts/staging/splunk_offline_docs/appserver/static/docs/manifest/search-index.json
 SPL_OFFLINE_DOCS_RAG_OUT ?= artifacts/knowledge/spl_offline_docs_rag_index.json
 
 spl-offline-docs-index:
 	@echo "[spl-offline-docs-index] building SPL-focused RAG index from offline docs"
-	@PYTHONPATH=.:scripts .venv/bin/python scripts/build_spl_offline_docs_rag_index.py --source $(SPL_OFFLINE_DOCS_SOURCE) --out $(SPL_OFFLINE_DOCS_RAG_OUT)
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/build_spl_offline_docs_rag_index.py --source "$(SPL_OFFLINE_DOCS_SOURCE)" --out "$(SPL_OFFLINE_DOCS_RAG_OUT)"
 	@echo "[spl-offline-docs-index] complete"
 
 spl-offline-docs-index-if-stale:
 	@echo "[spl-offline-docs-index-if-stale] rebuilding offline docs RAG index when source is newer"
-	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/build_spl_offline_docs_rag_index.py --source $(SPL_OFFLINE_DOCS_SOURCE) --out $(SPL_OFFLINE_DOCS_RAG_OUT) --if-stale
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/build_spl_offline_docs_rag_index.py --source "$(SPL_OFFLINE_DOCS_SOURCE)" --out "$(SPL_OFFLINE_DOCS_RAG_OUT)" --if-stale
 	@echo "[spl-offline-docs-index-if-stale] complete"
 
 operational-spl-accuracy:
@@ -891,9 +1398,8 @@ spl-embedding-index-build:
 	@echo "[spl-embedding-index-build] complete"
 
 spl-domain-embedding-index-build:
-	@echo "[spl-domain-embedding-index-build] building domain/sourcetype embedding index (Ollama nomic-embed-text; falls back to metadata-only if unreachable)"
-	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/build_domain_embedding_index.py \
-		|| PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/build_domain_embedding_index.py --skip-embed
+	@echo "[spl-domain-embedding-index-build] refreshing domain vectors with offline fallback"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/build_domain_embedding_index.py --allow-offline
 	@echo "[spl-domain-embedding-index-build] complete"
 
 spl-domain-patterns-build:
@@ -926,12 +1432,12 @@ spl-hardening-benchmark-botsv3-inventory:
 env-profile-build:
 	@echo "[env-profile-build] rebuilding append-only environment profile from Splunk MCP"
 	@echo "[env-profile-build] focus_host=$(FOCUS_HOST)"
-	@$(LAB_DATA_RUN) $(PYTHON_BIN) scripts/build_environment_profile.py --snapshot --focus-host "$(FOCUS_HOST)"
+	@$(ENV_PROFILE_RUN) $(PYTHON_BIN) scripts/build_environment_profile.py --snapshot --focus-host "$(FOCUS_HOST)"
 	@echo "[env-profile-build] complete"
 
 env-profile-check:
 	@echo "[env-profile-check] checking profile freshness"
-	@$(LAB_DATA_RUN) $(PYTHON_BIN) scripts/check_environment_profile_freshness.py --max-age-minutes $(ENV_PROFILE_MAX_AGE_MINUTES)
+	@$(ENV_PROFILE_RUN) $(PYTHON_BIN) scripts/check_environment_profile_freshness.py --max-age-minutes $(ENV_PROFILE_MAX_AGE_MINUTES)
 	@echo "[env-profile-check] complete"
 
 LAB_DATA_LAYOUT ?= existing_lab
@@ -939,6 +1445,7 @@ LAB_DATA_HOURS ?= 6
 LAB_DATA_COUNT ?= 50
 LAB_DATA_UI_PORT ?= 8790
 LAB_DATA_UI_NO_BROWSER ?= 0
+ENV_PROFILE_RUN = $(PYTHON_BIN) scripts/lab_data/run_lab_data.py --runtime-credentials --
 LAB_DATA_RUN = $(PYTHON_BIN) scripts/lab_data/run_lab_data.py --
 
 lab-data-provision:
@@ -994,9 +1501,20 @@ spl-skillpack-refresh:
 env-profile-refresh: env-profile-build env-profile-check sourcetype-cards-build spl-embedding-index-build spl-domain-embedding-index-build spl-domain-patterns-build spl-offline-docs-index-if-stale spl-skillpack-refresh
 	@echo "[env-profile-refresh] complete"
 
+.PHONY: domain-grounding-tests
+domain-grounding-tests:
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m pytest -q \
+		scripts/tests/test_first_install_domain_discovery.py scripts/tests/test_customer_offline_kit.py \
+		scripts/tests/test_environment_refresh_credentials.py scripts/tests/test_environment_discovery_publication.py \
+		scripts/tests/test_domain_field_catalog.py scripts/tests/test_domain_catalog_context.py \
+		scripts/tests/test_planner_domain_fields.py scripts/tests/test_planner_frequency_comparison.py \
+		scripts/tests/test_domain_embedding_refresh.py scripts/tests/test_domain_settings_field_notes_ui.py \
+		scripts/tests/test_domain_field_grounding_browser.py scripts/tests/test_scalar_average_intake.py \
+		scripts/tests/test_scalar_average_binding.py scripts/tests/test_mcp_population_followup.py
+
 env-profile-tests:
 	@echo "[env-profile-tests] running parser/validation unit tests"
-	@PYTHONPATH=.:scripts .venv/bin/python -m unittest scripts.tests.test_environment_profile scripts.tests.test_index_activity_profile scripts.tests.test_spl_query_repair scripts.tests.test_intent_field_contracts scripts.tests.test_langgraph_coherence_wiring scripts.tests.test_lab_data_config scripts.tests.test_setup_hec scripts.tests.test_question_routing scripts.tests.test_spl_writer_prompt scripts.tests.test_spl_hardening_scorer scripts.tests.test_live_domain_benchmark scripts.tests.test_spl_field_strategy scripts.tests.test_field_discovery_wiring scripts.tests.test_post_execution_diagnostics scripts.tests.test_domain_embedding_retrieval scripts.tests.test_edge_question_classifier
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest scripts.tests.test_environment_profile scripts.tests.test_field_insight scripts.tests.test_index_activity_profile scripts.tests.test_spl_query_repair scripts.tests.test_intent_field_contracts scripts.tests.test_langgraph_coherence_wiring scripts.tests.test_lab_data_config scripts.tests.test_setup_hec scripts.tests.test_question_routing scripts.tests.test_spl_writer_prompt scripts.tests.test_spl_hardening_scorer scripts.tests.test_live_domain_benchmark scripts.tests.test_spl_field_strategy scripts.tests.test_field_discovery_wiring scripts.tests.test_post_execution_diagnostics scripts.tests.test_domain_embedding_retrieval scripts.tests.test_edge_question_classifier
 	@echo "[env-profile-tests] complete"
 
 env-profile-schedule-install:
@@ -1040,12 +1558,12 @@ docker-build:
 	@echo "[docker-build] complete"
 
 docker-up:
-	@echo "[docker-up] starting Dockerized A.G.E.N.T. Smith UI on host port $${AGTSMITH_UI_PORT:-8787}"
+	@echo "[docker-up] starting Dockerized Legion UI on host port $${AGTSMITH_UI_PORT:-8787}"
 	@AGTSMITH_UI_PORT=$${AGTSMITH_UI_PORT:-8787} docker compose up -d
 	@echo "[docker-up] complete"
 
 docker-down:
-	@echo "[docker-down] stopping Dockerized A.G.E.N.T. Smith UI"
+	@echo "[docker-down] stopping Dockerized Legion UI"
 	@docker compose down
 	@echo "[docker-down] complete"
 
@@ -1102,6 +1620,15 @@ ollama-log-tests:
 	@.venv/bin/python -m unittest scripts.tests.test_ollama_log_stream_unit scripts.tests.test_ollama_log_stream_integration
 	@echo "[ollama-log-tests] complete"
 
+inference-node-tests:
+	@echo "[inference-node-tests] cross-platform schema, agent, registry, and controller"
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest \
+		scripts.tests.test_inference_telemetry \
+		scripts.tests.test_inference_node_agent \
+		scripts.tests.test_inference_nodes
+	@PYTHONPATH=.:scripts .venv/bin/python -m pytest -q scripts/tests/test_model_residency_provenance.py
+	@echo "[inference-node-tests] complete"
+
 tdir-core-tests:
 	@echo "[tdir-core-tests] running deterministic tdir-core unit tests"
 	@.venv/bin/python -m unittest scripts.tests.test_tdir_core
@@ -1127,7 +1654,7 @@ multi-model-run:
 
 multi-model-check:
 	@echo "[multi-model-check] running automated regression checks"
-	@.venv/bin/python scripts/check_multi_model_soc.py --write-artifacts
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/check_multi_model_soc.py --write-artifacts
 	@echo "[multi-model-check] complete"
 
 multi-model-demo:
@@ -1207,10 +1734,23 @@ prune-apply:
 local-lab-preflight:
 	@bash ./.cursor/skills/agtsmith-local-lab/scripts/preflight.sh
 
+demo-quality-profile:
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/configure_demo_quality.py
+
+demo-preflight:
+	@docker inspect agtsmith-ui-deploy >/dev/null 2>&1 || { echo "Demo preflight requires Docker access to the deployed agtsmith-ui-deploy container."; exit 2; }
+	@status=0; docker exec -w /app -e PYTHONPATH=/app:/app/scripts agtsmith-ui-deploy python scripts/demo_readiness_preflight.py || status=$$?; \
+		mkdir -p artifacts/demo_readiness; \
+		docker cp agtsmith-ui-deploy:/app/artifacts/demo_readiness/demo_preflight_report.json artifacts/demo_readiness/demo_preflight_report.json >/dev/null 2>&1 || true; \
+		exit $$status
+
+demo-rehearsal:
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) scripts/demo_rehearsal.py
+
 splunk-app-package:
 	@echo "[splunk-app-package] building dist/agent_smith-$(SPLUNK_APP_VERSION).tgz"
 	@mkdir -p dist
-	@tar -czf dist/agent_smith-$(SPLUNK_APP_VERSION).tgz -C splunk_app agent_smith
+	@$(PYTHON_BIN) tools/companion/package.py --version "$(SPLUNK_APP_VERSION)"
 	@echo "[splunk-app-package] complete"
 
 splunk-app-install-local: splunk-app-package
@@ -1238,7 +1778,7 @@ CONFIGURE_PY = $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
 configure-check:
 	@echo "[configure-check] static + API configure tests"
-	@$(CONFIGURE_PY) -m unittest scripts.tests.test_web_ui_configure scripts.tests.test_configure_ui_tag -v
+	@$(CONFIGURE_PY) -m unittest scripts.tests.test_web_ui_configure scripts.tests.test_configure_ui_tag scripts.tests.test_models_activation -v
 	@echo "[configure-check] complete"
 
 configure-screenshots:
@@ -1263,6 +1803,15 @@ configure-e2e:
 	@CONFIGURE_UI_TAG=$(CONFIGURE_UI_TAG) $(CONFIGURE_PY) scripts/configure_e2e.py
 	@echo "[configure-e2e] complete"
 
+.PHONY: forensic-spl-regressions
+forensic-spl-regressions:
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m unittest \
+		scripts.tests.test_forensic_evaluation_safeguards \
+		scripts.tests.test_forensic_profile_freshness \
+		scripts.tests.test_forensic_compiler_semantics \
+		scripts.tests.test_forensic_validation \
+		scripts.tests.test_forensic_repair
+
 configure-tag-show:
 	@CONFIGURE_UI_TAG=$(CONFIGURE_UI_TAG) $(CONFIGURE_PY) scripts/configure_ui_tag.py show --tag $(CONFIGURE_UI_TAG)
 
@@ -1272,3 +1821,58 @@ configure-tag-record:
 		--tag $(CONFIGURE_UI_TAG) --screenshot-version $(CONFIGURE_SCREENSHOT_VERSION) \
 		--tests configure-check
 	@echo "[configure-tag-record] recorded artifacts/configure_ui/$(CONFIGURE_UI_TAG)/manifest.json"
+
+.PHONY: intent-fidelity-regressions
+intent-fidelity-regressions:
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/forensic_eval_python.py -m unittest scripts.tests.test_intent_scope_authority scripts.tests.test_intent_count_semantics scripts.tests.test_intent_fidelity_trace scripts.tests.test_analyst_execution_gate scripts.tests.test_intent_output_lineage
+
+.PHONY: intent-compatibility-regressions
+intent-compatibility-regressions:
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/forensic_eval_python.py -m unittest scripts.tests.test_intent_snapshot_migration scripts.tests.test_intent_proof_transforms scripts.tests.test_environment_coverage_authority scripts.tests.test_pivot_execution_authority scripts.tests.test_ui_execution_authority scripts.tests.test_diagnostic_retry_authority
+
+.PHONY: coverage-authority-regressions
+coverage-authority-regressions:
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/forensic_eval_python.py -m pytest -q scripts/tests/test_coverage_phase_decisions.py scripts/tests/test_investigation_discovery_budget.py scripts/tests/test_investigation_discovery_gate.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/forensic_eval_python.py -m pytest -q scripts/tests/test_event_investigation_planning.py
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/forensic_eval_python.py -m unittest scripts.tests.test_semantic_coverage_concepts
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/forensic_eval_python.py -m unittest discover -s scripts/tests -p "test_coverage_*.py"
+
+.PHONY: regex-sme-tests
+regex-sme-tests:
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest scripts.tests.test_regex_sme scripts.tests.test_regex_sme_graph scripts.tests.test_regex_role scripts.tests.test_regex_client scripts.tests.test_regex_health scripts.tests.test_regex_journey scripts.tests.test_regex_public_projection
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest scripts.tests.test_regex_config_api
+	@PYTHONPATH=.:scripts .venv/bin/python -m unittest scripts.tests.test_regex_models_ui
+
+.PHONY: model-provider-tests
+model-provider-tests:
+	@PYTHONPATH=.:scripts .venv/bin/python -m pytest -q scripts/tests/test_ask_model_settings.py scripts/tests/test_ask_model_chat.py
+	@PYTHONPATH=.:scripts .venv/bin/python -m pytest -q scripts/tests/test_model_provider_config.py scripts/tests/test_model_provider_settings.py scripts/tests/test_model_provider_transport.py scripts/tests/test_model_provider_graph.py scripts/tests/test_model_library_metadata.py scripts/tests/test_inference_contract.py scripts/tests/test_inference_capabilities.py scripts/tests/test_inference_adapter_contract.py scripts/tests/test_model_role_validation.py scripts/tests/test_model_stack_validation.py scripts/tests/test_role_output_contracts.py
+	@PYTHONPATH=.:scripts .venv/bin/python -m pytest -q scripts/tests/test_model_provider_api.py scripts/tests/test_model_provider_runners.py scripts/tests/test_verified_provider_switch.py scripts/tests/test_switch_role_contracts.py
+
+.PHONY: model-lab-tests model-lab-smoke
+MODEL_LAB_SMOKE_OUTPUT ?= artifacts/model_lab/smoke-$(shell date -u +%Y%m%dT%H%M%SZ)
+model-lab-tests:
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m pytest -q tests/model_lab scripts/tests/test_model_lab_*.py
+
+model-lab-smoke:
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m spl_qlora_model_lab.smoke --output "$(MODEL_LAB_SMOKE_OUTPUT)"
+
+.PHONY: companion-tests companion-package-check
+COMPANION_PY39 ?= python3.9
+companion-tests:
+	@$(COMPANION_PY39) -m pytest -q tests/companion --ignore=tests/companion/test_mount_and_retention.py
+	@$(PYTHON_BIN) -m pytest -q tests/companion/test_mount_and_retention.py tests/companion_legion
+
+companion-package-check: splunk-app-package
+	@$(PYTHON_BIN) tools/companion/check_package.py dist/agent_smith-$(SPLUNK_APP_VERSION).tgz
+
+.PHONY: lab-orchestrator-tests
+lab-orchestrator-tests:
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -m pytest -q tests/lab_orchestrator
+	@node --check assets/legion/lab-orchestrator.js
+
+# Optional release qualification against an already loaded image on this Docker host.
+.PHONY: customer-site-smoke
+customer-site-smoke:
+	@test -n "$(CUSTOMER_IMAGE)" || { echo 'Set CUSTOMER_IMAGE to a preloaded release tag or image ID.'; exit 2; }
+	@python3 tests/customer_install/smoke.py --image "$(CUSTOMER_IMAGE)"

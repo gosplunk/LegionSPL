@@ -9,7 +9,7 @@ Daily loop for this fork on a single machine with Splunk at `/opt/splunk`.
 | Splunk Web | http://127.0.0.1:8000 |
 | Splunk API | https://127.0.0.1:8089 |
 | MCP | https://127.0.0.1:8089/services/mcp |
-| agtsmith sidecar | http://127.0.0.1:8787 |
+| Legion sidecar | http://127.0.0.1:8787 |
 
 ## Pre-flight
 

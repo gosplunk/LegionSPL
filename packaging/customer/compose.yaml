@@ -1,0 +1,22 @@
+services:
+  investigation:
+    image: "${LEGION_SITE_IMAGE:?run install.py}"
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - target: 8787
+        published: "${LEGION_SITE_PORT:?run install.py}"
+        host_ip: "${LEGION_SITE_BIND:?run install.py}"
+        protocol: tcp
+    volumes:
+      - configuration:/app/config
+      - investigations:/app/artifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/login', timeout=4).close()"]
+      interval: 10s
+      start_period: 3s
+      timeout: 5s
+      retries: 6
+volumes:
+  configuration: {}
+  investigations: {}

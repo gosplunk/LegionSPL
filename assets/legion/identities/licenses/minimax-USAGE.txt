@@ -1,0 +1,22 @@
+MiniMax publisher artwork — conditional identification notice
+Reviewed/retrieved: 2026-10-22
+Artwork: official MiniMax_Logo_Asset.zip, png/Vertical/White_White.png
+Source: https://filecdn.minimax.chat/public/brand-vi/20260914/MiniMax_Logo_Asset.zip
+Original guidelines: https://www.minimax.cn/brand-vi
+
+The MiniMax brand-specific Our Logo section offers the logo to identify the
+company in external communications. LegionSPL uses the complete, unmodified
+white vertical lockup solely to identify verified MiniMax model lineage.
+
+The usage terms retain ownership, require original proportions, color, spacing
+and composition, prohibit alteration and misleading association, and describe
+limited, non-exclusive, non-transferable permission. Other scenarios require
+review/approval. MiniMax may update the guidelines and require correction or
+removal. This is conditional identification permission, NOT an open-art license.
+No model-weight or software-code license is used as a logo license.
+
+MiniMax logo and wordmark belong to MiniMax/their respective rights holders.
+LegionSPL is not sponsored or endorsed by MiniMax. Packaging the original mark
+with its provenance does not sublicense it or grant downstream trademark rights.
+A reusing application must independently satisfy the original published terms;
+if its use is outside that offer, obtain permission or use the neutral fallback.

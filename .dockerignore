@@ -13,3 +13,32 @@ output
 .playwright-cli
 artifacts
 config/ui.env
+
+# Protected evaluation and specialization material must never enter an image
+# build context. The runtime firewall itself is required and explicitly kept.
+**/*[Hh][Oo][Ll][Dd][Oo][Uu][Tt]*
+**/*[Ee][Vv][Aa][Ll]21*
+**/*[Aa][Dd][Vv]24*
+!scripts/holdout_firewall.py
+
+# Local provenance and private node credentials are never runtime image inputs.
+HANDOFF
+config/inference_node_secrets.json
+config/inference-node-agent.json
+config/.ssh
+
+# Companion qualification environments and release archives are not runtime inputs.
+.venv-*
+dist
+
+# Independent source-selection grading truth is never runtime context.
+evaluation/source_selection
+
+# Build/test output and historical evidence are not runtime documentation.
+# Current operator docs, screenshots, model-lab schemas and assets stay available.
+docs/migration
+docs/training-control/studio
+scripts/tests
+tests
+**/__pycache__
+**/.pytest_cache

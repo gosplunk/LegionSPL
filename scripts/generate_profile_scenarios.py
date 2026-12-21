@@ -19,6 +19,10 @@ from typing import Any
 
 import yaml
 
+from analyst_requirements import (
+    ANALYST_REQUIREMENT_VERSION,
+    build_analyst_requirement_contract,
+)
 from holdout_firewall import (
     DEFAULT_MANIFEST_PATH,
     assert_no_holdout_leakage,
@@ -27,13 +31,15 @@ from holdout_firewall import (
 from question_intelligence import DEFAULT_UNBOUNDED_EARLIEST
 from spl_plan_compiler import COMPILER_VERSION, compile_analytical_plan
 from spl_query_schema import ANALYTICAL_PLAN_VERSION, SAFE_DATASET_NAME, SAFE_IDENTIFIER
+from spl_semantic_coverage import SEMANTIC_COVERAGE_VERSION
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_LIBRARY_PATH = PROJECT_ROOT / "benchmarks" / "composition_library.yaml"
 DEFAULT_PROFILE_PATH = PROJECT_ROOT / "artifacts" / "environment" / "environment_profile_latest.json"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "benchmarks" / "scenario_splits" / "generated"
-GENERATOR_VERSION = "1.0"
-ARTIFACT_SCHEMA_VERSION = 1
+GENERATOR_VERSION = "2.0"
+ARTIFACT_SCHEMA_VERSION = 2
+SCENARIO_EVALUATOR_VERSION = "2.0"
 SPLITS = ("train", "dev", "holdout")
 SPLIT_RESTRICTION = {"train": 0, "dev": 1, "holdout": 2}
 
@@ -415,6 +421,13 @@ def _seed_summary(domain: Domain) -> dict[str, Any]:
         "sourcetype": domain.sourcetype,
         "kind": domain.kind,
         "platform": domain.platform,
+        "dataset_platforms": [
+            {
+                "index": domain.index,
+                "sourcetype": domain.sourcetype,
+                "platform": domain.platform,
+            }
+        ],
     }
 
 
@@ -777,8 +790,28 @@ def _cross_event_seeds(
                     "kind": "cross_event",
                     "platform": left.platform if left.platform == right.platform else "mixed",
                     "datasets": [
-                        {"index": left.index, "sourcetype": left.sourcetype},
-                        {"index": right.index, "sourcetype": right.sourcetype},
+                        {
+                            "index": left.index,
+                            "sourcetype": left.sourcetype,
+                            "platform": left.platform,
+                        },
+                        {
+                            "index": right.index,
+                            "sourcetype": right.sourcetype,
+                            "platform": right.platform,
+                        },
+                    ],
+                    "dataset_platforms": [
+                        {
+                            "index": left.index,
+                            "sourcetype": left.sourcetype,
+                            "platform": left.platform,
+                        },
+                        {
+                            "index": right.index,
+                            "sourcetype": right.sourcetype,
+                            "platform": right.platform,
+                        },
                     ],
                 },
                 metadata_fields=tuple(dict.fromkeys(aliases)),
@@ -859,7 +892,82 @@ def _negative_platform(seed: ScenarioSeed, library: dict[str, Any]) -> str:
     if not isinstance(mapping, dict):
         return "unrelated"
     platform = str(seed.domain_summary.get("platform", "generic"))
-    return str(mapping.get(platform, mapping.get("generic", "unrelated")))
+    preferred = str(mapping.get(platform, mapping.get("generic", "unrelated")))
+    selected_platforms = {
+        str(item.get("platform", "")).strip().casefold()
+        for item in seed.domain_summary.get("dataset_platforms", [])
+        if isinstance(item, dict) and str(item.get("platform", "")).strip()
+    }
+    candidates = [
+        preferred,
+        *[
+            str(item)
+            for item in library.get(
+                "negative_platform_candidates",
+                ["cloud", "windows", "linux", "endpoint", "dns", "web"],
+            )
+        ],
+    ]
+    for candidate in candidates:
+        value = str(candidate).strip().casefold()
+        if value and value not in selected_platforms:
+            return value
+    raise ScenarioGenerationError(f"negative_platform_unavailable:{seed.domain_key}")
+
+
+def _expected_semantics(
+    seed: ScenarioSeed,
+    plan: dict[str, Any],
+    family_spec: dict[str, Any],
+) -> dict[str, Any]:
+    analysis = plan["analysis"]
+    return {
+        "analytical_family": seed.family,
+        "dimensions": list(analysis.get("dimensions", [])),
+        "measures": [
+            {
+                "function": str(item.get("function", "")),
+                "field": str(item.get("field", "")),
+                "name": str(item.get("name", "")),
+            }
+            for item in analysis.get("measures", [])
+            if isinstance(item, dict)
+        ],
+        "output_fields": list(analysis.get("output_fields", [])),
+        "has_time_bin": bool(analysis.get("time_bin")),
+        "has_ranking": bool(analysis.get("ranking")),
+        "has_ratio": bool(analysis.get("ratios")),
+        "has_intersection": bool(analysis.get("intersections")),
+        "has_post_aggregation_threshold": bool(
+            analysis.get("post_aggregation_predicates")
+        ),
+        "family_contract": copy.deepcopy(
+            family_spec.get("semantic_expectations", {})
+        ),
+    }
+
+
+def _mutation_delta(
+    mutation: str,
+    *,
+    plan: dict[str, Any],
+    negative_platform: str,
+) -> dict[str, Any]:
+    if mutation == "time_shift":
+        return {
+            "kind": "time_window_changed",
+            "earliest": str(plan["execution"]["earliest"]),
+            "latest": str(plan["execution"]["latest"]),
+        }
+    if mutation == "scope_removal":
+        return {"kind": "explicit_dataset_scope_removed"}
+    if mutation == "field_synonym":
+        return {"kind": "canonical_roles_preserved"}
+    if mutation == "negative_platform":
+        return {"kind": "platform_excluded", "platform": negative_platform}
+    if mutation == "paraphrase":
+        return {"kind": "semantic_equivalence_preserved"}
+    return {"kind": "base"}
 
 
 def _promote_colliding_groups(records: list[dict[str, Any]]) -> None:
@@ -949,16 +1057,22 @@ def materialize_scenarios(
 
             question = _render(spec.get(template_key, spec.get("question", "")), context)
             base_earliest = str(plan["execution"].get("earliest", DEFAULT_UNBOUNDED_EARLIEST))
-            if base_earliest == DEFAULT_UNBOUNDED_EARLIEST:
+            if mutation_name != "time_shift" and base_earliest == DEFAULT_UNBOUNDED_EARLIEST:
                 question = question.replace("last 24 hours", "last 7 days")
             if mutation_name == "time_shift":
-                shifted_question = question.replace("last 24 hours", "last 7 days")
-                if shifted_question != question:
-                    question = shifted_question
-                elif "last 7 days" not in question.casefold():
-                    question = f"{question} Use the last 7 days."
+                shifted = library.get("time_windows", {}).get("shifted", {})
+                label = str(shifted.get("question_label", "last 24 hours")).strip()
+                question = re.sub(
+                    r"\blast\s+(?:24\s+hours|7\s+days)\b",
+                    label,
+                    question,
+                    flags=re.IGNORECASE,
+                )
+                if label.casefold() not in question.casefold():
+                    question = f"{question} Use the {label}."
             if negative_platform:
                 question = f"Exclude {negative_platform} sources. {question}"
+            requirement_contract = build_analyst_requirement_contract(question).to_dict()
             reference_spl = compile_analytical_plan(plan)
             scenario_id = "scenario_" + _sha256_value(
                 {
@@ -979,6 +1093,14 @@ def materialize_scenarios(
                 "domain": seed.domain_summary,
                 "reference_plan": plan,
                 "reference_spl": reference_spl,
+                "analyst_requirement_contract": requirement_contract,
+                "expected_outcome": "compiled_success",
+                "expected_semantics": _expected_semantics(seed, plan, spec),
+                "mutation_delta": _mutation_delta(
+                    mutation_name,
+                    plan=plan,
+                    negative_platform=negative_platform,
+                ),
                 "expected_constraints": {
                     "dataset_locks": [
                         {
@@ -989,6 +1111,9 @@ def materialize_scenarios(
                     ],
                     "explicit_scope_in_question": mutation_name != "scope_removal",
                     "forbidden_platform": negative_platform,
+                    "dataset_platforms": list(
+                        seed.domain_summary.get("dataset_platforms", [])
+                    ),
                     "required_output_fields": plan["analysis"]["output_fields"],
                 },
                 "provenance": {
@@ -999,6 +1124,8 @@ def materialize_scenarios(
                     "generator_version": GENERATOR_VERSION,
                     "analytical_plan_version": ANALYTICAL_PLAN_VERSION,
                     "spl_plan_compiler_version": COMPILER_VERSION,
+                    "analyst_requirement_version": ANALYST_REQUIREMENT_VERSION,
+                    "semantic_coverage_version": SEMANTIC_COVERAGE_VERSION,
                 },
                 "fingerprints": {
                     "question_sha256": _sha256_value(question),
@@ -1022,6 +1149,11 @@ def _artifact_payload(
     return {
         "schema_version": ARTIFACT_SCHEMA_VERSION,
         "generator_version": GENERATOR_VERSION,
+        "analyst_requirement_version": ANALYST_REQUIREMENT_VERSION,
+        "analytical_plan_version": ANALYTICAL_PLAN_VERSION,
+        "spl_plan_compiler_version": COMPILER_VERSION,
+        "semantic_coverage_version": SEMANTIC_COVERAGE_VERSION,
+        "scenario_evaluator_version": SCENARIO_EVALUATOR_VERSION,
         "split": split,
         "learning_eligible": split == "train",
         "protected_eval21_generation_input": False,
@@ -1088,6 +1220,11 @@ def build_artifacts(
     manifest = {
         "schema_version": ARTIFACT_SCHEMA_VERSION,
         "generator_version": GENERATOR_VERSION,
+        "analyst_requirement_version": ANALYST_REQUIREMENT_VERSION,
+        "analytical_plan_version": ANALYTICAL_PLAN_VERSION,
+        "spl_plan_compiler_version": COMPILER_VERSION,
+        "semantic_coverage_version": SEMANTIC_COVERAGE_VERSION,
+        "scenario_evaluator_version": SCENARIO_EVALUATOR_VERSION,
         "assignment": copy.deepcopy(library["assignment"]),
         "assignment_key": "sha256(seed:domain_id:composition_id)",
         "collision_policy": "promote-identical-question-lineages-to-most-restrictive-split",
@@ -1108,7 +1245,11 @@ def build_artifacts(
         "split_counts": {split: artifacts[split]["scenario_count"] for split in SPLITS},
         "split_group_counts": {split: len(groups_by_split[split]) for split in SPLITS},
         "groups_by_split": groups_by_split,
-        "artifacts": {split: f"{split}.json" for split in SPLITS},
+        "artifacts": {
+            "train": {"path": "train.json", "persistence": "checked_in"},
+            "dev": {"path": "dev.json", "persistence": "checked_in"},
+            "holdout": {"path": "holdout.json", "persistence": "ephemeral_ignored"},
+        },
     }
     return artifacts, manifest
 

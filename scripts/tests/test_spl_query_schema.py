@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from spl_query_schema import (  # noqa: E402
+    ALLOWED_TIME_VALUES,
     ANALYTICAL_PLAN_VERSION,
     AnalyticalPlan,
     WritePlan,
@@ -21,9 +22,23 @@ from spl_query_schema import (  # noqa: E402
     validate_write_plan,
     write_plan_to_tool_args,
 )
+from question_intelligence import infer_time_window_details
 
 
 class SplQuerySchemaTests(unittest.TestCase):
+    def test_enterprise_resolver_emits_schema_valid_bounds(self) -> None:
+        for question in (
+            "events in the last three days",
+            "events two weeks ago",
+            "events in February 2025",
+            "events from 2025-02-01T10:00:00-05:00 to 2025-02-01T12:00:00-05:00",
+        ):
+            with self.subTest(question=question):
+                inferred = infer_time_window_details(question)
+                self.assertTrue(inferred.supported, inferred.reason)
+                self.assertRegex(inferred.earliest, ALLOWED_TIME_VALUES)
+                self.assertRegex(inferred.latest, ALLOWED_TIME_VALUES)
+
     def test_materialize_stats_by(self) -> None:
         plan = WritePlan(
             index_expr="index=main",
@@ -67,6 +82,22 @@ class SplQuerySchemaTests(unittest.TestCase):
         raw = {
             "version": ANALYTICAL_PLAN_VERSION,
             "datasets": [{"index": "main", "sourcetype": "access_combined"}],
+            "semantics": {
+                "domains": ["web", "authentication"],
+                "activities": ["auth_failure"],
+                "qualifiers": [{"kind": "asset", "value": "apache_server"}],
+                "relationships": [
+                    {
+                        "kind": "host_intersection",
+                        "left": "authentication",
+                        "right": "web",
+                    }
+                ],
+                "assumptions": [
+                    "Apache server means a host that emits Apache access logs."
+                ],
+                "confidence": 0.88,
+            },
             "analysis": {
                 "dimensions": ["status"],
                 "measures": [{"name": "events", "function": "count"}],
@@ -85,6 +116,39 @@ class SplQuerySchemaTests(unittest.TestCase):
         valid, errors = validate_analytical_plan(plan)
         self.assertTrue(valid, errors)
         self.assertEqual(plan.to_dict()["version"], ANALYTICAL_PLAN_VERSION)
+        self.assertEqual(
+            plan.to_dict()["semantics"]["relationships"][0]["kind"],
+            "host_intersection",
+        )
+        self.assertEqual(plan.semantics.confidence, 0.88)
+
+    def test_analytical_plan_rejects_unbounded_semantic_metadata(self) -> None:
+        plan = AnalyticalPlan.from_dict(
+            {
+                "version": ANALYTICAL_PLAN_VERSION,
+                "datasets": [{"index": "main"}],
+                "semantics": {
+                    "domains": ["not a safe domain"],
+                    "assumptions": ["x" * 300],
+                    "confidence": 2,
+                },
+                "analysis": {
+                    "measures": [{"name": "events", "function": "count"}],
+                    "output_fields": ["events"],
+                },
+                "execution": {
+                    "earliest": "-24h",
+                    "latest": "now",
+                    "row_limit": 50,
+                    "materialization": "bounded",
+                },
+            }
+        )
+        valid, errors = validate_analytical_plan(plan)
+        self.assertFalse(valid)
+        self.assertIn("semantic_domain_invalid", errors)
+        self.assertIn("semantic_assumption_invalid", errors)
+        self.assertIn("semantic_confidence_invalid", errors)
 
     def test_analytical_plan_rejects_unbounded_or_unknown_operations(self) -> None:
         plan = AnalyticalPlan.from_dict(
@@ -107,6 +171,124 @@ class SplQuerySchemaTests(unittest.TestCase):
         self.assertIn("earliest_time_invalid", errors)
         self.assertIn("row_limit_out_of_range", errors)
 
+    def test_analytical_plan_accepts_valid_absolute_date_bounds(self) -> None:
+        plan = AnalyticalPlan.from_dict(
+            {
+                "version": ANALYTICAL_PLAN_VERSION,
+                "datasets": [{"index": "main"}],
+                "analysis": {
+                    "measures": [{"name": "events", "function": "count"}],
+                    "output_fields": ["events"],
+                },
+                "execution": {
+                    "earliest": "2026-08-01",
+                    "latest": "2026-08-03",
+                    "row_limit": 100,
+                },
+            }
+        )
+        valid, errors = validate_analytical_plan(plan)
+        self.assertTrue(valid, errors)
+
+    def test_analytical_plan_accepts_native_week_snap_bounds(self) -> None:
+        for earliest in ("@w", "@w0", "-7d@w0"):
+            with self.subTest(earliest=earliest):
+                plan = AnalyticalPlan.from_dict(
+                    {
+                        "version": ANALYTICAL_PLAN_VERSION,
+                        "datasets": [{"index": "main"}],
+                        "analysis": {
+                            "measures": [{"name": "events", "function": "count"}],
+                            "output_fields": ["events"],
+                        },
+                        "execution": {
+                            "earliest": earliest,
+                            "latest": "now",
+                            "row_limit": 100,
+                        },
+                    }
+                )
+                valid, errors = validate_analytical_plan(plan)
+                self.assertTrue(valid, errors)
+        for earliest in ("@w7", "@w00", "@w-1"):
+            with self.subTest(earliest=earliest):
+                plan.execution.earliest = earliest
+                valid, errors = validate_analytical_plan(plan)
+                self.assertFalse(valid)
+                self.assertIn("earliest_time_invalid", errors)
+
+    def test_analytical_plan_rejects_invalid_or_reversed_absolute_dates(self) -> None:
+        for earliest, latest, expected in (
+            ("2026-02-30", "now", "earliest_time_invalid"),
+            ("2026-08-03", "2026-08-01", "time_range_invalid"),
+            ("2026-08-01", "2026-08-01", "time_range_invalid"),
+        ):
+            with self.subTest(earliest=earliest, latest=latest):
+                plan = AnalyticalPlan.from_dict(
+                    {
+                        "version": ANALYTICAL_PLAN_VERSION,
+                        "datasets": [{"index": "main"}],
+                        "analysis": {
+                            "measures": [{"name": "events", "function": "count"}],
+                            "output_fields": ["events"],
+                        },
+                        "execution": {
+                            "earliest": earliest,
+                            "latest": latest,
+                            "row_limit": 100,
+                        },
+                    }
+                )
+                valid, errors = validate_analytical_plan(plan)
+                self.assertFalse(valid)
+                self.assertIn(expected, errors)
+
+    def test_analytical_plan_accepts_strict_utc_ranges_and_rejects_invalid_forms(self) -> None:
+        def plan_for(earliest: str, latest: str) -> AnalyticalPlan:
+            return AnalyticalPlan.from_dict(
+                {
+                    "version": ANALYTICAL_PLAN_VERSION,
+                    "datasets": [{"index": "main"}],
+                    "analysis": {
+                        "measures": [{"name": "events", "function": "count"}],
+                        "output_fields": ["events"],
+                    },
+                    "execution": {
+                        "earliest": earliest,
+                        "latest": latest,
+                        "row_limit": 100,
+                    },
+                }
+            )
+
+        valid, errors = validate_analytical_plan(
+            plan_for("2026-08-01T12:00:00Z", "2026-08-01T13:00:00Z")
+        )
+        self.assertTrue(valid, errors)
+        for earliest, latest, expected in (
+            ("2026-08-01T12:00:00-04:00", "now", "earliest_time_invalid"),
+            ("2026-08-01T12:00:00Z", "2026-08-01T12:00:00Z", "time_range_invalid"),
+        ):
+            with self.subTest(earliest=earliest, latest=latest):
+                valid, errors = validate_analytical_plan(plan_for(earliest, latest))
+                self.assertFalse(valid)
+                self.assertIn(expected, errors)
+
 
 if __name__ == "__main__":
     unittest.main()
+def test_analytical_whole_second_epoch_bounds_match_supported_request_transport():
+    from spl_query_schema import AnalyticalPlan, validate_analytical_plan
+    for earliest, latest, expected in (
+        ('1792756800', '1792760400', True),
+        ('1792756800.0', '1792760400.0', True),
+        ('1792760400', '1792756800', False),
+        ('1792756800', '1792756800', False),
+        ('1792756800.5', '1792760400', False),
+        ('9' * 400, 'now', False),
+    ):
+        plan = AnalyticalPlan.from_dict({'version': '1.3', 'datasets': [{'index': 'fixture'}],
+            'analysis': {'measures': [{'function': 'count', 'name': 'events'}], 'output_fields': ['events']},
+            'execution': {'earliest': earliest, 'latest': latest, 'row_limit': 100, 'materialization': 'bounded'}})
+        valid, errors = validate_analytical_plan(plan)
+        assert valid is expected, (earliest, latest, errors)

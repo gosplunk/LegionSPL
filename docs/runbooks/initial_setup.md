@@ -1,8 +1,12 @@
-# A.G.E.N.T. Smith Initial Setup Guide
+# Legion Initial Setup Guide
 
 This is the primary startup path for a new deployment. The goal is simple: launch the Docker container, finish setup in the web UI, and run the first investigation. It assumes Splunk itself is already installed, but it does **not** assume Ollama, the Splunk MCP server app, model pulls, or firewall rules are already in place.
 
 The optional edge-helper model described in the architecture docs is not required for first-day setup. The baseline deployment path still assumes one primary Ollama inference host. If you add a small edge device later, treat it as an optional routing/helper layer rather than a prerequisite. The Configuration page now supports that explicitly with an enable/disable toggle.
+
+## Customer investigation kit
+
+On a disconnected site with Linux Docker Engine, Compose v2 and Python, use the prebuilt investigation kit matching the Docker engine's architecture. Its included [START_HERE guide](https://github.com/gosplunk/LegionSPL/blob/main/packaging/customer/START_HERE.md) describes installation, persistent site storage and recovery. Bring the site's Splunk MCP connection and a reachable on-prem model host with models installed. Use an independent site name and volumes for each customer. The source-based workflow below is also available to development installations.
 
 ## Quick Start
 Install the required host tools first if this is a fresh Linux machine:
@@ -23,8 +27,8 @@ If the shell still says the `docker` group does not exist, the Docker install st
 
 Then:
 ```bash
-git clone https://github.com/gosplunk/agtsmith.git
-cd agtsmith
+git clone https://github.com/gosplunk/LegionSPL.git LegionSPL
+cd LegionSPL
 export AGTSMITH_UID=$(id -u)
 export AGTSMITH_GID=$(id -g)
 make docker-deploy-up
@@ -41,13 +45,13 @@ Then open:
 http://SMITH_HOST_IP:8787/login
 ```
 
-If the deployment is fresh, A.G.E.N.T. Smith will force a first-run credential setup page before normal login.
+If the deployment is fresh, Legion will force a first-run credential setup page before normal login.
 
 <details>
 <summary><strong>Pre-Flight Check</strong> — open this before you start if the environment is still being prepared</summary>
 
 ### Required Dependencies
-1. **Host tools installed on the A.G.E.N.T. Smith machine**
+1. **Host tools installed on the Legion machine**
    - Required for the setup path shown in this repo:
      - `git`
      - `curl`
@@ -87,7 +91,7 @@ If the deployment is fresh, A.G.E.N.T. Smith will force a first-run credential s
    - If the tags endpoint fails, Ollama is not reachable yet.
 
 3. **Splunk MCP server app installed on the Splunk side**
-   - A.G.E.N.T. Smith expects a reachable MCP endpoint like:
+   - Legion expects a reachable MCP endpoint like:
      - `https://SPLUNK_HOST:8089/services/mcp`
    - Quick check:
      ```bash
@@ -108,7 +112,7 @@ If the deployment is fresh, A.G.E.N.T. Smith will force a first-run credential s
    - Common minimum ports:
      - `11434` to the Ollama host
      - `8089` to the Splunk management + MCP endpoint
-     - `8787` on the A.G.E.N.T. Smith host for the web UI
+     - `8787` on the Legion host for the web UI
    - Quick checks:
      ```bash
      curl http://OLLAMA_HOST:11434/api/tags
@@ -116,7 +120,7 @@ If the deployment is fresh, A.G.E.N.T. Smith will force a first-run credential s
      ```
 
 ### Dependency How-To Summary
-- **Prepare the A.G.E.N.T. Smith host**
+- **Prepare the Legion host**
   - Install `git`, `make`, Docker Engine, and the Docker Compose plugin.
   - Add your user to the `docker` group if you do not want to run every project command with `sudo`.
   - Confirm `docker compose version` works before cloning the repo.
@@ -129,15 +133,15 @@ If the deployment is fresh, A.G.E.N.T. Smith will force a first-run credential s
 - **Prepare Splunk MCP**
   - Install the Splunk MCP server app in Splunk.
   - Generate or obtain the bearer token used for MCP access.
-  - Confirm the `/services/mcp` endpoint is reachable from the A.G.E.N.T. Smith host.
+  - Confirm the `/services/mcp` endpoint is reachable from the Legion host.
 
 - **Pull models**
   - Pull the expected planner/writer/reviewer models on the Ollama host.
   - Re-run `Validate Current Config` in the UI until `Expected Models` no longer shows missing assignments.
 
 - **Open network paths**
-  - Allow the A.G.E.N.T. Smith host to reach Ollama and Splunk.
-  - Allow operators to reach the A.G.E.N.T. Smith web UI.
+  - Allow the Legion host to reach Ollama and Splunk.
+  - Allow operators to reach the Legion web UI.
 
 </details>
 
@@ -156,7 +160,7 @@ flowchart TD
 ```
 
 ## What You Need Before You Start
-1. A Linux host for A.G.E.N.T. Smith
+1. A Linux host for Legion
 2. Network access to the Ollama host
 3. Network access to the Splunk management and MCP endpoint
 4. A Splunk MCP bearer token
@@ -196,6 +200,9 @@ For first-time setup, open `Control Center -> Configuration` and work through th
 ### 3. Fill Runtime Endpoints
 Set:
 - `OLLAMA_HOST`
+- Optional distributed Ollama nodes and cross-platform telemetry agents are
+  configured under **Configuration → Inference Nodes**. See
+  [Inference Nodes and Telemetry Agents](inference_nodes.md).
 - `SPLUNK_BASE_URL`
 - `SPLUNK_MCP_URL`
 - `SPLUNK_LAB_BEARER_TOKEN`
@@ -213,7 +220,7 @@ Do not continue until these are healthy:
 ### 5. Install and assign models
 Open `Expected Models and Commands`.
 
-A.G.E.N.T. Smith will show:
+Legion will show:
 - expected models
 - installed models discovered from Ollama
 - missing models
@@ -258,7 +265,7 @@ Do not move the primary planner, SPL writer, or reviewer roles into this slot.
 Open `Step 5: Personalize SPL With Environmental Awareness` and click `Refresh Data Domains`.
 
 What happens now:
-- A.G.E.N.T. Smith inventories the live Splunk environment through MCP
+- Legion inventories the live Splunk environment through MCP
 - it records accessible indexes, sourcetypes, tag inventory, and a bounded field inventory for the sourcetypes it has seen
 - the same run automatically rebuilds the environment-aware SPL guidance layer used by query writing, validation, and repair
 - on first setup, this is the only button you normally need
@@ -274,7 +281,7 @@ Correct order:
 4. only then open `SPL Optimization`
 
 Why:
-- Data Domains is what teaches A.G.E.N.T. Smith the local indexes, sourcetypes, and field behavior for this environment
+- Data Domains is what teaches Legion the local indexes, sourcetypes, and field behavior for this environment
 - SPL Optimization is for tuning reusable SPL **after** the environment has been learned
 - running optimization first gives weaker, less representative results on a fresh install
 
@@ -301,6 +308,8 @@ Important sourcetypes to check first:
 - `auth.log`
 - `auth-4`
 - `access_combined`
+
+To teach the local planner source-specific terminology, add a field definition and verify a plain-English question with [the customer Data Domains rollout](customer_domain_grounding.md).
 
 ### 9. Review users and roles
 Open `Control Center -> Users` if you want to:

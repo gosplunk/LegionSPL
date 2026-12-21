@@ -1,0 +1,14 @@
+{
+  "schema": "JUPITER_FIXED_MODEL_BINDING_V1",
+  "program_id": "lab_95e16491cfffb8e82ff8ab09381a7002",
+  "decision_session": "01a1a4d4-9832-7873-b6d8-e52daa579b82",
+  "installation_id": "139ebb8ad9ea45c3af60dfc8a22c9736",
+  "execution_enabled": false,
+  "worker_binding_sha256": null,
+  "mapping_sha256": null,
+  "root_authority_sha256": null,
+  "handler_source_sha256": null,
+  "readiness_source_sha256": null,
+  "observation_source_sha256": null,
+  "worker_entry_sha256": null
+}

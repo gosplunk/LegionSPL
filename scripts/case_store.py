@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import re
 import secrets
@@ -21,6 +22,256 @@ CASE_ROOT = ARTIFACTS_ROOT / "cases"
 SQLITE_CASE_DB_PATH = CASE_ROOT / "case_store.sqlite3"
 PG_MIGRATION_MARKER = CASE_ROOT / ".postgres_migration_complete"
 CASE_STORE_LOCK = threading.Lock()
+REQUEST_CHECKPOINT_VERSION = '1.0'
+_REQUEST_CHECKPOINT_FIELDS = ('username', 'client_submission_id', 'schema_version', 'payload_sha256',
+    'status', 'owner_token', 'request_id', 'case_id', 'node_id', 'response_json', 'http_status',
+    'error_code', 'created_at', 'updated_at')
+_REQUEST_CHECKPOINT_SCHEMA = '''
+CREATE TABLE IF NOT EXISTS investigation_request_checkpoints (
+    username TEXT NOT NULL,
+    client_submission_id TEXT NOT NULL,
+    schema_version TEXT NOT NULL,
+    payload_sha256 TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('running', 'completed', 'failed')),
+    owner_token TEXT NOT NULL,
+    request_id TEXT,
+    case_id TEXT,
+    node_id TEXT,
+    response_json TEXT,
+    http_status INTEGER,
+    error_code TEXT,
+    created_at BIGINT NOT NULL,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY (username, client_submission_id)
+)
+'''
+
+
+def _checkpoint_identity(username, client_submission_id):
+    if client_submission_id is None or client_submission_id == '':
+        return False
+    if (not isinstance(username, str) or not username.strip() or len(username) > 256
+            or any(ord(char) < 32 for char in username)):
+        raise ValueError('request_checkpoint_authenticated_username_required')
+    if not isinstance(client_submission_id, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}', client_submission_id):
+        raise ValueError('request_checkpoint_submission_id_invalid')
+    return True
+
+
+def _checkpoint_json(value, limit):
+    def check(item):
+        if isinstance(item, dict):
+            if any(not isinstance(key, str) for key in item):
+                raise ValueError('request_checkpoint_json_keys_invalid')
+            for child in item.values():check(child)
+        elif isinstance(item, (list, tuple)):
+            for child in item:check(child)
+        elif item is not None and type(item) not in (str, bool, int, float):
+            raise ValueError('request_checkpoint_json_invalid')
+    check(value)
+    wire = json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
+    if len(wire.encode()) > limit:raise ValueError('request_checkpoint_size_limit')
+    return wire
+
+
+def investigation_request_digest(payload):
+    """Hash canonical request meaning supplied by the authenticated HTTP owner."""
+    if not isinstance(payload, dict):raise ValueError('request_checkpoint_payload_object_required')
+    wire = _checkpoint_json(payload, 1024 * 1024)
+    return hashlib.sha256(('investigation-request-v1:' + wire).encode()).hexdigest()
+
+
+def _checkpoint_unavailable(backend):
+    return {'status': 'unavailable', 'reason': ('request_checkpoint_backend_not_atomic' if backend == 'kvstore'
+            else 'request_checkpoint_store_unavailable'), 'backend': backend, 'dispatch_allowed': False}
+
+
+def _checkpoint_row(conn, backend, username, submission_id):
+    placeholder = '%s' if backend == 'postgres' else '?'
+    query = ('SELECT ' + ','.join(_REQUEST_CHECKPOINT_FIELDS) + ' FROM investigation_request_checkpoints '
+             f'WHERE username={placeholder} AND client_submission_id={placeholder}')
+    with conn.cursor() if backend == 'postgres' else _sqlite_cursor(conn) as cursor:
+        cursor.execute(query, (username, submission_id))
+        row = cursor.fetchone()
+    return dict(zip(_REQUEST_CHECKPOINT_FIELDS, row)) if row is not None else None
+
+
+class _sqlite_cursor:
+    def __init__(self, conn):self.cursor = conn.cursor()
+    def __enter__(self):return self.cursor
+    def __exit__(self, *_args):self.cursor.close()
+
+
+def _checkpoint_view(row, backend):
+    if not row:return {'status': 'missing', 'backend': backend, 'dispatch_allowed': False}
+    if row['schema_version'] != REQUEST_CHECKPOINT_VERSION:
+        return {**_checkpoint_unavailable(backend), 'reason': 'request_checkpoint_version_unsupported'}
+    result = {key: row.get(key) for key in ('client_submission_id','payload_sha256','request_id','case_id','node_id',
+        'http_status','error_code','created_at','updated_at')}
+    result.update(status=row['status'], version=row['schema_version'], backend=backend, dispatch_allowed=False)
+    if row['status'] == 'completed' and row.get('response_json') is None:
+        result.update(status='failed', error_code='request_checkpoint_response_invalid', http_status=500)
+    if row.get('response_json') is not None:
+        try:
+            response = json.loads(row['response_json'])
+            if not isinstance(response, dict):raise ValueError('response_object_required')
+            result['response'] = response
+        except (ValueError, TypeError):
+            result.update(status='failed', error_code='request_checkpoint_response_invalid', http_status=500)
+    return result
+
+
+def _case_outcome_status(result):
+    """Keep request completion separate from search execution and clarification."""
+    if isinstance(result.get('outcome'), dict) and result['outcome'].get('code') == 'validation_failed':
+        return 'blocked'
+    if isinstance(result.get('outcome'), dict) and result['outcome'].get('code') == 'failed':
+        return 'failed'
+    if isinstance(result.get('outcome'), dict) and result['outcome'].get('code') in {'cancelled', 'canceled'}:
+        return 'cancelled'
+    disposition = result.get('semantic_disposition') or {}
+    if isinstance(disposition, dict) and disposition.get('guardrail_disposition') in {'safety_block','authority_block'}:
+        return 'blocked'
+    clarification = result.get('semantic_clarification') or {}
+    if isinstance(clarification, dict) and clarification.get('required') is True:return 'clarification'
+    execution = result.get('execution_status')
+    if execution in {'cancelled','canceled'}:return 'cancelled'
+    if execution == 'error':return 'failed'
+    if execution == 'incomplete' or execution == 'complete' and (
+            result.get('results_complete') is False or result.get('requested_answer_complete') is False):
+        return 'incomplete'
+    if execution == 'not_executed':return 'not_executed' if result.get('supported') is True else 'blocked'
+    return 'complete' if result.get('supported', True) else 'blocked'
+
+
+def claim_investigation_request(*, username, client_submission_id, payload, request_id=''):
+    """Atomically reserve one submission. Never reclaim running/failed work.
+
+    The caller must supply the authenticated username and a canonical semantic
+    payload, excluding transient request IDs/timestamps. Only ``new`` permits
+    dispatch. The private claim_token must never enter a public HTTP response.
+    """
+    if not _checkpoint_identity(username, client_submission_id):
+        return {'status': 'legacy', 'dispatch_allowed': True}
+    digest = investigation_request_digest(payload)
+    backend = case_store_backend()
+    if backend == 'kvstore':return _checkpoint_unavailable(backend)
+    owner = secrets.token_hex(32); now = int(time.time()); conn = None
+    try:
+        conn = _connect()
+        placeholder = '%s' if backend == 'postgres' else '?'
+        query = ('INSERT INTO investigation_request_checkpoints (' + ','.join(_REQUEST_CHECKPOINT_FIELDS) + ') VALUES ('
+                 + ','.join([placeholder] * len(_REQUEST_CHECKPOINT_FIELDS))
+                 + ') ON CONFLICT (username,client_submission_id) DO NOTHING')
+        values = (username, client_submission_id, REQUEST_CHECKPOINT_VERSION, digest, 'running', owner,
+                  request_id, None, None, None, None, None, now, now)
+        with conn.cursor() if backend == 'postgres' else _sqlite_cursor(conn) as cursor:
+            cursor.execute(query, values); inserted = cursor.rowcount == 1
+        conn.commit()  # Durable reservation precedes any inference/search dispatch.
+        row = _checkpoint_row(conn, backend, username, client_submission_id)
+        if not row:return _checkpoint_unavailable(backend)
+        if row['payload_sha256'] != digest:
+            return {'status': 'conflict', 'reason': 'client_submission_payload_conflict',
+                    'backend': backend, 'dispatch_allowed': False, 'request_id': row.get('request_id')}
+        result = _checkpoint_view(row, backend)
+        if inserted:
+            result.update(status='new', dispatch_allowed=True, claim_token=owner)
+        return result
+    except Exception:
+        # No in-memory/local fallback: losing the shared claim could execute twice.
+        return _checkpoint_unavailable(backend)
+    finally:
+        if conn is not None:conn.close()
+
+
+def read_investigation_request_checkpoint(*, username, client_submission_id):
+    """Private authenticated reconnect lookup; never grants dispatch.
+
+    payload_sha256 is for pre-parse equality checks, not public HTTP output.
+    """
+    if not _checkpoint_identity(username, client_submission_id):
+        return {'status': 'legacy', 'dispatch_allowed': False}
+    backend = case_store_backend(); conn = None
+    if backend == 'kvstore':return _checkpoint_unavailable(backend)
+    try:
+        conn = _connect()
+        return _checkpoint_view(_checkpoint_row(conn, backend, username, client_submission_id), backend)
+    except Exception:
+        return _checkpoint_unavailable(backend)
+    finally:
+        if conn is not None:conn.close()
+
+
+def recover_investigation_request(*, username, client_submission_id, payload):
+    """Rotate a dead worker's claim only while its durable graph lock is held."""
+    from scripts.investigation_checkpoint import recovery_available
+    if not _checkpoint_identity(username, client_submission_id) or not recovery_available():
+        return {'status': 'running', 'dispatch_allowed': False}
+    digest = investigation_request_digest(payload)
+    backend = case_store_backend()
+    if backend == 'kvstore':return _checkpoint_unavailable(backend)
+    conn = None
+    try:
+        conn = _connect()
+        placeholder = '%s' if backend == 'postgres' else '?'
+        owner = secrets.token_hex(32)
+        with conn.cursor() if backend == 'postgres' else _sqlite_cursor(conn) as cursor:
+            cursor.execute('UPDATE investigation_request_checkpoints SET owner_token=' + placeholder
+                + ',updated_at=' + placeholder + ' WHERE username=' + placeholder
+                + ' AND client_submission_id=' + placeholder + ' AND payload_sha256=' + placeholder
+                + " AND status='running'", (owner, int(time.time()), username, client_submission_id, digest))
+            updated = cursor.rowcount == 1
+        conn.commit()
+        row = _checkpoint_row(conn, backend, username, client_submission_id)
+        if not row:return _checkpoint_unavailable(backend)
+        result = _checkpoint_view(row, backend)
+        if updated:result.update(status='new', dispatch_allowed=True, claim_token=owner, recovering=True)
+        return result
+    except Exception:
+        return _checkpoint_unavailable(backend)
+    finally:
+        if conn is not None:conn.close()
+
+
+def finish_investigation_request(*, username, client_submission_id, claim_token, response=None,
+                                http_status=None, status='completed', case_id='', node_id='', error_code=''):
+    """Store the authorized HTTP body; later callbacks cannot overwrite or rerun it.
+
+    The caller supplies its already projected response, not private diagnostics.
+    A failed checkpoint is terminal even if remote execution remains uncertain.
+    """
+    if not _checkpoint_identity(username, client_submission_id):return {'status': 'legacy', 'dispatch_allowed': False}
+    if status not in {'completed','failed'}:raise ValueError('request_checkpoint_terminal_status_invalid')
+    if not isinstance(claim_token, str) or not claim_token:raise ValueError('request_checkpoint_owner_required')
+    if status == 'completed' and not isinstance(response, dict):raise ValueError('request_checkpoint_response_required')
+    if response is not None and not isinstance(response, dict):raise ValueError('request_checkpoint_response_invalid')
+    response_json = _checkpoint_json(response, 8 * 1024 * 1024) if response is not None else None
+    http_status = (200 if status == 'completed' else 500) if http_status is None else http_status
+    if type(http_status) is not int or not 100 <= http_status <= 599:raise ValueError('request_checkpoint_http_status_invalid')
+    if not isinstance(error_code, str) or len(error_code) > 256 or not re.fullmatch(r'[A-Za-z0-9_.:-]*', error_code):
+        raise ValueError('request_checkpoint_error_code_invalid')
+    backend = case_store_backend(); conn = None
+    if backend == 'kvstore':return _checkpoint_unavailable(backend)
+    try:
+        conn = _connect()
+        placeholder = '%s' if backend == 'postgres' else '?'
+        query = ('UPDATE investigation_request_checkpoints SET status=' + placeholder + ',response_json=' + placeholder
+                 + ',http_status=' + placeholder + ',case_id=' + placeholder + ',node_id=' + placeholder
+                 + ',error_code=' + placeholder + ',updated_at=' + placeholder
+                 + f' WHERE username={placeholder} AND client_submission_id={placeholder} AND owner_token={placeholder}'
+                 + " AND status='running'")
+        with conn.cursor() if backend == 'postgres' else _sqlite_cursor(conn) as cursor:
+            cursor.execute(query, (status,response_json,http_status,case_id or None,node_id or None,error_code,
+                                  int(time.time()),username,client_submission_id,claim_token))
+        conn.commit()
+        row = _checkpoint_row(conn, backend, username, client_submission_id)
+        if not row or not secrets.compare_digest(str(row.get('owner_token') or ''), claim_token):
+            return {'status': 'conflict', 'reason': 'request_checkpoint_owner_mismatch', 'dispatch_allowed': False}
+        return _checkpoint_view(row, backend)
+    except Exception:
+        return _checkpoint_unavailable(backend)
+    finally:
+        if conn is not None:conn.close()
 
 
 def _safe_json_dict(raw: Any) -> dict[str, Any]:
@@ -294,6 +545,10 @@ def _ensure_sqlite_schema(conn: sqlite3.Connection) -> None:
             conn.execute("ALTER TABLE case_nodes ADD COLUMN graph_state_json TEXT")
         except Exception:
             pass
+        conn.execute(_REQUEST_CHECKPOINT_SCHEMA)
+        from case_workspace_store import SCHEMA
+        for statement in SCHEMA:
+            conn.execute(statement)
         conn.commit()
 
 
@@ -342,6 +597,10 @@ def _ensure_postgres_schema(conn) -> None:
                 """
             )
             cur.execute("CREATE INDEX IF NOT EXISTS idx_case_nodes_case_created ON case_nodes(case_id, created_at)")
+            cur.execute(_REQUEST_CHECKPOINT_SCHEMA)
+            from case_workspace_store import SCHEMA
+            for statement in SCHEMA:
+                cur.execute(statement)
         conn.commit()
 
 
@@ -445,6 +704,7 @@ def _build_case_timeline_from_rows(rows: list[dict[str, Any]]) -> list[dict[str,
         result = _safe_json_dict(row.get("result_json"))
         graph_state = _safe_json_dict(row.get("graph_state_json"))
         summary = row.get("summary", "") or ""
+        failure_without_count = bool(result.get('failure_code')) and not isinstance(result.get('rows_returned'), int)
         ordered.append(
             {
                 "node_id": row.get("node_id", ""),
@@ -454,7 +714,9 @@ def _build_case_timeline_from_rows(rows: list[dict[str, Any]]) -> list[dict[str,
                 "title": row.get("title", "") or row.get("question", "") or "Investigation",
                 "intent": row.get("intent", "") or "",
                 "supported": bool(row.get("supported", False)),
-                "row_count": int(row.get("row_count") or 0),
+                "status": _case_outcome_status(result),
+                "execution_status": result.get('execution_status'),
+                "row_count": None if failure_without_count else int(row.get("row_count") or 0),
                 "created_at": int(row.get("created_at") or 0),
                 "depth": depth,
                 "summary": summary,
@@ -468,7 +730,8 @@ def _build_case_timeline_from_rows(rows: list[dict[str, Any]]) -> list[dict[str,
                 "ranked_entities": _extract_ranked_entities(graph_state),
                 "pivot_candidates": _extract_pivot_candidates(graph_state),
                 "pivot_source": _extract_pivot_source(result),
-                "state_preview": _extract_state_preview(graph_state),
+                "state_preview": {**_extract_state_preview(graph_state),
+                    **({'rows_returned': None} if failure_without_count else {})},
                 "search_strategy_summary": str(result.get("search_strategy_summary") or "").strip(),
                 "mitre_preview": _extract_mitre_preview(result),
                 "supported_explanation": str(result.get("search_strategy_summary") or result.get("summary") or "").strip(),
@@ -619,6 +882,9 @@ def load_case_node(case_id: str, node_id: str) -> dict[str, Any] | None:
             pivot_context["parent_node_id"] = str(case_context.get("parent_node_id") or "").strip()
         if isinstance(graph_state, dict) and not isinstance(pivot_context.get("graph_case_state"), dict):
             pivot_context["graph_case_state"] = graph_state
+    if result.get('failure_code') == 'REQUEST_RECOVERY_BLOCKED':
+        from scripts.investigation_recovery import enrich_saved_failure
+        result = enrich_saved_failure(result)
     return result
 
 
@@ -734,6 +1000,35 @@ def load_case(case_id: str) -> dict[str, Any] | None:
     return payload
 
 
+def load_case_result_for_request(request_id: str) -> dict[str, Any] | None:
+    """Recover a committed delivery by its server-generated request identity."""
+    if not isinstance(request_id, str) or not re.fullmatch(r'req_[a-f0-9]{8,64}', request_id):
+        return None
+    backend = case_store_backend()
+    if backend == 'kvstore':return None
+    conn = _connect()
+    try:
+        expression = "result_json::jsonb ->> 'request_id'" if backend == 'postgres' else "json_extract(result_json, '$.request_id')"
+        placeholder = '%s' if backend == 'postgres' else '?'
+        with conn.cursor() if backend == 'postgres' else _sqlite_cursor(conn) as cursor:
+            cursor.execute('SELECT case_id,node_id,parent_node_id,node_type,result_json FROM case_nodes WHERE '
+                           + expression + '=' + placeholder + ' LIMIT 2', (request_id,))
+            rows = cursor.fetchall()
+    finally:
+        conn.close()
+    if len(rows) != 1:return None
+    case_id, node_id, parent, kind, wire = rows[0]
+    result = json.loads(wire)
+    result['case_context'] = {'case_id': case_id, 'node_id': node_id, 'parent_node_id': parent or '',
+        'node_type': kind, 'backend': backend, 'timeline': build_case_timeline(case_id)}
+    graph = result.setdefault('graph_case_state', {})
+    graph.update(case_id=case_id, current_node_id=node_id, parent_node_id=parent or '')
+    if isinstance(result.get('pivot_context'), dict):
+        result['pivot_context'].update(case_id=case_id, current_node_id=node_id,
+            parent_node_id=parent or '', graph_case_state=graph)
+    return result
+
+
 def persist_case_result(
     *,
     session_id: str,
@@ -743,19 +1038,37 @@ def persist_case_result(
     case_id: str | None,
     parent_node_id: str | None,
     node_type: str,
+    replace_node_id: str | None = None,
 ) -> dict[str, Any]:
     case_id_final = str(case_id or "").strip() or new_case_id()
-    node_id = new_node_id()
+    # Only internal terminal bookkeeping may replace a known step. A missing
+    # or cross-case identity must never become an upsert of client authority.
+    replacement = load_case_node(case_id_final, replace_node_id) if replace_node_id and case_id else None
+    if replace_node_id and not replacement:
+        raise ValueError('case_node_replacement_identity_missing')
+    if replace_node_id and (not result_body.get('request_id')
+            or replacement.get('request_id') != result_body['request_id']):
+        raise ValueError('case_node_replacement_request_mismatch')
+    node_id = str(replace_node_id or '').strip() or new_node_id()
+    # Ordinary creation must fail on collision. Only the validated terminal
+    # replacement may update an existing row, for both SQL dialects.
+    node_conflict_clause = ('''
+        ON CONFLICT(node_id) DO UPDATE SET
+            node_type=excluded.node_type, question=excluded.question, title=excluded.title,
+            intent=excluded.intent, supported=excluded.supported, row_count=excluded.row_count,
+            summary=excluded.summary, result_json=excluded.result_json, graph_state_json=excluded.graph_state_json
+        ''' if replace_node_id else '')
     now_ts = int(time.time())
     root_question = str(result_body.get("root_question") or question or "").strip() or question
     title = str(result_body.get("active_question") or result_body.get("question") or question).strip() or question
     summary = str(result_body.get("summary") or "").strip()
     row_count = int(result_body.get("rows_returned") or result_body.get("total_rows") or 0)
     supported = bool(result_body.get("supported", True))
+    status = _case_outcome_status(result_body)
     if case_store_backend() == "kvstore":
         store = _kvstore_backend()
+        previous_node = store.get_node(case_id_final, node_id) if replace_node_id else None
         existing = store.get_case(case_id_final)
-        status = "complete" if supported else "blocked"
         if existing:
             store.upsert_case(
                 case_id_final,
@@ -791,7 +1104,7 @@ def persist_case_result(
                 "intent": str(result_body.get("intent") or "").strip(),
                 "supported": supported,
                 "row_count": row_count,
-                "created_at": now_ts,
+                "created_at": (previous_node or {}).get('created_at', now_ts),
                 "summary": summary,
                 "result_json": json.dumps(result_body),
                 "graph_state_json": json.dumps(graph_case_state or {}),
@@ -829,7 +1142,7 @@ def persist_case_result(
                 "intent": str(result_body.get("intent") or "").strip(),
                 "supported": supported,
                 "row_count": row_count,
-                "created_at": now_ts,
+                "created_at": (previous_node or {}).get('created_at', now_ts),
                 "summary": summary,
                 "result_json": json.dumps(result_body),
                 "graph_state_json": json.dumps(graph_state),
@@ -846,19 +1159,19 @@ def persist_case_result(
                     if existing:
                         cur.execute(
                             "UPDATE cases SET status = %s, updated_at = %s WHERE case_id = %s",
-                            ("complete" if supported else "blocked", now_ts, case_id_final),
+                            (status, now_ts, case_id_final),
                         )
                     else:
                         cur.execute(
                             "INSERT INTO cases(case_id, session_id, root_question, status, created_at, updated_at) VALUES(%s,%s,%s,%s,%s,%s)",
-                            (case_id_final, session_id, root_question, "complete" if supported else "blocked", now_ts, now_ts),
+                            (case_id_final, session_id, root_question, status, now_ts, now_ts),
                         )
                     cur.execute(
                         """
                         INSERT INTO case_nodes(
                             node_id, case_id, parent_node_id, node_type, question, title, intent, supported, row_count, created_at, summary, result_json, graph_state_json
                         ) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                        """,
+                        """ + node_conflict_clause,
                         (
                             node_id,
                             case_id_final,
@@ -881,19 +1194,19 @@ def persist_case_result(
                 if existing:
                     conn.execute(
                         "UPDATE cases SET status = ?, updated_at = ? WHERE case_id = ?",
-                        ("complete" if supported else "blocked", now_ts, case_id_final),
+                        (status, now_ts, case_id_final),
                     )
                 else:
                     conn.execute(
                         "INSERT INTO cases(case_id, session_id, root_question, status, created_at, updated_at) VALUES(?,?,?,?,?,?)",
-                        (case_id_final, session_id, root_question, "complete" if supported else "blocked", now_ts, now_ts),
+                        (case_id_final, session_id, root_question, status, now_ts, now_ts),
                     )
                 conn.execute(
                     """
                     INSERT INTO case_nodes(
                         node_id, case_id, parent_node_id, node_type, question, title, intent, supported, row_count, created_at, summary, result_json, graph_state_json
                     ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
-                    """,
+                    """ + node_conflict_clause,
                     (
                         node_id,
                         case_id_final,
@@ -951,4 +1264,6 @@ def persist_case_result(
                 conn.commit()
     finally:
         conn.close()
+    from case_workspace_store import record_node
+    record_node(case_id_final, node_id, result_body)
     return case_context

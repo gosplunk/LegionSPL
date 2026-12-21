@@ -32,10 +32,18 @@ services:
     depends_on:
       - agtsmith-case-db
     network_mode: host
+    # Persistent server-only bridge credential, outside source/build contexts.
+    # Do not shadow env_file with an empty MODEL_LAB_TOKEN environment entry.
+    env_file:
+      - path: "${MODEL_LAB_BRIDGE_ENV_FILE:-/home/operator/.local/state/legion-orchestrator/model-lab-bridge.env}"
+        required: false
+        format: raw
     environment:
       PYTHONPATH: /app:/app/scripts
       AGTSMITH_SOURCE_REVISION: "${AGTSMITH_SOURCE_REVISION:?run make docker-deploy-up}"
       AGTSMITH_BUILD_ID: "${AGTSMITH_BUILD_ID:?run make docker-deploy-up}"
+      # Server-only bridge; empty token leaves Model Lab explicitly unavailable.
+      MODEL_LAB_URL: "${MODEL_LAB_URL:-http://127.0.0.1:8798}"
       AGTSMITH_CASE_DB_HOST: 127.0.0.1
       AGTSMITH_CASE_DB_PORT: "5432"
       AGTSMITH_CASE_DB_NAME: "${AGTSMITH_CASE_DB_NAME:-agtsmith}"
@@ -49,8 +57,150 @@ services:
       - /var/log/journal:/var/log/journal:ro
       - /etc/machine-id:/etc/machine-id:ro
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  agtsmith-model-lab:
+    # API facade over the existing controller/ledger; never starts an evaluator.
+    profiles: ["model-lab"]
+    image: "${AGTSMITH_DEPLOY_IMAGE:?run make docker-deploy-up}"
+    pull_policy: never
+    container_name: agtsmith-model-lab
+    command: ["python", "-m", "spl_qlora_model_lab", "--db", "/app/artifacts/model_lab/ledger.sqlite3", "serve", "--port", "8798"]
+    network_mode: host
+    env_file:
+      - path: "${MODEL_LAB_BRIDGE_ENV_FILE:-/home/operator/.local/state/legion-orchestrator/model-lab-bridge.env}"
+        required: true
+        format: raw
+    environment:
+      PYTHONPATH: /app:/app/scripts
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - agtsmith_deploy_config:/app/config:ro
+      - agtsmith_deploy_artifacts:/app/artifacts
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    mem_limit: 512m
+    cpus: 0.75
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 15s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  agtsmith-lab-worker:
+    image: "${AGTSMITH_DEPLOY_IMAGE:?run make docker-deploy-up}"
+    pull_policy: never
+    container_name: agtsmith-lab-worker
+    command: ["python", "-m", "services.lab_orchestrator.worker"]
+    network_mode: host
+    environment:
+      PYTHONPATH: /app:/app/scripts
+      MODEL_LAB_DB: /app/artifacts/model_lab/ledger.sqlite3
+      AGTSMITH_SOURCE_REVISION: "${AGTSMITH_SOURCE_REVISION:?run make docker-deploy-up}"
+      AGTSMITH_BUILD_ID: "${AGTSMITH_BUILD_ID:?run make docker-deploy-up}"
+    volumes:
+      - agtsmith_deploy_config:/app/config
+      - agtsmith_deploy_artifacts:/app/artifacts
+      # Controller-local persistent keys. Never copied into source or images.
+      - /home/operator/.local/state/legion-orchestrator/ssh:/home/operator/.local/state/legion-orchestrator/ssh:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cpus: 0.5
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Keys belong to Joe and remain0600. This container root may read only
+    # its mounted controller keys/config; no host filesystem or Docker socket.
+    cap_add:
+      - DAC_READ_SEARCH
+    stop_grace_period: 15s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  agtsmith-synthetic-worker:
+    image: "${AGTSMITH_DEPLOY_IMAGE:?run make docker-deploy-up}"
+    pull_policy: never
+    container_name: agtsmith-synthetic-worker
+    command: ["python", "-m", "services.synthetic_data.worker"]
+    network_mode: host
+    environment:
+      PYTHONPATH: /app:/app/scripts
+      PYTHONDONTWRITEBYTECODE: "1"
+      LEGION_SYNTHETIC_STATE: /app/artifacts/synthetic_data
+      LEGION_SYNTHETIC_QUERY_SOCKET: /run/legion-synthetic-query/query.sock
+      AGTSMITH_SOURCE_REVISION: "${AGTSMITH_SOURCE_REVISION:?run make docker-deploy-up}"
+      AGTSMITH_BUILD_ID: "${AGTSMITH_BUILD_ID:?run make docker-deploy-up}"
+    volumes:
+      - agtsmith_deploy_config:/app/config
+      - agtsmith_deploy_artifacts:/app/artifacts
+      - agtsmith_synthetic_query_socket:/run/legion-synthetic-query
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    mem_limit: 384m
+    cpus: 0.5
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 30s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  agtsmith-synthetic-query-gateway:
+    image: "${AGTSMITH_DEPLOY_IMAGE:?run make docker-deploy-up}"
+    pull_policy: never
+    container_name: agtsmith-synthetic-query-gateway
+    command: ["/bin/sh", "-ec", "mkdir -p /run/legion-synthetic-query && chmod 0700 /run/legion-synthetic-query && exec python -m services.synthetic_data.query_gateway --socket /run/legion-synthetic-query/query.sock"]
+    network_mode: none
+    environment:
+      PYTHONPATH: /app:/app/scripts
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - agtsmith_synthetic_query_socket:/run/legion-synthetic-query
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m,mode=1777
+    mem_limit: 256m
+    cpus: 0.2
+    pids_limit: 32
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   agtsmith_deploy_config:
   agtsmith_deploy_artifacts:
   agtsmith_deploy_case_db:
+  agtsmith_synthetic_query_socket:

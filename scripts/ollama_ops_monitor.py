@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Local Ollama ops telemetry: GPU metrics, runtime status, and log source detection."""
+"""Legacy Ollama ops compatibility helpers.
+
+New distributed deployments use ``inference_nodes`` and the node agent.  The
+local collectors remain for backwards compatibility and agent provider reuse.
+"""
 
 from __future__ import annotations
 
@@ -14,7 +18,7 @@ import httpx
 
 from ollama_log_stream import utc_now_iso
 
-LOCAL_LOG_MODES = {"local_systemd", "local_docker", "local_command", "remote_windows", "disabled"}
+LOCAL_LOG_MODES = {"local_systemd", "local_docker", "local_command", "remote_agent", "remote_node", "remote_windows", "disabled"}
 REMOTE_REQUIRED_VARS = ("OLLAMA_LOG_REMOTE_URL",)
 NVIDIA_SMI_CANDIDATES = ("/usr/bin/nvidia-smi", "/usr/local/bin/nvidia-smi", "nvidia-smi")
 
@@ -52,11 +56,11 @@ def docker_log_available(container: str = "ollama") -> bool:
 def resolve_log_source_mode(explicit: str = "") -> str:
     mode = (explicit or os.getenv("OLLAMA_LOG_SOURCE", "")).strip().lower()
     if mode in LOCAL_LOG_MODES:
-        return mode
+        return "remote_agent" if mode in {"remote_node", "remote_windows"} else mode
     if os.getenv("OLLAMA_LOG_LOCAL_CMD", "").strip():
         return "local_command"
     if os.getenv("OLLAMA_LOG_REMOTE_URL", "").strip():
-        return "remote_windows"
+        return "remote_agent"
     unit = os.getenv("OLLAMA_LOG_SYSTEMD_UNIT", "ollama.service").strip() or "ollama.service"
     if journalctl_available(unit):
         return "local_systemd"
@@ -71,7 +75,7 @@ def ollama_log_config_status() -> dict[str, Any]:
     missing_vars: list[str] = []
     required_vars: list[str] = []
 
-    if mode == "remote_windows":
+    if mode == "remote_agent":
         required_vars = list(REMOTE_REQUIRED_VARS)
         if not os.getenv("OLLAMA_LOG_REMOTE_URL", "").strip():
             missing_vars.append("OLLAMA_LOG_REMOTE_URL")
@@ -133,14 +137,6 @@ def _resolve_nvidia_smi_argv(cmd_env: str) -> list[str]:
 def query_nvidia_smi(timeout: float = 5.0) -> dict[str, Any]:
     cmd_env = os.getenv("OLLAMA_GPU_METRICS_CMD", "").strip()
     argv = _resolve_nvidia_smi_argv(cmd_env)
-    if not shutil.which(argv[0]) and not (os.path.isfile(argv[0]) and os.access(argv[0], os.X_OK)):
-        return {
-            "available": False,
-            "reason": f"{argv[0]} not found (mount host nvidia-smi into the sidecar or set OLLAMA_GPU_METRICS_CMD)",
-            "gpus": [],
-            "command": argv,
-        }
-
     query = [
         *argv,
         "--query-gpu=index,name,memory.used,memory.total,memory.free,utilization.gpu,utilization.memory,temperature.gpu,power.draw",
@@ -280,6 +276,8 @@ def probe_ollama_host(ollama_host: str, timeout: float = 5.0) -> dict[str, Any]:
         "version": "",
         "models_installed": 0,
         "models_loaded": [],
+        "models_loaded_known": False,
+        "models_loaded_checked_at": "",
         "detail": "",
     }
     try:
@@ -296,7 +294,13 @@ def probe_ollama_host(ollama_host: str, timeout: float = 5.0) -> dict[str, Any]:
         loaded: list[dict[str, Any]] = []
         if ps_resp.status_code == 200:
             ps_payload = ps_resp.json()
-            rows = ps_payload.get("models", []) if isinstance(ps_payload, dict) else []
+            rows = ps_payload.get("models") if isinstance(ps_payload, dict) else None
+            result["models_loaded_known"] = isinstance(rows, list) and all(
+                isinstance(row, dict) and isinstance(row.get("name"), str)
+                and bool(row["name"].strip()) for row in rows
+            )
+            if result["models_loaded_known"]:
+                result["models_loaded_checked_at"] = utc_now_iso()
             if isinstance(rows, list):
                 for row in rows:
                     if not isinstance(row, dict):
@@ -396,6 +400,10 @@ def collect_analyst_ops_summary(ollama_host: str) -> dict[str, Any]:
         "connection_state": connection_state,
         "host": display_host,
         "models_loaded": len(loaded),
+        "models_loaded_known": ollama.get("connected") is True
+            and ollama.get("models_loaded_known") is True
+            and isinstance(ollama.get("models_loaded"), list),
+        "models_loaded_checked_at": ollama.get("models_loaded_checked_at", ""),
         "models_loaded_names": loaded_names[:8],
         "gpu_vram_used_gb": used_gb,
         "gpu_vram_total_gb": total_gb,

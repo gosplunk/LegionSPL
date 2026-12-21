@@ -1,0 +1,3025 @@
+{
+  "version": 2,
+  "families": {
+    "ministral": {
+      "display_name": "Ministral",
+      "publisher": "Mistral AI",
+      "description": "Compact models from Mistral AI, with instruction and reasoning variants.",
+      "logo_path": "/brand/models/mistral.svg",
+      "source_url": "https://huggingface.co/mistralai/Ministral-3-3B-Reasoning-2512",
+      "publisher_id": "mistral_ai",
+      "artwork_candidates": [
+        "model.mistral"
+      ],
+      "reviewed_on": "2026-10-22"
+    },
+    "mistral": {
+      "display_name": "Mistral",
+      "publisher": "Mistral AI",
+      "description": "Open-weight language models from Mistral AI.",
+      "logo_path": "/brand/models/mistral.svg",
+      "source_url": "https://huggingface.co/mistralai",
+      "publisher_id": "mistral_ai",
+      "artwork_candidates": [
+        "model.mistral"
+      ],
+      "reviewed_on": "2026-10-22"
+    },
+    "granite": {
+      "display_name": "IBM Granite",
+      "publisher": "IBM",
+      "description": "IBM’s open language-model family, with instruction-tuned variants.",
+      "logo_path": "/brand/models/granite.svg",
+      "source_url": "https://github.com/ibm-granite/granite-4.0-language-models",
+      "publisher_id": "ibm",
+      "artwork_candidates": [
+        "model.granite"
+      ],
+      "reviewed_on": "2026-10-22",
+      "custom_artwork_candidates": [
+        "model.custom_granite"
+      ]
+    },
+    "gemma": {
+      "display_name": "Gemma",
+      "publisher": "Google DeepMind",
+      "description": "Google’s open-weight model family, with pretrained and instruction-tuned variants.",
+      "logo_path": "/brand/models/gemma.svg",
+      "source_url": "https://github.com/google-deepmind/gemma",
+      "publisher_id": "google_deepmind",
+      "parent_company_id": "google",
+      "artwork_candidates": [
+        "model.gemma"
+      ],
+      "reviewed_on": "2026-10-22",
+      "custom_artwork_candidates": [
+        "model.custom_gemma"
+      ]
+    },
+    "foundation_sec": {
+      "display_name": "Foundation-Sec",
+      "publisher": "Cisco Foundation AI",
+      "description": "Cybersecurity-focused models from Cisco Foundation AI, based on Llama 3.1.",
+      "logo_path": "/brand/models/foundation_sec.svg",
+      "source_url": "https://huggingface.co/fdtn-ai/Foundation-Sec-8B",
+      "publisher_id": "cisco_foundation_ai",
+      "parent_company_id": "cisco",
+      "reviewed_on": "2026-10-22"
+    },
+    "llama": {
+      "display_name": "Meta Llama",
+      "publisher": "Meta",
+      "description": "Meta’s open-weight language-model family, with instruction-tuned variants.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://github.com/meta-llama/llama-models",
+      "icon_fallback_reason": "Meta graphical marks require written permission outside specified uses; no Llama-family artwork grant established.",
+      "publisher_id": "meta",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://opensource.fb.com/legal/trademark/",
+      "artwork_review_status": "explicit_restriction"
+    },
+    "unknown": {
+      "display_name": "Unrecognized model",
+      "publisher": "",
+      "description": "Model supplied by the configured endpoint. Family metadata is not available.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": ""
+    },
+    "foundation_ai": {
+      "display_name": "Cisco Foundation AI",
+      "publisher": "Cisco Foundation AI",
+      "description": "Open models published by Cisco Foundation AI. Task and lineage depend on the exact artifact.",
+      "logo_path": "/brand/models/foundation_sec.svg",
+      "source_url": "https://huggingface.co/fdtn-ai",
+      "publisher_id": "cisco_foundation_ai",
+      "parent_company_id": "cisco",
+      "reviewed_on": "2026-10-22"
+    },
+    "ornith": {
+      "display_name": "Ornith",
+      "publisher": "Ornith AI",
+      "description": "Ornith AI language-model family. Exact endpoint artifact and quantization remain separate.",
+      "logo_path": "/assets/legion/identities/models/ornith.png",
+      "source_url": "https://huggingface.co/ornith-ai",
+      "publisher_id": "ornith_ai",
+      "artwork_candidates": [
+        "model.ornith"
+      ],
+      "reviewed_on": "2026-10-22"
+    },
+    "zamba": {
+      "display_name": "Zamba",
+      "publisher": "Zyphra",
+      "description": "Zyphra hybrid language-model family.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://huggingface.co/Zyphra/Zamba2-2.7B-instruct-v2",
+      "icon_fallback_reason": "Zyphra website graphical reuse is restricted to evaluation or separate permission; no independent reusable Zamba logo grant established.",
+      "publisher_id": "zyphra",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://www.zyphra.com/legal/terms-of-use",
+      "artwork_review_status": "explicit_restriction",
+      "custom_artwork_candidates": [
+        "model.custom_zamba"
+      ]
+    },
+    "nemotron": {
+      "display_name": "Nemotron",
+      "publisher": "NVIDIA",
+      "description": "NVIDIA language models with task-specific instruction and reasoning variants.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://huggingface.co/nvidia",
+      "icon_fallback_reason": "NVIDIA logo use requires written authorization; no independent Nemotron-family graphic grant established.",
+      "publisher_id": "nvidia",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/",
+      "artwork_review_status": "explicit_restriction",
+      "custom_artwork_candidates": [
+        "model.custom_nemotron"
+      ]
+    },
+    "falcon": {
+      "display_name": "Falcon",
+      "publisher": "Technology Innovation Institute",
+      "description": "Technology Innovation Institute language-model family.",
+      "logo_path": "/assets/legion/identities/models/tii.svg",
+      "source_url": "https://huggingface.co/tiiuae",
+      "publisher_id": "tii",
+      "reviewed_on": "2026-10-22"
+    },
+    "liquid": {
+      "display_name": "Liquid language models",
+      "publisher": "Liquid AI",
+      "description": "Liquid AI models designed for efficient local deployment.",
+      "logo_path": "/assets/legion/identities/models/liquid.svg",
+      "source_url": "https://huggingface.co/LiquidAI",
+      "publisher_id": "liquid_ai",
+      "reviewed_on": "2026-10-22"
+    },
+    "smollm": {
+      "display_name": "SmolLM",
+      "publisher": "Hugging Face",
+      "description": "Compact language models published by Hugging Face.",
+      "logo_path": "/assets/legion/identities/models/huggingface.svg",
+      "source_url": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B",
+      "publisher_id": "hugging_face",
+      "reviewed_on": "2026-10-22"
+    },
+    "phi": {
+      "display_name": "Phi",
+      "publisher": "Microsoft",
+      "description": "Microsoft small language-model family with instruction and reasoning variants.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://huggingface.co/microsoft",
+      "icon_fallback_reason": "Microsoft graphical marks require express authorization; no independently applicable Phi artwork permission established.",
+      "publisher_id": "microsoft",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "artwork_review_status": "explicit_restriction",
+      "custom_artwork_candidates": [
+        "model.custom_phi"
+      ]
+    },
+    "qwen": {
+      "display_name": "Qwen",
+      "publisher": "Qwen Team",
+      "description": "Qwen language-model family. Artifact metadata does not qualify endpoint behavior.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://huggingface.co/Qwen",
+      "icon_fallback_reason": "Qwen hosted-service terms reserve graphical marks; older repository Apache declarations concern code. No separate reusable project-art grant established. Alibaba parent media assets allow accredited-media editorial use only; this application does not claim that permission.",
+      "publisher_id": "qwen",
+      "parent_company_id": "alibaba",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://qwen.ai/termsservice",
+      "artwork_review_status": "permission_unestablished",
+      "custom_artwork_candidates": [
+        "model.custom_qwen"
+      ]
+    },
+    "starcoder": {
+      "display_name": "StarCoder",
+      "publisher": "BigCode",
+      "description": "Code language models from the BigCode project.",
+      "logo_path": "/assets/legion/identities/models/bigcode.png",
+      "source_url": "https://huggingface.co/bigcode/starcoder2-15b",
+      "publisher_id": "bigcode",
+      "reviewed_on": "2026-10-22"
+    },
+    "gpt_oss": {
+      "display_name": "gpt-oss",
+      "publisher": "OpenAI",
+      "description": "OpenAI open-weight language models with reasoning support dependent on runtime.",
+      "logo_path": "/assets/legion/identities/models/openai.svg",
+      "source_url": "https://github.com/openai/gpt-oss",
+      "publisher_id": "openai",
+      "reviewed_on": "2026-10-22"
+    },
+    "laguna": {
+      "display_name": "Laguna",
+      "publisher": "Poolside",
+      "description": "Poolside language models for developer and agentic coding tasks.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://huggingface.co/poolside/Laguna-XS-2.1",
+      "icon_fallback_reason": "Poolside integration exceptions are conditional and do not establish this generic library graphical-use permission; plain-text naming is distinct.",
+      "publisher_id": "poolside",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://poolside.ai/legal/trademark-guidelines",
+      "artwork_review_status": "permission_unestablished",
+      "custom_artwork_candidates": [
+        "model.custom_laguna"
+      ]
+    },
+    "north": {
+      "display_name": "North",
+      "publisher": "Cohere Labs",
+      "description": "Cohere Labs developer-focused North model family.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://huggingface.co/CohereLabs/North-Mini-Code-1.0",
+      "icon_fallback_reason": "Cohere graphical marks require written consent; no separate North artwork grant established.",
+      "publisher_id": "cohere_labs",
+      "parent_company_id": "cohere",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://cohere.com/terms-of-use",
+      "artwork_review_status": "explicit_restriction",
+      "custom_parent_artwork_candidates": [
+        "model.custom_command"
+      ]
+    },
+    "neural_chat": {
+      "display_name": "Neural Chat",
+      "publisher": "Intel",
+      "description": "Intel instruction-tuned language model derived from Mistral.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://huggingface.co/Intel/neural-chat-7b-v3-1",
+      "icon_fallback_reason": "Intel third-party graphical marks require license/written permission; no separate NeuralChat artwork grant established.",
+      "publisher_id": "intel",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://www.intel.com/content/www/us/en/support/articles/000015080/programs.html",
+      "artwork_review_status": "explicit_restriction",
+      "custom_artwork_candidates": [
+        "model.custom_neural_chat"
+      ]
+    },
+    "nomic": {
+      "display_name": "Nomic Embed",
+      "publisher": "Nomic AI",
+      "description": "Nomic text embedding models. Embedding metadata is not a chat-role recommendation.",
+      "logo_path": "/assets/legion/identities/models/nomic.png",
+      "source_url": "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5",
+      "publisher_id": "nomic",
+      "reviewed_on": "2026-10-22"
+    },
+    "deepseek": {
+      "display_name": "DeepSeek",
+      "publisher": "DeepSeek",
+      "description": "DeepSeek language-model family with task-specific coding variants.",
+      "logo_path": "/assets/legion/identities/models/deepseek.svg",
+      "source_url": "https://huggingface.co/deepseek-ai",
+      "publisher_id": "deepseek",
+      "reviewed_on": "2026-10-22"
+    },
+    "muse": {
+      "display_name": "Muse",
+      "publisher": "Meta",
+      "description": "Meta multimodal Muse models, including Glimmer and Spark Open. Muse is a distinct family from Llama.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://huggingface.co/meta-models",
+      "icon_fallback_reason": "Meta graphical marks require written permission; Muse is a separate family, not Llama.",
+      "publisher_id": "meta",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://opensource.fb.com/legal/trademark/",
+      "artwork_review_status": "explicit_restriction",
+      "publisher_evidence_url": "https://huggingface.co/meta-models"
+    },
+    "mixtral": {
+      "display_name": "Mixtral",
+      "publisher": "Mistral AI",
+      "publisher_id": "mistral_ai",
+      "description": "Mixture-of-experts language models from Mistral AI.",
+      "logo_path": "/brand/models/mistral.svg",
+      "source_url": "https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "reviewed_on": "2026-10-22"
+    },
+    "devstral": {
+      "display_name": "Devstral",
+      "publisher": "Mistral AI",
+      "publisher_id": "mistral_ai",
+      "description": "Mistral AI coding-agent model family.",
+      "logo_path": "/brand/models/mistral.svg",
+      "source_url": "https://huggingface.co/mistralai/Devstral-Small-2507",
+      "reviewed_on": "2026-10-22"
+    },
+    "codestral": {
+      "display_name": "Codestral",
+      "publisher": "Mistral AI",
+      "publisher_id": "mistral_ai",
+      "description": "Code-focused models from Mistral AI.",
+      "logo_path": "/brand/models/mistral.svg",
+      "source_url": "https://huggingface.co/mistralai/Codestral-22B-v0.1",
+      "reviewed_on": "2026-10-22"
+    },
+    "command": {
+      "display_name": "Command",
+      "publisher": "Cohere Labs",
+      "publisher_id": "cohere_labs",
+      "description": "Cohere language models; capabilities and terms depend on the artifact.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://huggingface.co/CohereLabs/c4ai-command-r-v01",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://cohere.com/terms-of-use",
+      "artwork_review_status": "explicit_restriction",
+      "icon_fallback_reason": "Cohere graphical marks require written consent under the reviewed terms; no separate Command artwork grant established.",
+      "parent_company_id": "cohere",
+      "custom_parent_artwork_candidates": [
+        "model.custom_command"
+      ]
+    },
+    "olmo": {
+      "display_name": "OLMo",
+      "publisher": "Ai2",
+      "publisher_id": "ai2",
+      "description": "Ai2 open language-model family.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://allenai.org/olmo",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://allenai.org/terms/2024-09-25",
+      "artwork_review_status": "explicit_restriction",
+      "icon_fallback_reason": "Ai2 terms section 9 requires prior written approval for its marks; public brand toolkit does not independently grant this catalog use."
+    },
+    "yi": {
+      "display_name": "Yi",
+      "publisher": "01.AI",
+      "publisher_id": "01_ai",
+      "description": "01.AI language models trained from scratch; not Llama derivatives.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://github.com/01-ai/Yi",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://github.com/01-ai/Yi",
+      "artwork_review_status": "permission_unestablished",
+      "icon_fallback_reason": "Official Yi documentation includes artwork, but its Apache declaration explicitly covers code/weights; a separate reusable logo grant was not established."
+    },
+    "dbrx": {
+      "display_name": "DBRX",
+      "publisher": "Databricks",
+      "publisher_id": "databricks",
+      "description": "Databricks mixture-of-experts language model.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://www.databricks.com/blog/introducing-dbrx-new-state-art-open-llm",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://www.databricks.com/company/newsroom/press-kit",
+      "artwork_review_status": "permission_unestablished",
+      "icon_fallback_reason": "Official press assets exist; permission for reusable application/catalog artwork was not established. Partner logo access is conditional, not a general grant."
+    },
+    "arctic": {
+      "display_name": "Arctic",
+      "publisher": "Snowflake",
+      "publisher_id": "snowflake",
+      "description": "Snowflake language-model family; distinct from Arctic embedding models.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://huggingface.co/Snowflake/snowflake-arctic-instruct",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://www.snowflake.com/brand-guidelines/",
+      "artwork_review_status": "permission_unestablished",
+      "icon_fallback_reason": "Official Snowflake graphics exist; public brand specifications do not establish a general redistribution/application-artwork grant. Unrelated Snowflake framework art is not used.",
+      "custom_artwork_candidates": [
+        "model.custom_arctic"
+      ]
+    },
+    "jamba": {
+      "display_name": "Jamba",
+      "publisher": "AI21 Labs",
+      "publisher_id": "ai21",
+      "description": "AI21 Labs hybrid language-model family.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://www.ai21.com/jamba/",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://www.ai21.com/terms-of-service/",
+      "artwork_review_status": "explicit_restriction",
+      "icon_fallback_reason": "AI21 website materials are limited to personal noncommercial use; no separate reusable Jamba logo grant established."
+    },
+    "glm": {
+      "display_name": "GLM",
+      "publisher": "Z.ai / Zhipu AI",
+      "publisher_id": "z_ai",
+      "description": "GLM language models published by Z.ai / Zhipu AI.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://github.com/zai-org/GLM-4.5",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://github.com/zai-org/GLM-4.5/blob/main/resources/logo.svg",
+      "artwork_review_status": "permission_unestablished",
+      "icon_fallback_reason": "Official GLM project documentation includes a Z.ai publisher logo; separate logo reuse guidance was not established. Model MIT terms alone are not treated as an artwork grant."
+    },
+    "minimax": {
+      "display_name": "MiniMax",
+      "publisher": "MiniMax",
+      "publisher_id": "minimax",
+      "description": "MiniMax language-model family; identity does not establish task compatibility.",
+      "logo_path": "/assets/legion/identities/models/minimax.png",
+      "source_url": "https://huggingface.co/MiniMaxAI/MiniMax-M2",
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://www.minimax.cn/brand-vi",
+      "artwork_review_status": "conditional_identification"
+    },
+    "claude": {
+      "display_name": "Claude",
+      "publisher": "Anthropic",
+      "publisher_id": "anthropic",
+      "description": "Anthropic Claude model family. Catalog identity does not add an Anthropic transport or establish endpoint support.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://platform.claude.com/docs/en/models/overview",
+      "custom_artwork_candidates": [
+        "model.custom_claude"
+      ],
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://platform.claude.com/docs/en/models/overview",
+      "artwork_review_status": "permission_unestablished",
+      "icon_fallback_reason": "No separately reviewed reusable official artwork; user-approved unofficial artwork is tracked separately."
+    },
+    "grok": {
+      "display_name": "Grok",
+      "publisher": "xAI",
+      "publisher_id": "x_ai",
+      "description": "Grok model family developed by xAI. Exact artifact, serving interface and availability remain separate.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://docs.x.ai/developers/models",
+      "custom_artwork_candidates": [
+        "model.custom_grok"
+      ],
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://docs.x.ai/developers/models",
+      "artwork_review_status": "permission_unestablished",
+      "icon_fallback_reason": "No separately reviewed reusable official artwork; user-approved unofficial artwork is tracked separately.",
+      "parent_company_id": "spacex"
+    },
+    "gemini": {
+      "display_name": "Gemini",
+      "publisher": "Google DeepMind",
+      "publisher_id": "google_deepmind",
+      "description": "Google DeepMind Gemini model family, distinct from Gemma. Catalog identity does not add a Google API adapter.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://deepmind.google/models/gemini/",
+      "custom_artwork_candidates": [
+        "model.custom_gemini"
+      ],
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://deepmind.google/models/gemini/",
+      "artwork_review_status": "permission_unestablished",
+      "icon_fallback_reason": "No separately reviewed reusable official artwork; user-approved unofficial artwork is tracked separately.",
+      "parent_company_id": "google"
+    },
+    "kimi": {
+      "display_name": "Kimi",
+      "publisher": "Moonshot AI",
+      "publisher_id": "moonshot_ai",
+      "description": "Moonshot AI Kimi model family. Exact model IDs and declared task capabilities remain separate from visual identity.",
+      "logo_path": "/brand/models/unknown.svg",
+      "source_url": "https://github.com/MoonshotAI/Kimi-K2",
+      "custom_artwork_candidates": [
+        "model.custom_kimi"
+      ],
+      "reviewed_on": "2026-10-22",
+      "artwork_review_url": "https://github.com/MoonshotAI/Kimi-K2",
+      "artwork_review_status": "permission_unestablished",
+      "icon_fallback_reason": "No separately reviewed reusable official artwork; user-approved unofficial artwork is tracked separately."
+    },
+    "legionspl": {
+      "display_name": "LegionSPL",
+      "publisher": "LegionSPL",
+      "description": "LegionSPL's fine-tuned SPL writer family, based on Google Gemma.",
+      "logo_path": "/assets/legion/identities/models/legionspl-model-orb.webp",
+      "source_url": "https://github.com/gosplunk/LegionSPL",
+      "publisher_id": "legionspl",
+      "artwork_candidates": [
+        "model.legionspl"
+      ],
+      "reviewed_on": "2026-12-07"
+    },
+    "inkling": {
+      "display_name": "Inkling",
+      "publisher": "Thinking Machines Lab",
+      "description": "Thinking Machines Lab's Inkling model family.",
+      "logo_path": "/assets/legion/identities/models/inkling.svg",
+      "source_url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+      "publisher_id": "thinking_machines",
+      "artwork_candidates": [
+        "model.inkling"
+      ],
+      "reviewed_on": "2026-12-07"
+    },
+    "laya": {
+      "display_name": "Laya",
+      "publisher": "Convai Innovations",
+      "description": "Convai Innovations' typed decision model family.",
+      "logo_path": "/assets/legion/identities/models/laya.png",
+      "source_url": "https://huggingface.co/convaiinnovations/laya-typed-decisions",
+      "publisher_id": "convai_innovations",
+      "artwork_candidates": [
+        "model.laya"
+      ],
+      "reviewed_on": "2026-12-07"
+    },
+    "lily": {
+      "display_name": "Lily Cybersecurity",
+      "publisher": "Sego Lily Labs",
+      "description": "Sego Lily Labs' Lily Cybersecurity model family.",
+      "logo_path": "/assets/legion/identities/models/lily.svg",
+      "source_url": "https://huggingface.co/segolilylabs/Lily-Cybersecurity-7B-v0.2-GGUF",
+      "publisher_id": "sego_lily_labs",
+      "artwork_candidates": [
+        "model.lily"
+      ],
+      "reviewed_on": "2026-12-07"
+    }
+  },
+  "aliases": {
+    "ministral-3:3b": {
+      "family": "ministral",
+      "provenance": "catalog_alias",
+      "display_name": "Ministral 3 3B"
+    },
+    "ministral-3:8b": {
+      "family": "ministral",
+      "provenance": "catalog_alias",
+      "display_name": "Ministral 3 8B"
+    },
+    "ministral-3:14b": {
+      "family": "ministral",
+      "provenance": "catalog_alias",
+      "display_name": "Ministral 3 14B"
+    },
+    "granite4:3b": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 4 3B"
+    },
+    "granite4:8b": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 4 8B"
+    },
+    "granite4:1b": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 4 1B"
+    },
+    "granite4:350m": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 4 350M"
+    },
+    "granite4:micro": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 4 MICRO"
+    },
+    "granite4:small-h": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 4 SMALL-H"
+    },
+    "granite3.3:1b": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 3.3 1B"
+    },
+    "granite3.3:2b": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 3.3 2B"
+    },
+    "granite3.3:3b": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 3.3 3B"
+    },
+    "granite3.3:8b": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 3.3 8B"
+    },
+    "gemma3:270m": {
+      "family": "gemma",
+      "provenance": "catalog_alias",
+      "display_name": "Gemma 3 270M"
+    },
+    "gemma3:1b": {
+      "family": "gemma",
+      "provenance": "catalog_alias",
+      "display_name": "Gemma 3 1B"
+    },
+    "gemma3:4b": {
+      "family": "gemma",
+      "provenance": "catalog_alias",
+      "display_name": "Gemma 3 4B"
+    },
+    "gemma3:12b": {
+      "family": "gemma",
+      "provenance": "catalog_alias",
+      "display_name": "Gemma 3 12B"
+    },
+    "gemma3:27b": {
+      "family": "gemma",
+      "provenance": "catalog_alias",
+      "display_name": "Gemma 3 27B"
+    },
+    "llama3:8b": {
+      "family": "llama",
+      "provenance": "catalog_alias",
+      "display_name": "Llama 3 8B",
+      "icon_fallback_reason": "Meta publisher identity is established; reusable Meta artwork permission was not established. No unrelated provider mark is substituted."
+    },
+    "llama3:70b": {
+      "family": "llama",
+      "provenance": "catalog_alias",
+      "display_name": "Llama 3 70B",
+      "icon_fallback_reason": "Meta publisher identity is established; reusable Meta artwork permission was not established. No unrelated provider mark is substituted."
+    },
+    "llama3.1:8b": {
+      "family": "llama",
+      "provenance": "catalog_alias",
+      "display_name": "Llama 3.1 8B",
+      "icon_fallback_reason": "Meta publisher identity is established; reusable Meta artwork permission was not established. No unrelated provider mark is substituted."
+    },
+    "llama3.1:70b": {
+      "family": "llama",
+      "provenance": "catalog_alias",
+      "display_name": "Llama 3.1 70B",
+      "icon_fallback_reason": "Meta publisher identity is established; reusable Meta artwork permission was not established. No unrelated provider mark is substituted."
+    },
+    "llama3.1:405b": {
+      "family": "llama",
+      "provenance": "catalog_alias",
+      "display_name": "Llama 3.1 405B",
+      "icon_fallback_reason": "Meta publisher identity is established; reusable Meta artwork permission was not established. No unrelated provider mark is substituted."
+    },
+    "llama3.2:1b": {
+      "family": "llama",
+      "provenance": "catalog_alias",
+      "display_name": "Llama 3.2 1B",
+      "icon_fallback_reason": "Meta publisher identity is established; reusable Meta artwork permission was not established. No unrelated provider mark is substituted."
+    },
+    "llama3.2:3b": {
+      "family": "llama",
+      "provenance": "catalog_alias",
+      "display_name": "Llama 3.2 3B",
+      "icon_fallback_reason": "Meta publisher identity is established; reusable Meta artwork permission was not established. No unrelated provider mark is substituted."
+    },
+    "llama3.3:70b": {
+      "family": "llama",
+      "provenance": "catalog_alias",
+      "display_name": "Llama 3.3 70B",
+      "icon_fallback_reason": "Meta publisher identity is established; reusable Meta artwork permission was not established. No unrelated provider mark is substituted."
+    },
+    "mistral:7b": {
+      "family": "mistral",
+      "provenance": "catalog_alias",
+      "display_name": "Mistral 7B"
+    },
+    "mistral:latest": {
+      "family": "mistral",
+      "provenance": "catalog_alias",
+      "display_name": "Mistral 7B"
+    },
+    "ministral-3:latest": {
+      "family": "ministral",
+      "provenance": "catalog_alias"
+    },
+    "granite4:latest": {
+      "family": "granite",
+      "provenance": "catalog_alias"
+    },
+    "gemma3:latest": {
+      "family": "gemma",
+      "provenance": "catalog_alias"
+    },
+    "TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M": {
+      "family": "ministral",
+      "provenance": "third_party_conversion",
+      "display_name": "Ministral 3 3B Reasoning",
+      "conversion_note": "Third-party conversion of Mistral AI’s Ministral family; the converter is not the upstream publisher."
+    },
+    "hf.co/EnlistedGhost/Ministral-3-3B-Reasoning-2512-GGUF:Q5_K_M": {
+      "family": "ministral",
+      "provenance": "third_party_conversion",
+      "display_name": "Ministral 3 3B Reasoning",
+      "conversion_note": "Third-party conversion of Mistral AI’s Ministral family; the converter is not the upstream publisher."
+    },
+    "EnlistedGhost/Ministral-3-3B-Reasoning-2512-GGUF": {
+      "family": "ministral",
+      "provenance": "third_party_conversion",
+      "display_name": "Ministral 3 3B Reasoning",
+      "conversion_note": "Third-party conversion of Mistral AI’s Ministral family; the converter is not the upstream publisher."
+    },
+    "hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest": {
+      "family": "foundation_sec",
+      "provenance": "publisher_namespace",
+      "display_name": "Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF",
+      "artifact_publisher": "fdtn-ai",
+      "base_models": [
+        "fdtn-ai/Foundation-Sec-1.1-8B-Instruct"
+      ],
+      "source_url": "https://huggingface.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "publisher": "Cisco Foundation AI",
+      "converter": "",
+      "conversion_note": "Publisher-supplied artifact. Metadata does not verify endpoint weights.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF",
+        "repository_commit": "02a3d8902fa521a170e98158642c6029f78c2392",
+        "declared_base_models": [
+          "fdtn-ai/Foundation-Sec-1.1-8B-Instruct"
+        ]
+      }
+    },
+    "hf.co/bartowski/Ornith-1.5-9B-GGUF:IQ3_M": {
+      "family": "ornith",
+      "provenance": "third_party_conversion",
+      "display_name": "Ornith 1.5 9B",
+      "artifact_publisher": "bartowski",
+      "base_models": [
+        "ornith-ai/Ornith-1.5-9B"
+      ],
+      "source_url": "https://huggingface.co/bartowski/Ornith-1.5-9B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "image-text-to-text",
+      "publisher": "Ornith AI",
+      "converter": "bartowski",
+      "conversion_note": "Declared conversion of ornith-ai/Ornith-1.5-9B; the converter is distinct from the upstream publisher.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/bartowski/Ornith-1.5-9B-GGUF",
+        "repository_commit": "1fc60d6805eaa18bbed4088391db9336eb9581c4",
+        "declared_base_models": [
+          "ornith-ai/Ornith-1.5-9B"
+        ]
+      },
+      "description": "Ornith AI language-model family. Exact endpoint artifact and quantization remain separate."
+    },
+    "hf.co/EchoLabs33/Zamba2-2.7B-Instruct-v2-GGUF:Q4_0": {
+      "family": "zamba",
+      "provenance": "third_party_conversion",
+      "display_name": "Zamba 2 2.7B Instruct v2",
+      "artifact_publisher": "EchoLabs33",
+      "base_models": [
+        "Zyphra/Zamba2-2.7B-instruct-v2"
+      ],
+      "source_url": "https://huggingface.co/EchoLabs33/Zamba2-2.7B-Instruct-v2-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "icon_fallback_reason": "Zyphra model lineage is established; independently reusable publisher or family artwork terms were not established.",
+      "publisher": "Zyphra",
+      "converter": "EchoLabs33",
+      "conversion_note": "Declared conversion of Zyphra/Zamba2-2.7B-instruct-v2; the converter is distinct from the upstream publisher.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/EchoLabs33/Zamba2-2.7B-Instruct-v2-GGUF",
+        "repository_commit": "cdb1d8ad66b216a2d2dd1c21f335619f7434c6b0",
+        "declared_base_models": [
+          "Zyphra/Zamba2-2.7B-instruct-v2"
+        ]
+      },
+      "description": "Zyphra hybrid language-model family."
+    },
+    "hf.co/second-state/NVIDIA-Nemotron-Nano-9B-v2-GGUF:Q3_K_M": {
+      "family": "nemotron",
+      "provenance": "third_party_conversion",
+      "display_name": "Nemotron Nano 9B v2",
+      "artifact_publisher": "second-state",
+      "base_models": [
+        "nvidia/NVIDIA-Nemotron-Nano-9B-v2"
+      ],
+      "source_url": "https://huggingface.co/second-state/NVIDIA-Nemotron-Nano-9B-v2-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "icon_fallback_reason": "NVIDIA model lineage is established; a separate applicable grant for reusable NVIDIA artwork was not established.",
+      "publisher": "NVIDIA",
+      "converter": "second-state",
+      "conversion_note": "Declared conversion of nvidia/NVIDIA-Nemotron-Nano-9B-v2; the converter is distinct from the upstream publisher.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/second-state/NVIDIA-Nemotron-Nano-9B-v2-GGUF",
+        "repository_commit": "6d856b6689a6d32ec38dd666344be42a203c6e23",
+        "declared_base_models": [
+          "nvidia/NVIDIA-Nemotron-Nano-9B-v2"
+        ]
+      },
+      "description": "NVIDIA language models with task-specific instruction and reasoning variants."
+    },
+    "hf.co/tiiuae/Falcon-H1R-7B-GGUF:Q4_K_M": {
+      "family": "falcon",
+      "provenance": "publisher_namespace",
+      "display_name": "Falcon H1R 7B",
+      "artifact_publisher": "tiiuae",
+      "base_models": [
+        "tiiuae/Falcon-H1-7B-Base"
+      ],
+      "source_url": "https://huggingface.co/tiiuae/Falcon-H1R-7B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "publisher": "Technology Innovation Institute",
+      "converter": "",
+      "conversion_note": "Publisher-supplied artifact. Metadata does not verify endpoint weights.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/tiiuae/Falcon-H1R-7B-GGUF",
+        "repository_commit": "2dc053e015a9e3c5b954aa81e00aaed24bef830f",
+        "declared_base_models": [
+          "tiiuae/Falcon-H1-7B-Base"
+        ]
+      },
+      "description": "Technology Innovation Institute language-model family."
+    },
+    "hf.co/bartowski/nvidia_OpenReasoning-Nemotron-1.5B-GGUF:nvidia_OpenReasoning-Nemotron-1.5B-Q4_K_M.gguf": {
+      "family": "nemotron",
+      "provenance": "third_party_conversion",
+      "display_name": "OpenReasoning Nemotron 1.5B",
+      "artifact_publisher": "bartowski",
+      "base_models": [
+        "nvidia/OpenReasoning-Nemotron-1.5B"
+      ],
+      "source_url": "https://huggingface.co/bartowski/nvidia_OpenReasoning-Nemotron-1.5B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "icon_fallback_reason": "NVIDIA model lineage is established; a separate applicable grant for reusable NVIDIA artwork was not established.",
+      "publisher": "NVIDIA",
+      "converter": "bartowski",
+      "conversion_note": "Declared conversion of nvidia/OpenReasoning-Nemotron-1.5B; the converter is distinct from the upstream publisher.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/bartowski/nvidia_OpenReasoning-Nemotron-1.5B-GGUF",
+        "repository_commit": "9b6c802caafdc99c2924ddb374c5a5995f0bb2f1",
+        "declared_base_models": [
+          "nvidia/OpenReasoning-Nemotron-1.5B"
+        ]
+      },
+      "description": "NVIDIA language models with task-specific instruction and reasoning variants."
+    },
+    "hf.co/bartowski/nvidia_OpenReasoning-Nemotron-7B-GGUF:nvidia_OpenReasoning-Nemotron-7B-Q4_K_M.gguf": {
+      "family": "nemotron",
+      "provenance": "third_party_conversion",
+      "display_name": "OpenReasoning Nemotron 7B",
+      "artifact_publisher": "bartowski",
+      "base_models": [
+        "nvidia/OpenReasoning-Nemotron-7B"
+      ],
+      "source_url": "https://huggingface.co/bartowski/nvidia_OpenReasoning-Nemotron-7B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "icon_fallback_reason": "NVIDIA model lineage is established; a separate applicable grant for reusable NVIDIA artwork was not established.",
+      "publisher": "NVIDIA",
+      "converter": "bartowski",
+      "conversion_note": "Declared conversion of nvidia/OpenReasoning-Nemotron-7B; the converter is distinct from the upstream publisher.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/bartowski/nvidia_OpenReasoning-Nemotron-7B-GGUF",
+        "repository_commit": "fdb4acbdfddbd5a52a010e1909007e75d75c637f",
+        "declared_base_models": [
+          "nvidia/OpenReasoning-Nemotron-7B"
+        ]
+      },
+      "description": "NVIDIA language models with task-specific instruction and reasoning variants."
+    },
+    "hf.co/mradermacher/OpenCodeReasoning-Nemotron-1.1-7B-GGUF:OpenCodeReasoning-Nemotron-1.1-7B.Q4_K_M.gguf": {
+      "family": "nemotron",
+      "provenance": "third_party_conversion",
+      "display_name": "OpenCodeReasoning Nemotron 1.1 7B",
+      "artifact_publisher": "mradermacher",
+      "base_models": [
+        "nvidia/OpenCodeReasoning-Nemotron-1.1-7B"
+      ],
+      "source_url": "https://huggingface.co/mradermacher/OpenCodeReasoning-Nemotron-1.1-7B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": null,
+      "icon_fallback_reason": "NVIDIA model lineage is established; a separate applicable grant for reusable NVIDIA artwork was not established.",
+      "publisher": "NVIDIA",
+      "converter": "mradermacher",
+      "conversion_note": "Declared conversion of nvidia/OpenCodeReasoning-Nemotron-1.1-7B; the converter is distinct from the upstream publisher.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/mradermacher/OpenCodeReasoning-Nemotron-1.1-7B-GGUF",
+        "repository_commit": "f9ac29f59fedf46515d7363f1ade8a8a34fbf37a",
+        "declared_base_models": [
+          "nvidia/OpenCodeReasoning-Nemotron-1.1-7B"
+        ]
+      },
+      "description": "NVIDIA language models with task-specific instruction and reasoning variants."
+    },
+    "hf.co/ggml-org/SmolLM3-3B-GGUF:Q8_0": {
+      "family": "smollm",
+      "provenance": "third_party_conversion",
+      "display_name": "SmolLM 3 3B",
+      "artifact_publisher": "ggml-org",
+      "base_models": [
+        "HuggingFaceTB/SmolLM3-3B"
+      ],
+      "source_url": "https://huggingface.co/ggml-org/SmolLM3-3B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": null,
+      "publisher": "Hugging Face",
+      "converter": "ggml-org",
+      "conversion_note": "Declared conversion of HuggingFaceTB/SmolLM3-3B; the converter is distinct from the upstream publisher.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/ggml-org/SmolLM3-3B-GGUF",
+        "repository_commit": "4965cb60b150737b68a0408c36aeefb65078f894",
+        "declared_base_models": [
+          "HuggingFaceTB/SmolLM3-3B"
+        ]
+      },
+      "description": "Compact language models published by Hugging Face."
+    },
+    "hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q8_0": {
+      "family": "liquid",
+      "provenance": "publisher_namespace",
+      "display_name": "LFM 2.5 2.6B",
+      "artifact_publisher": "LiquidAI",
+      "base_models": [
+        "LiquidAI/LFM2.5-2.6B"
+      ],
+      "source_url": "https://huggingface.co/LiquidAI/LFM2.5-2.6B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "publisher": "Liquid AI",
+      "converter": "",
+      "conversion_note": "Publisher-supplied artifact. Metadata does not verify endpoint weights.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/LiquidAI/LFM2.5-2.6B-GGUF",
+        "repository_commit": "e7caca5d835a3901a8e0d63e94009429bafafdfc",
+        "declared_base_models": [
+          "LiquidAI/LFM2.5-2.6B"
+        ]
+      },
+      "description": "Liquid AI models designed for efficient local deployment."
+    },
+    "hf.co/ibm-research/granite-guardian-3.2-5b-GGUF:Q4_K_M": {
+      "family": "granite",
+      "provenance": "publisher_namespace",
+      "display_name": "Granite Guardian 3.2 5B",
+      "artifact_publisher": "ibm-research",
+      "base_models": [
+        "ibm-granite/granite-guardian-3.2-5b"
+      ],
+      "source_url": "https://huggingface.co/ibm-research/granite-guardian-3.2-5b-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "publisher": "IBM",
+      "converter": "IBM Research",
+      "conversion_note": "IBM Research GGUF conversion of ibm-granite/granite-guardian-3.2-5b; publisher and artifact namespace are recorded separately.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/ibm-research/granite-guardian-3.2-5b-GGUF",
+        "repository_commit": "36908f30dc9e8d5a17c4a69abd5191bb708861d9",
+        "declared_base_models": [
+          "ibm-granite/granite-guardian-3.2-5b"
+        ]
+      },
+      "description": "IBM Granite Guardian safety model. Metadata does not recommend it for an investigation role.",
+      "is_derived": true
+    },
+    "hf.co/tiiuae/Falcon-H1-3B-Instruct-GGUF:Q4_K_M": {
+      "family": "falcon",
+      "provenance": "publisher_namespace",
+      "display_name": "Falcon H1 3B Instruct",
+      "artifact_publisher": "tiiuae",
+      "base_models": [
+        "tiiuae/Falcon-H1-3B-Base"
+      ],
+      "source_url": "https://huggingface.co/tiiuae/Falcon-H1-3B-Instruct-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": null,
+      "publisher": "Technology Innovation Institute",
+      "converter": "",
+      "conversion_note": "Publisher-supplied artifact. Metadata does not verify endpoint weights.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/tiiuae/Falcon-H1-3B-Instruct-GGUF",
+        "repository_commit": "18cc9812739f6040f795ddf9d92c9da9a8551572",
+        "declared_base_models": [
+          "tiiuae/Falcon-H1-3B-Base"
+        ]
+      },
+      "description": "Technology Innovation Institute language-model family."
+    },
+    "hf.co/ggml-org/SmolLM3-3B-GGUF:Q4_K_M": {
+      "family": "smollm",
+      "provenance": "third_party_conversion",
+      "display_name": "SmolLM 3 3B",
+      "artifact_publisher": "ggml-org",
+      "base_models": [
+        "HuggingFaceTB/SmolLM3-3B"
+      ],
+      "source_url": "https://huggingface.co/ggml-org/SmolLM3-3B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": null,
+      "publisher": "Hugging Face",
+      "converter": "ggml-org",
+      "conversion_note": "Declared conversion of HuggingFaceTB/SmolLM3-3B; the converter is distinct from the upstream publisher.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/ggml-org/SmolLM3-3B-GGUF",
+        "repository_commit": "4965cb60b150737b68a0408c36aeefb65078f894",
+        "declared_base_models": [
+          "HuggingFaceTB/SmolLM3-3B"
+        ]
+      },
+      "description": "Compact language models published by Hugging Face."
+    },
+    "hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M": {
+      "family": "liquid",
+      "provenance": "publisher_namespace",
+      "display_name": "LFM 2.5 2.6B",
+      "artifact_publisher": "LiquidAI",
+      "base_models": [
+        "LiquidAI/LFM2.5-2.6B"
+      ],
+      "source_url": "https://huggingface.co/LiquidAI/LFM2.5-2.6B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "publisher": "Liquid AI",
+      "converter": "",
+      "conversion_note": "Publisher-supplied artifact. Metadata does not verify endpoint weights.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/LiquidAI/LFM2.5-2.6B-GGUF",
+        "repository_commit": "e7caca5d835a3901a8e0d63e94009429bafafdfc",
+        "declared_base_models": [
+          "LiquidAI/LFM2.5-2.6B"
+        ]
+      },
+      "description": "Liquid AI models designed for efficient local deployment."
+    },
+    "hf.co/bartowski/Ornith-1.5-9B-GGUF:Q3_K_M": {
+      "family": "ornith",
+      "provenance": "third_party_conversion",
+      "display_name": "Ornith 1.5 9B",
+      "artifact_publisher": "bartowski",
+      "base_models": [
+        "ornith-ai/Ornith-1.5-9B"
+      ],
+      "source_url": "https://huggingface.co/bartowski/Ornith-1.5-9B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "image-text-to-text",
+      "publisher": "Ornith AI",
+      "converter": "bartowski",
+      "conversion_note": "Declared conversion of ornith-ai/Ornith-1.5-9B; the converter is distinct from the upstream publisher.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/bartowski/Ornith-1.5-9B-GGUF",
+        "repository_commit": "1fc60d6805eaa18bbed4088391db9336eb9581c4",
+        "declared_base_models": [
+          "ornith-ai/Ornith-1.5-9B"
+        ]
+      },
+      "description": "Ornith AI language-model family. Exact endpoint artifact and quantization remain separate."
+    },
+    "hf.co/ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M": {
+      "family": "ornith",
+      "provenance": "publisher_namespace",
+      "display_name": "Ornith 1.5 9B",
+      "artifact_publisher": "ornith-ai",
+      "base_models": [],
+      "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "publisher": "Ornith AI",
+      "converter": "",
+      "conversion_note": "Publisher-supplied artifact. Metadata does not verify endpoint weights.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/ornith-ai/Ornith-1.5-9B-GGUF",
+        "repository_commit": "abdd624b12ebf020b767fff532ff44fe552b28c3",
+        "declared_base_models": []
+      },
+      "description": "Ornith AI language-model family. Exact endpoint artifact and quantization remain separate."
+    },
+    "hf.co/mattjoyce/antares-1b-GGUF:Q4_K_M": {
+      "family": "foundation_ai",
+      "provenance": "third_party_conversion",
+      "display_name": "Antares 1B",
+      "artifact_publisher": "mattjoyce",
+      "base_models": [
+        "fdtn-ai/antares-1b"
+      ],
+      "source_url": "https://huggingface.co/mattjoyce/antares-1b-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "publisher": "Cisco Foundation AI",
+      "converter": "mattjoyce",
+      "conversion_note": "Declared conversion of fdtn-ai/antares-1b; the converter is distinct from the upstream publisher.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/mattjoyce/antares-1b-GGUF",
+        "repository_commit": "7127cc79ce3d1ea9119d2613f3ac225ce80c646b",
+        "declared_base_models": [
+          "fdtn-ai/antares-1b"
+        ]
+      },
+      "description": "Third-party GGUF conversion of Cisco Foundation AI’s Antares 1B model."
+    },
+    "hf.co/meta-models/Muse-Glimmer-30B-GGUF:Q4_K_M": {
+      "family": "muse",
+      "provenance": "publisher_namespace",
+      "display_name": "Muse Glimmer 30B",
+      "artifact_publisher": "meta-models",
+      "base_models": [
+        "meta-models/Muse-Glimmer-30B"
+      ],
+      "source_url": "https://huggingface.co/meta-models/Muse-Glimmer-30B-GGUF",
+      "metadata_reviewed_on": "2026-10-22",
+      "pipeline_tag": "image-text-to-text",
+      "icon_fallback_reason": "Meta publisher identity is established through its primary organization profile; reusable Meta artwork permission was not established. Muse is not relabeled as Llama.",
+      "publisher": "Meta",
+      "converter": "",
+      "conversion_note": "Publisher-supplied artifact. Metadata does not verify endpoint weights.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/meta-models/Muse-Glimmer-30B-GGUF",
+        "repository_commit": "b44f1072cf75e918a1b82a3a17b45c4389b076e7",
+        "declared_base_models": [
+          "meta-models/Muse-Glimmer-30B"
+        ]
+      },
+      "description": "Meta Muse Glimmer multimodal artifact, distinct from Llama. Publisher-supplied GGUF conversion.",
+      "publisher_evidence_url": "https://huggingface.co/meta-models",
+      "publisher_id": "meta"
+    },
+    "hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M": {
+      "family": "ornith",
+      "provenance": "publisher_namespace",
+      "display_name": "Ornith 1.5 35B A3B",
+      "artifact_publisher": "ornith-ai",
+      "base_models": [],
+      "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "publisher": "Ornith AI",
+      "converter": "",
+      "conversion_note": "Publisher-supplied artifact. Metadata does not verify endpoint weights.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+        "repository_commit": "12393612fd4f730ff5aadc23e9b8f9648aa49ceb",
+        "declared_base_models": []
+      },
+      "description": "Ornith AI language-model family. Exact endpoint artifact and quantization remain separate."
+    },
+    "hf.co/ornith-ai/Ornith-1.5-9B-GGUF:Q8_0": {
+      "family": "ornith",
+      "provenance": "publisher_namespace",
+      "display_name": "Ornith 1.5 9B",
+      "artifact_publisher": "ornith-ai",
+      "base_models": [],
+      "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "publisher": "Ornith AI",
+      "converter": "",
+      "conversion_note": "Publisher-supplied artifact. Metadata does not verify endpoint weights.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/ornith-ai/Ornith-1.5-9B-GGUF",
+        "repository_commit": "abdd624b12ebf020b767fff532ff44fe552b28c3",
+        "declared_base_models": []
+      },
+      "description": "Ornith AI language-model family. Exact endpoint artifact and quantization remain separate."
+    },
+    "hf.co/dr-ry/Foundation-Sec-8B-Instruct-GGUF:Q4_K_M": {
+      "family": "foundation_sec",
+      "provenance": "third_party_conversion",
+      "display_name": "Foundation-Sec-8B-Instruct-GGUF",
+      "artifact_publisher": "dr-ry",
+      "base_models": [
+        "fdtn-ai/Foundation-Sec-8B-Instruct"
+      ],
+      "source_url": "https://huggingface.co/dr-ry/Foundation-Sec-8B-Instruct-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "converter": "dr-ry",
+      "conversion_note": "Declared conversion of fdtn-ai/Foundation-Sec-8B-Instruct; the converter is distinct from the upstream publisher.",
+      "publisher": "Cisco Foundation AI",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/dr-ry/Foundation-Sec-8B-Instruct-GGUF",
+        "repository_commit": "72b2abccb934a0bbcacd95518b9bb7ff1cabfa7b",
+        "declared_base_models": [
+          "fdtn-ai/Foundation-Sec-8B-Instruct"
+        ]
+      }
+    },
+    "hf.co/MaziyarPanahi/Qwen3-30B-A3B-Instruct-2507-GGUF:Q4_K_M": {
+      "family": "qwen",
+      "provenance": "third_party_conversion",
+      "display_name": "Qwen 3 30B A3B Instruct 2507",
+      "artifact_publisher": "MaziyarPanahi",
+      "base_models": [
+        "Qwen/Qwen3-30B-A3B-Instruct-2507"
+      ],
+      "source_url": "https://huggingface.co/MaziyarPanahi/Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "icon_fallback_reason": "Qwen family identity is established; official marks remain reserved and separate reusable artwork permission was not established.",
+      "publisher": "Qwen Team",
+      "converter": "MaziyarPanahi",
+      "conversion_note": "Declared conversion of Qwen/Qwen3-30B-A3B-Instruct-2507; the converter is distinct from the upstream publisher.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/MaziyarPanahi/Qwen3-30B-A3B-Instruct-2507-GGUF",
+        "repository_commit": "2d147fafc20006086bef3d44210d58fd05118b17",
+        "declared_base_models": [
+          "Qwen/Qwen3-30B-A3B-Instruct-2507"
+        ]
+      },
+      "description": "Qwen language-model family. Artifact metadata does not qualify endpoint behavior."
+    },
+    "ministral-3:8b-instruct-2512-q4_K_M": {
+      "family": "ministral",
+      "provenance": "catalog_alias",
+      "display_name": "Ministral 3 8B Instruct",
+      "source_url": "https://ollama.com/library/ministral-3:8b-instruct-2512-q4_K_M",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "ministral-3:14b-instruct-2512-q4_K_M": {
+      "family": "ministral",
+      "provenance": "catalog_alias",
+      "display_name": "Ministral 3 14B Instruct",
+      "source_url": "https://ollama.com/library/ministral-3:14b-instruct-2512-q4_K_M",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "gpt-oss:20b": {
+      "family": "gpt_oss",
+      "provenance": "catalog_alias",
+      "display_name": "gpt-oss 20B",
+      "publisher": "OpenAI",
+      "description": "OpenAI open-weight language models with reasoning support dependent on runtime.",
+      "source_url": "https://ollama.com/library/gpt-oss:20b",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest": {
+      "family": "foundation_sec",
+      "provenance": "publisher_namespace",
+      "display_name": "Foundation-Sec-8B-Reasoning-Q8_0-GGUF",
+      "publisher": "Cisco Foundation AI",
+      "artifact_publisher": "fdtn-ai",
+      "source_url": "https://huggingface.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "text-generation",
+      "base_models": [
+        "fdtn-ai/Foundation-Sec-8B-Reasoning"
+      ],
+      "converter": "",
+      "conversion_note": "Publisher-supplied artifact. Metadata does not verify endpoint weights.",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF",
+        "repository_commit": "010378322d06cccff4cb64ad62997411f2bd511f",
+        "declared_base_models": [
+          "fdtn-ai/Foundation-Sec-8B-Reasoning"
+        ]
+      }
+    },
+    "granite4:3b-h": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 4 3B Hybrid",
+      "description": "IBM Granite hybrid language-model artifact.",
+      "source_url": "https://ollama.com/library/granite4:3b-h",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "granite4.2:3b": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 4.2 3B",
+      "description": "IBM Granite 4.2 language model.",
+      "source_url": "https://ollama.com/library/granite4.2:3b",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "granite4.2:8b": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 4.2 8B",
+      "description": "IBM Granite 4.2 language model.",
+      "source_url": "https://ollama.com/library/granite4.2:8b",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "granite4.2:30b": {
+      "family": "granite",
+      "provenance": "catalog_alias",
+      "display_name": "Granite 4.2 30B",
+      "description": "IBM Granite 4.2 language model.",
+      "source_url": "https://ollama.com/library/granite4.2:30b",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "codegemma:2b": {
+      "family": "gemma",
+      "provenance": "catalog_alias",
+      "display_name": "CodeGemma 2B",
+      "description": "Code-focused model in Google’s Gemma family.",
+      "source_url": "https://ollama.com/library/codegemma:2b",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "embeddinggemma:300m": {
+      "family": "gemma",
+      "provenance": "catalog_alias",
+      "display_name": "EmbeddingGemma 300M",
+      "description": "Google embedding model; not a chat or investigation-generation recommendation.",
+      "source_url": "https://ollama.com/library/embeddinggemma:300m",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "sentence-similarity"
+    },
+    "gemma4:e4b-it-qat": {
+      "family": "gemma",
+      "provenance": "catalog_alias",
+      "display_name": "Gemma 4 E4B",
+      "description": "Google Gemma 4 instruction-tuned artifact.",
+      "source_url": "https://ollama.com/library/gemma4:e4b-it-qat",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "gemma4:e2b-it-qat": {
+      "family": "gemma",
+      "provenance": "catalog_alias",
+      "display_name": "Gemma 4 E2B",
+      "description": "Google Gemma 4 instruction-tuned artifact.",
+      "source_url": "https://ollama.com/library/gemma4:e2b-it-qat",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "gemma4:31b-it-q4_K_M": {
+      "family": "gemma",
+      "provenance": "catalog_alias",
+      "display_name": "Gemma 4 31B",
+      "description": "Google Gemma 4 instruction-tuned artifact.",
+      "source_url": "https://ollama.com/library/gemma4:31b-it-q4_K_M",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "mistral:7b-instruct": {
+      "family": "mistral",
+      "provenance": "catalog_alias",
+      "display_name": "Mistral 7B Instruct",
+      "description": "Instruction-tuned model from Mistral AI.",
+      "source_url": "https://ollama.com/library/mistral:7b-instruct",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "devstral-small-2:24b-instruct-2512-q4_K_M": {
+      "family": "mistral",
+      "provenance": "catalog_alias",
+      "display_name": "Devstral Small 2 24B",
+      "description": "Mistral AI’s code and tool-use model.",
+      "source_url": "https://ollama.com/library/devstral-small-2:24b-instruct-2512-q4_K_M",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "llama3.2:3b-instruct-q4_K_M": {
+      "family": "llama",
+      "provenance": "catalog_alias",
+      "display_name": "Llama 3.2 3B Instruct",
+      "description": "Meta Llama 3.2 instruction-tuned artifact.",
+      "source_url": "https://ollama.com/library/llama3.2:3b-instruct-q4_K_M",
+      "metadata_reviewed_on": "2026-10-21",
+      "icon_fallback_reason": "Meta publisher identity is established; reusable Meta artwork permission was not established. No unrelated provider mark is substituted."
+    },
+    "qwen3827b:latest": {
+      "family": "qwen",
+      "provenance": "observed_artifact_alias",
+      "display_name": "Qwen 3.8 27B",
+      "publisher": "Qwen Team",
+      "artifact_alias_of": "qwen3.8:27b-q4_K_M",
+      "source_url": "https://ollama.com/library/qwen3.8",
+      "metadata_reviewed_on": "2026-10-21",
+      "lineage_evidence": {
+        "method": "identical_endpoint_artifact_digest",
+        "connection_id": "legacy-192-168-169-45-faebda0a",
+        "sha256_digest": "25b843619e944cd0ae6069f94ff4e5e26a16e109ccbc0a66a0f05979ed70098e",
+        "observed_at": "2026-10-21T20:11:36.444828+00:00"
+      },
+      "conversion_note": "Exact local alias observed with the same endpoint artifact digest as qwen3.8:27b-q4_K_M. Identity metadata does not verify the weights on another endpoint.",
+      "description": "Qwen language-model family. Artifact metadata does not qualify endpoint behavior.",
+      "icon_fallback_reason": "Qwen family identity is established; official marks remain reserved and separate reusable artwork permission was not established."
+    },
+    "ornith35b:latest": {
+      "family": "ornith",
+      "provenance": "observed_artifact_alias",
+      "display_name": "Ornith 1.5 35B A3B",
+      "publisher": "Ornith AI",
+      "artifact_alias_of": "hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M",
+      "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+      "metadata_reviewed_on": "2026-10-21",
+      "lineage_evidence": {
+        "method": "identical_endpoint_artifact_digest",
+        "connection_id": "legacy-192-168-169-45-faebda0a",
+        "sha256_digest": "e418857d056538b10aaffb08e62148e1841fed50ed8c0ba44b6d2de0036e332e",
+        "observed_at": "2026-10-21T20:11:36.444828+00:00"
+      },
+      "conversion_note": "Exact local alias observed with the same endpoint artifact digest as hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M. Identity metadata does not verify the weights on another endpoint.",
+      "description": "Ornith AI language-model family. Exact endpoint artifact and quantization remain separate."
+    },
+    "nemotron-3-nano:4b": {
+      "family": "nemotron",
+      "display_name": "Nemotron 3 Nano 4B",
+      "publisher": "NVIDIA",
+      "description": "NVIDIA language models with task-specific instruction and reasoning variants.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/nemotron-3-nano:4b",
+      "metadata_reviewed_on": "2026-10-21",
+      "icon_fallback_reason": "NVIDIA model lineage is established; a separate applicable grant for reusable NVIDIA artwork was not established."
+    },
+    "nemotron-mini:4b-instruct-q4_K_M": {
+      "family": "nemotron",
+      "display_name": "Nemotron Mini 4B",
+      "publisher": "NVIDIA",
+      "description": "NVIDIA language models with task-specific instruction and reasoning variants.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/nemotron-mini:4b-instruct-q4_K_M",
+      "metadata_reviewed_on": "2026-10-21",
+      "icon_fallback_reason": "NVIDIA model lineage is established; a separate applicable grant for reusable NVIDIA artwork was not established."
+    },
+    "lfm2.5-thinking:1.2b-q4_K_M": {
+      "family": "liquid",
+      "display_name": "LFM 2.5 Thinking 1.2B",
+      "publisher": "Liquid AI",
+      "description": "Liquid AI models designed for efficient local deployment.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/lfm2.5-thinking:1.2b-q4_K_M",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "phi4-mini-reasoning:3.8b-q4_K_M": {
+      "family": "phi",
+      "display_name": "Phi 4 Mini Reasoning 3.8B",
+      "publisher": "Microsoft",
+      "description": "Microsoft small language-model family with instruction and reasoning variants.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/phi4-mini-reasoning:3.8b-q4_K_M",
+      "metadata_reviewed_on": "2026-10-21",
+      "icon_fallback_reason": "Microsoft Phi lineage is established; model-weight terms do not establish permission to reuse Microsoft artwork."
+    },
+    "phi4-mini:3.8b-q4_K_M": {
+      "family": "phi",
+      "display_name": "Phi 4 Mini 3.8B",
+      "publisher": "Microsoft",
+      "description": "Microsoft small language-model family with instruction and reasoning variants.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/phi4-mini:3.8b-q4_K_M",
+      "metadata_reviewed_on": "2026-10-21",
+      "icon_fallback_reason": "Microsoft Phi lineage is established; model-weight terms do not establish permission to reuse Microsoft artwork."
+    },
+    "qwen3.8:27b-q4_K_M": {
+      "family": "qwen",
+      "display_name": "Qwen 3.8 27B",
+      "publisher": "Qwen Team",
+      "description": "Qwen language-model family. Artifact metadata does not qualify endpoint behavior.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/qwen3.8:27b-q4_K_M",
+      "metadata_reviewed_on": "2026-10-21",
+      "icon_fallback_reason": "Qwen family identity is established; official marks remain reserved and separate reusable artwork permission was not established."
+    },
+    "qwen3.6:27b-q4_K_M": {
+      "family": "qwen",
+      "display_name": "Qwen 3.6 27B",
+      "publisher": "Qwen Team",
+      "description": "Qwen language-model family. Artifact metadata does not qualify endpoint behavior.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/qwen3.6:27b-q4_K_M",
+      "metadata_reviewed_on": "2026-10-21",
+      "icon_fallback_reason": "Qwen family identity is established; official marks remain reserved and separate reusable artwork permission was not established."
+    },
+    "starcoder2:15b-q2_K": {
+      "family": "starcoder",
+      "display_name": "StarCoder 2 15B",
+      "publisher": "BigCode",
+      "description": "Code language models from the BigCode project.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/starcoder2:15b-q2_K",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "laguna-xs-2.1:Q4_K_M": {
+      "family": "laguna",
+      "display_name": "Laguna XS 2.1",
+      "publisher": "Poolside",
+      "description": "Poolside language models for developer and agentic coding tasks.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/laguna-xs-2.1:Q4_K_M",
+      "metadata_reviewed_on": "2026-10-21",
+      "icon_fallback_reason": "Poolside publisher identity is established; the reviewed brand conditions do not clearly authorize this independent local-model presentation."
+    },
+    "north-mini-code-1.0:Q4_K_M": {
+      "family": "north",
+      "display_name": "North Mini Code 1.0",
+      "publisher": "Cohere Labs",
+      "description": "Cohere Labs developer-focused North model family.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/north-mini-code-1.0:Q4_K_M",
+      "metadata_reviewed_on": "2026-10-21",
+      "icon_fallback_reason": "Cohere Labs publisher identity is established; a separate applicable grant for reusable brand artwork was not established."
+    },
+    "neural-chat:7b": {
+      "family": "neural_chat",
+      "display_name": "Neural Chat 7B",
+      "publisher": "Intel",
+      "description": "Intel instruction-tuned language model derived from Mistral.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/neural-chat:7b",
+      "metadata_reviewed_on": "2026-10-21",
+      "icon_fallback_reason": "Intel publisher and Mistral-derived lineage are established; a separate applicable grant for reusable Intel artwork was not established.",
+      "base_models": [
+        "mistralai/Mistral-7B-v0.1"
+      ],
+      "derivation_kind": "fine-tune"
+    },
+    "nomic-embed-text:latest": {
+      "family": "nomic",
+      "display_name": "Nomic Embed Text",
+      "publisher": "Nomic AI",
+      "description": "Nomic text embedding models. Embedding metadata is not a chat-role recommendation.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/nomic-embed-text:latest",
+      "metadata_reviewed_on": "2026-10-21",
+      "pipeline_tag": "sentence-similarity"
+    },
+    "deepseek-coder-v2:lite": {
+      "family": "deepseek",
+      "display_name": "DeepSeek Coder V2 Lite",
+      "publisher": "DeepSeek",
+      "description": "DeepSeek language-model family with task-specific coding variants.",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/deepseek-coder-v2:lite",
+      "metadata_reviewed_on": "2026-10-21"
+    },
+    "Qwen/Qwen3-8B": {
+      "family": "qwen",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/Qwen/Qwen3-8B",
+        "retrieved_on": "2026-10-22",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "declared_base_models": [
+          "Qwen/Qwen3-8B-Base"
+        ]
+      }
+    },
+    "hf.co/Qwen/Qwen3-8B": {
+      "family": "qwen",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/Qwen/Qwen3-8B",
+        "retrieved_on": "2026-10-22",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "declared_base_models": [
+          "Qwen/Qwen3-8B-Base"
+        ]
+      }
+    },
+    "meta-llama/Llama-3.1-8B-Instruct": {
+      "family": "llama",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+        "declared_base_models": "meta-llama/Meta-Llama-3.1-8B"
+      }
+    },
+    "hf.co/meta-llama/Llama-3.1-8B-Instruct": {
+      "family": "llama",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+        "declared_base_models": "meta-llama/Meta-Llama-3.1-8B"
+      }
+    },
+    "microsoft/Phi-4-mini-instruct": {
+      "family": "phi",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/microsoft/Phi-4-mini-instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/microsoft/Phi-4-mini-instruct": {
+      "family": "phi",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/microsoft/Phi-4-mini-instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+        "declared_base_models": []
+      }
+    },
+    "mistralai/Mixtral-8x7B-Instruct-v0.1": {
+      "family": "mixtral",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1",
+        "retrieved_on": "2026-10-22",
+        "revision": "eba92302a2861cdc0098cc54bc9f17cb2c47eb61",
+        "declared_base_models": "mistralai/Mixtral-8x7B-v0.1"
+      }
+    },
+    "hf.co/mistralai/Mixtral-8x7B-Instruct-v0.1": {
+      "family": "mixtral",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1",
+        "retrieved_on": "2026-10-22",
+        "revision": "eba92302a2861cdc0098cc54bc9f17cb2c47eb61",
+        "declared_base_models": "mistralai/Mixtral-8x7B-v0.1"
+      }
+    },
+    "mistralai/Devstral-Small-2507": {
+      "family": "devstral",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/mistralai/Devstral-Small-2507",
+        "retrieved_on": "2026-10-22",
+        "revision": "bd165ab26cebbcc2eea2c4ecbfc07f3ac42b3c39",
+        "declared_base_models": [
+          "mistralai/Mistral-Small-3.1-24B-Instruct-2503"
+        ]
+      }
+    },
+    "hf.co/mistralai/Devstral-Small-2507": {
+      "family": "devstral",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/mistralai/Devstral-Small-2507",
+        "retrieved_on": "2026-10-22",
+        "revision": "bd165ab26cebbcc2eea2c4ecbfc07f3ac42b3c39",
+        "declared_base_models": [
+          "mistralai/Mistral-Small-3.1-24B-Instruct-2503"
+        ]
+      }
+    },
+    "mistralai/Codestral-22B-v0.1": {
+      "family": "codestral",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/mistralai/Codestral-22B-v0.1",
+        "retrieved_on": "2026-10-22",
+        "revision": "28b1c1a51dabe9d86ca8c41420ada1984632498f",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/mistralai/Codestral-22B-v0.1": {
+      "family": "codestral",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/mistralai/Codestral-22B-v0.1",
+        "retrieved_on": "2026-10-22",
+        "revision": "28b1c1a51dabe9d86ca8c41420ada1984632498f",
+        "declared_base_models": []
+      }
+    },
+    "CohereForAI/c4ai-command-r-v01": {
+      "family": "command",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/CohereForAI/c4ai-command-r-v01",
+        "retrieved_on": "2026-10-22",
+        "revision": "760ddb6c203d87ebdbe3c9785b49570e1bf95585",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/CohereForAI/c4ai-command-r-v01": {
+      "family": "command",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/CohereForAI/c4ai-command-r-v01",
+        "retrieved_on": "2026-10-22",
+        "revision": "760ddb6c203d87ebdbe3c9785b49570e1bf95585",
+        "declared_base_models": []
+      }
+    },
+    "allenai/OLMo-2-1124-7B-Instruct": {
+      "family": "olmo",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "470b1fba1ae01581f270116362ee4aa1b97f4c84",
+        "declared_base_models": [
+          "allenai/OLMo-2-1124-7B-DPO"
+        ]
+      }
+    },
+    "hf.co/allenai/OLMo-2-1124-7B-Instruct": {
+      "family": "olmo",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "470b1fba1ae01581f270116362ee4aa1b97f4c84",
+        "declared_base_models": [
+          "allenai/OLMo-2-1124-7B-DPO"
+        ]
+      }
+    },
+    "01-ai/Yi-1.5-9B-Chat": {
+      "family": "yi",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/01-ai/Yi-1.5-9B-Chat",
+        "retrieved_on": "2026-10-22",
+        "revision": "1a0fc698cf883c4f5c325f026ca79f0ebd9955a5",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/01-ai/Yi-1.5-9B-Chat": {
+      "family": "yi",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/01-ai/Yi-1.5-9B-Chat",
+        "retrieved_on": "2026-10-22",
+        "revision": "1a0fc698cf883c4f5c325f026ca79f0ebd9955a5",
+        "declared_base_models": []
+      }
+    },
+    "Snowflake/snowflake-arctic-instruct": {
+      "family": "arctic",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/Snowflake/snowflake-arctic-instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "be318cae5aba5291208f27d30991a5150500887d",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/Snowflake/snowflake-arctic-instruct": {
+      "family": "arctic",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/Snowflake/snowflake-arctic-instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "be318cae5aba5291208f27d30991a5150500887d",
+        "declared_base_models": []
+      }
+    },
+    "ai21labs/AI21-Jamba-1.5-Mini": {
+      "family": "jamba",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/ai21labs/AI21-Jamba-1.5-Mini",
+        "retrieved_on": "2026-10-22",
+        "revision": "5a844bbacf32cf46d9561d11622833340aa426b9",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/ai21labs/AI21-Jamba-1.5-Mini": {
+      "family": "jamba",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/ai21labs/AI21-Jamba-1.5-Mini",
+        "retrieved_on": "2026-10-22",
+        "revision": "5a844bbacf32cf46d9561d11622833340aa426b9",
+        "declared_base_models": []
+      }
+    },
+    "zai-org/GLM-4.5": {
+      "family": "glm",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/zai-org/GLM-4.5",
+        "retrieved_on": "2026-10-22",
+        "revision": "cbb2c7cfb52fa128a9660cb1a7a78e017899e115",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/zai-org/GLM-4.5": {
+      "family": "glm",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/zai-org/GLM-4.5",
+        "retrieved_on": "2026-10-22",
+        "revision": "cbb2c7cfb52fa128a9660cb1a7a78e017899e115",
+        "declared_base_models": []
+      }
+    },
+    "MiniMaxAI/MiniMax-M2": {
+      "family": "minimax",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/MiniMaxAI/MiniMax-M2",
+        "retrieved_on": "2026-10-22",
+        "revision": "757303d492a50514c312788b5247a4f696a4c6a3",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/MiniMaxAI/MiniMax-M2": {
+      "family": "minimax",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/MiniMaxAI/MiniMax-M2",
+        "retrieved_on": "2026-10-22",
+        "revision": "757303d492a50514c312788b5247a4f696a4c6a3",
+        "declared_base_models": []
+      }
+    },
+    "Zyphra/Zamba2-2.7B-instruct": {
+      "family": "zamba",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/Zyphra/Zamba2-2.7B-instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "699f349b3636e892b0a138e929f9d51c8684cb6f",
+        "declared_base_models": [
+          "Zyphra/Zamba2-2.7B"
+        ]
+      }
+    },
+    "hf.co/Zyphra/Zamba2-2.7B-instruct": {
+      "family": "zamba",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/Zyphra/Zamba2-2.7B-instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "699f349b3636e892b0a138e929f9d51c8684cb6f",
+        "declared_base_models": [
+          "Zyphra/Zamba2-2.7B"
+        ]
+      }
+    },
+    "ibm-granite/granite-4.0-h-small": {
+      "family": "granite",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/ibm-granite/granite-4.0-h-small",
+        "retrieved_on": "2026-10-22",
+        "revision": "b8c0982bab7fde4eb48110f5a069527c008fab39",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/ibm-granite/granite-4.0-h-small": {
+      "family": "granite",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/ibm-granite/granite-4.0-h-small",
+        "retrieved_on": "2026-10-22",
+        "revision": "b8c0982bab7fde4eb48110f5a069527c008fab39",
+        "declared_base_models": []
+      }
+    },
+    "google/gemma-3-4b-it": {
+      "family": "gemma",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/google/gemma-3-4b-it",
+        "retrieved_on": "2026-10-22",
+        "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+        "declared_base_models": "google/gemma-3-4b-pt"
+      }
+    },
+    "hf.co/google/gemma-3-4b-it": {
+      "family": "gemma",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/google/gemma-3-4b-it",
+        "retrieved_on": "2026-10-22",
+        "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+        "declared_base_models": "google/gemma-3-4b-pt"
+      }
+    },
+    "deepseek-ai/DeepSeek-R1": {
+      "family": "deepseek",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1",
+        "retrieved_on": "2026-10-22",
+        "revision": "56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/deepseek-ai/DeepSeek-R1": {
+      "family": "deepseek",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1",
+        "retrieved_on": "2026-10-22",
+        "revision": "56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
+        "declared_base_models": []
+      }
+    },
+    "openai/gpt-oss-20b": {
+      "family": "gpt_oss",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/openai/gpt-oss-20b",
+        "retrieved_on": "2026-10-22",
+        "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/openai/gpt-oss-20b": {
+      "family": "gpt_oss",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/openai/gpt-oss-20b",
+        "retrieved_on": "2026-10-22",
+        "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+        "declared_base_models": []
+      }
+    },
+    "fdtn-ai/Foundation-Sec-8B": {
+      "family": "foundation_sec",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/fdtn-ai/Foundation-Sec-8B",
+        "retrieved_on": "2026-10-22",
+        "revision": "9e6bb1f70b402e55bbf68cfd7abf88458daf09b3",
+        "declared_base_models": [
+          "meta-llama/Llama-3.1-8B"
+        ]
+      }
+    },
+    "hf.co/fdtn-ai/Foundation-Sec-8B": {
+      "family": "foundation_sec",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/fdtn-ai/Foundation-Sec-8B",
+        "retrieved_on": "2026-10-22",
+        "revision": "9e6bb1f70b402e55bbf68cfd7abf88458daf09b3",
+        "declared_base_models": [
+          "meta-llama/Llama-3.1-8B"
+        ]
+      }
+    },
+    "tiiuae/falcon-7b-instruct": {
+      "family": "falcon",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/tiiuae/falcon-7b-instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "8782b5c5d8c9290412416618f36a133653e85285",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/tiiuae/falcon-7b-instruct": {
+      "family": "falcon",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/tiiuae/falcon-7b-instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "8782b5c5d8c9290412416618f36a133653e85285",
+        "declared_base_models": []
+      }
+    },
+    "LiquidAI/LFM2-1.2B": {
+      "family": "liquid",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/LiquidAI/LFM2-1.2B",
+        "retrieved_on": "2026-10-22",
+        "revision": "40f3da0d0164913923aee9462c23077868b816a3",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/LiquidAI/LFM2-1.2B": {
+      "family": "liquid",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/LiquidAI/LFM2-1.2B",
+        "retrieved_on": "2026-10-22",
+        "revision": "40f3da0d0164913923aee9462c23077868b816a3",
+        "declared_base_models": []
+      }
+    },
+    "HuggingFaceTB/SmolLM2-1.7B-Instruct": {
+      "family": "smollm",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "31b70e2e869a7173562077fd711b654946d38674",
+        "declared_base_models": [
+          "HuggingFaceTB/SmolLM2-1.7B"
+        ]
+      }
+    },
+    "hf.co/HuggingFaceTB/SmolLM2-1.7B-Instruct": {
+      "family": "smollm",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "31b70e2e869a7173562077fd711b654946d38674",
+        "declared_base_models": [
+          "HuggingFaceTB/SmolLM2-1.7B"
+        ]
+      }
+    },
+    "bigcode/starcoder2-7b": {
+      "family": "starcoder",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/bigcode/starcoder2-7b",
+        "retrieved_on": "2026-10-22",
+        "revision": "bb9afde76d7945da5745592525db122d4d729eb1",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/bigcode/starcoder2-7b": {
+      "family": "starcoder",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/bigcode/starcoder2-7b",
+        "retrieved_on": "2026-10-22",
+        "revision": "bb9afde76d7945da5745592525db122d4d729eb1",
+        "declared_base_models": []
+      }
+    },
+    "ornith-ai/Ornith-1.5-9B": {
+      "family": "ornith",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B",
+        "retrieved_on": "2026-10-22",
+        "revision": "489cb97981b8654bcfcf30ce1f94ed1b62e07b53",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/ornith-ai/Ornith-1.5-9B": {
+      "family": "ornith",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B",
+        "retrieved_on": "2026-10-22",
+        "revision": "489cb97981b8654bcfcf30ce1f94ed1b62e07b53",
+        "declared_base_models": []
+      }
+    },
+    "MiniMaxAI/MiniMax-M1-80k": {
+      "family": "minimax",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/MiniMaxAI/MiniMax-M1-80k",
+        "retrieved_on": "2026-10-22",
+        "revision": "8d1494b1a260e22040d5b9b2eb332eb44500b34d"
+      }
+    },
+    "hf.co/MiniMaxAI/MiniMax-M1-80k": {
+      "family": "minimax",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/MiniMaxAI/MiniMax-M1-80k",
+        "retrieved_on": "2026-10-22",
+        "revision": "8d1494b1a260e22040d5b9b2eb332eb44500b34d"
+      }
+    },
+    "microsoft/Phi-3-mini-4k-instruct": {
+      "family": "phi",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/microsoft/Phi-3-mini-4k-instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "f39ac1d28e925b323eae81227eaba4464caced4e"
+      }
+    },
+    "hf.co/microsoft/Phi-3-mini-4k-instruct": {
+      "family": "phi",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/microsoft/Phi-3-mini-4k-instruct",
+        "retrieved_on": "2026-10-22",
+        "revision": "f39ac1d28e925b323eae81227eaba4464caced4e"
+      }
+    },
+    "microsoft/phi-4": {
+      "family": "phi",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/microsoft/phi-4",
+        "retrieved_on": "2026-10-22",
+        "revision": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25"
+      }
+    },
+    "hf.co/microsoft/phi-4": {
+      "family": "phi",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/microsoft/phi-4",
+        "retrieved_on": "2026-10-22",
+        "revision": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25"
+      }
+    },
+    "CohereLabs/c4ai-command-r-v01": {
+      "family": "command",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/CohereLabs/c4ai-command-r-v01",
+        "retrieved_on": "2026-10-22",
+        "revision": "760ddb6c203d87ebdbe3c9785b49570e1bf95585"
+      }
+    },
+    "hf.co/CohereLabs/c4ai-command-r-v01": {
+      "family": "command",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/CohereLabs/c4ai-command-r-v01",
+        "retrieved_on": "2026-10-22",
+        "revision": "760ddb6c203d87ebdbe3c9785b49570e1bf95585"
+      }
+    },
+    "databricks/dbrx-base": {
+      "family": "dbrx",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://www.databricks.com/blog/introducing-dbrx-new-state-art-open-llm",
+        "retrieved_on": "2026-10-22",
+        "method": "publisher_announcement_links_exact_repositories",
+        "api_status": "401; no authenticated access attempted"
+      }
+    },
+    "hf.co/databricks/dbrx-base": {
+      "family": "dbrx",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://www.databricks.com/blog/introducing-dbrx-new-state-art-open-llm",
+        "retrieved_on": "2026-10-22",
+        "method": "publisher_announcement_links_exact_repositories",
+        "api_status": "401; no authenticated access attempted"
+      }
+    },
+    "databricks/dbrx-instruct": {
+      "family": "dbrx",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://www.databricks.com/blog/introducing-dbrx-new-state-art-open-llm",
+        "retrieved_on": "2026-10-22",
+        "method": "publisher_announcement_links_exact_repositories",
+        "api_status": "401; no authenticated access attempted"
+      }
+    },
+    "hf.co/databricks/dbrx-instruct": {
+      "family": "dbrx",
+      "provenance": "publisher_namespace",
+      "metadata_evidence": {
+        "source_url": "https://www.databricks.com/blog/introducing-dbrx-new-state-art-open-llm",
+        "retrieved_on": "2026-10-22",
+        "method": "publisher_announcement_links_exact_repositories",
+        "api_status": "401; no authenticated access attempted"
+      }
+    },
+    "ornith-ai/Ornith-1.5-9B-GGUF": {
+      "family": "ornith",
+      "provenance": "publisher_namespace",
+      "is_derived": false,
+      "base_models": [],
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF",
+        "retrieved_on": "2026-10-22",
+        "revision": "abdd624b12ebf020b767fff532ff44fe552b28c3",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/ornith-ai/Ornith-1.5-9B-GGUF": {
+      "family": "ornith",
+      "provenance": "publisher_namespace",
+      "is_derived": false,
+      "base_models": [],
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF",
+        "retrieved_on": "2026-10-22",
+        "revision": "abdd624b12ebf020b767fff532ff44fe552b28c3",
+        "declared_base_models": []
+      }
+    },
+    "ornith-ai/Ornith-1.5-35B-A3B-GGUF": {
+      "family": "ornith",
+      "provenance": "publisher_namespace",
+      "is_derived": false,
+      "base_models": [],
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+        "retrieved_on": "2026-10-22",
+        "revision": "12393612fd4f730ff5aadc23e9b8f9648aa49ceb",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF": {
+      "family": "ornith",
+      "provenance": "publisher_namespace",
+      "is_derived": false,
+      "base_models": [],
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+        "retrieved_on": "2026-10-22",
+        "revision": "12393612fd4f730ff5aadc23e9b8f9648aa49ceb",
+        "declared_base_models": []
+      }
+    },
+    "ornith-ai/Ornith-1.5-35B-A3B": {
+      "family": "ornith",
+      "provenance": "publisher_namespace",
+      "is_derived": false,
+      "base_models": [],
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B",
+        "retrieved_on": "2026-10-22",
+        "revision": "10fbf86fed7ecee4a061f8b499a618f46001cac1",
+        "declared_base_models": []
+      }
+    },
+    "hf.co/ornith-ai/Ornith-1.5-35B-A3B": {
+      "family": "ornith",
+      "provenance": "publisher_namespace",
+      "is_derived": false,
+      "base_models": [],
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B",
+        "retrieved_on": "2026-10-22",
+        "revision": "10fbf86fed7ecee4a061f8b499a618f46001cac1",
+        "declared_base_models": []
+      }
+    },
+    "claude-sonnet-4-6": {
+      "family": "claude",
+      "provenance": "documented_native_id",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "claude-opus-4-7": {
+      "family": "claude",
+      "provenance": "documented_native_id",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "claude-sonnet-4-5": {
+      "family": "claude",
+      "provenance": "documented_native_id",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "claude-sonnet-4-5-20250929": {
+      "family": "claude",
+      "provenance": "documented_native_id",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "claude-haiku-4-5": {
+      "family": "claude",
+      "provenance": "documented_native_id",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "claude-haiku-4-5-20251001": {
+      "family": "claude",
+      "provenance": "documented_native_id",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "grok-4.7": {
+      "family": "grok",
+      "provenance": "documented_native_id",
+      "source_url": "https://docs.x.ai/developers/models/grok-4.7",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "xai-org/grok-1": {
+      "family": "grok",
+      "provenance": "publisher_namespace",
+      "source_url": "https://github.com/xai-org/grok-1",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "hf.co/xai-org/grok-1": {
+      "family": "grok",
+      "provenance": "publisher_namespace",
+      "source_url": "https://github.com/xai-org/grok-1",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "gemini-2.5-pro": {
+      "family": "gemini",
+      "provenance": "documented_native_id",
+      "source_url": "https://ai.google.dev/gemini-api/docs/models",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "gemini-2.5-flash": {
+      "family": "gemini",
+      "provenance": "documented_native_id",
+      "source_url": "https://ai.google.dev/gemini-api/docs/models",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "gemini-3.8-flash": {
+      "family": "gemini",
+      "provenance": "documented_native_id",
+      "source_url": "https://ai.google.dev/gemini-api/docs/models",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "gemini-4-argon": {
+      "family": "gemini",
+      "provenance": "documented_native_id",
+      "source_url": "https://ai.google.dev/gemini-api/docs/models",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "MoonshotAI/Kimi-K2-Base": {
+      "family": "kimi",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/MoonshotAI/Kimi-K2-Base",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "hf.co/MoonshotAI/Kimi-K2-Base": {
+      "family": "kimi",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/MoonshotAI/Kimi-K2-Base",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "MoonshotAI/Kimi-K2-Instruct": {
+      "family": "kimi",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/MoonshotAI/Kimi-K2-Instruct",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "hf.co/MoonshotAI/Kimi-K2-Instruct": {
+      "family": "kimi",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/MoonshotAI/Kimi-K2-Instruct",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "MoonshotAI/Kimi-K2.5": {
+      "family": "kimi",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/MoonshotAI/Kimi-K2.5",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "hf.co/MoonshotAI/Kimi-K2.5": {
+      "family": "kimi",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/MoonshotAI/Kimi-K2.5",
+      "metadata_reviewed_on": "2026-10-22"
+    },
+    "legionspl:12b": {
+      "family": "legionspl",
+      "display_name": "LegionSPL 12B",
+      "provenance": "local_custom",
+      "source_url": "https://github.com/gosplunk/LegionSPL",
+      "metadata_reviewed_on": "2026-12-07",
+      "base_models": [
+        "google/gemma-4-12B"
+      ]
+    },
+    "legionspl:12b-distinct-60": {
+      "family": "legionspl",
+      "display_name": "Legionspl 12B",
+      "provenance": "local_custom",
+      "source_url": "https://github.com/gosplunk/LegionSPL",
+      "metadata_reviewed_on": "2026-12-07",
+      "base_models": [
+        "google/gemma-4-12B"
+      ]
+    },
+    "legionspl-ct24-01:ct24-job07-extract": {
+      "family": "legionspl",
+      "display_name": "Legionspl Ct 24 01 · ct24 job07 extract",
+      "provenance": "local_custom",
+      "source_url": "https://github.com/gosplunk/LegionSPL",
+      "metadata_reviewed_on": "2026-12-07",
+      "base_models": [
+        "google/gemma-4-12B"
+      ]
+    },
+    "legionspl-48h-20261120:c10-extract-2": {
+      "family": "legionspl",
+      "display_name": "Legionspl 48h 20261120 · c10 extract 2",
+      "provenance": "local_custom",
+      "source_url": "https://github.com/gosplunk/LegionSPL",
+      "metadata_reviewed_on": "2026-12-07",
+      "base_models": [
+        "google/gemma-4-12B"
+      ]
+    },
+    "legionspl-overnight-20261120:finalist-seed-step-0004": {
+      "family": "legionspl",
+      "display_name": "Legionspl Overnight 20261120 · finalist seed step 0004",
+      "provenance": "local_custom",
+      "source_url": "https://github.com/gosplunk/LegionSPL",
+      "metadata_reviewed_on": "2026-12-07",
+      "base_models": [
+        "google/gemma-4-12B"
+      ]
+    },
+    "legionspl-group-20261119:candidate-q8": {
+      "family": "legionspl",
+      "display_name": "Legionspl Group 20261119 · candidate q8",
+      "provenance": "local_custom",
+      "source_url": "https://github.com/gosplunk/LegionSPL",
+      "metadata_reviewed_on": "2026-12-07",
+      "base_models": [
+        "google/gemma-4-12B"
+      ]
+    },
+    "legionspl-exp-20261119:candidate-q8": {
+      "family": "legionspl",
+      "display_name": "Legionspl Exp 20261119 · candidate q8",
+      "provenance": "local_custom",
+      "source_url": "https://github.com/gosplunk/LegionSPL",
+      "metadata_reviewed_on": "2026-12-07",
+      "base_models": [
+        "google/gemma-4-12B"
+      ]
+    },
+    "legionspl-exp-20261119:stock-q8": {
+      "family": "gemma",
+      "display_name": "Legionspl Exp 20261119 · stock q8",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/gemma4",
+      "metadata_reviewed_on": "2026-12-07",
+      "base_models": [
+        "google/gemma-4-12B"
+      ],
+      "description": "Stock Gemma 4 12B benchmark control."
+    },
+    "legionspl-exp-20261119:stock-dev": {
+      "family": "gemma",
+      "display_name": "Legionspl Exp 20261119 · stock dev",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/gemma4",
+      "metadata_reviewed_on": "2026-12-07",
+      "base_models": [
+        "google/gemma-4-12B"
+      ],
+      "description": "Stock Gemma 4 12B benchmark control."
+    },
+    "inkling-2-mini:latest": {
+      "family": "inkling",
+      "display_name": "Inkling 2 Mini",
+      "provenance": "catalog_alias",
+      "source_url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+      "metadata_reviewed_on": "2026-12-07"
+    },
+    "laya:421m-typed-decisions-bf16": {
+      "family": "laya",
+      "display_name": "Laya 421M",
+      "provenance": "catalog_alias",
+      "source_url": "https://huggingface.co/convaiinnovations/laya-typed-decisions",
+      "metadata_reviewed_on": "2026-12-07",
+      "base_models": [
+        "answerdotai/ModernBERT-large"
+      ]
+    },
+    "muse-glimmer:30b": {
+      "family": "muse",
+      "display_name": "Muse Glimmer 30B",
+      "provenance": "catalog_alias",
+      "source_url": "https://huggingface.co/meta-models/Muse-Glimmer-30B-GGUF",
+      "metadata_reviewed_on": "2026-12-07"
+    },
+    "ornithspl:9b": {
+      "family": "ornith",
+      "display_name": "Ornithspl 9B",
+      "provenance": "local_custom",
+      "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B",
+      "metadata_reviewed_on": "2026-12-07",
+      "is_derived": true,
+      "base_models": [
+        "ornith-ai/Ornith-1.5-9B"
+      ],
+      "description": "Local SPL fine-tune of Ornith 1.5 9B."
+    },
+    "ornithspl:9b-ckpt126-q8_0": {
+      "family": "ornith",
+      "display_name": "Ornithspl 9B",
+      "provenance": "local_custom",
+      "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B",
+      "metadata_reviewed_on": "2026-12-07",
+      "is_derived": true,
+      "base_models": [
+        "ornith-ai/Ornith-1.5-9B"
+      ],
+      "description": "Local SPL fine-tune of Ornith 1.5 9B."
+    },
+    "nemotron-3.5-bolt:e4b-q8_0": {
+      "family": "nemotron",
+      "display_name": "Nemotron 3.5 Bolt · e4b q8 0",
+      "provenance": "catalog_alias",
+      "source_url": "https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b/modelcard",
+      "metadata_reviewed_on": "2026-12-07",
+      "is_derived": true,
+      "base_models": [
+        "google/gemma-4-E4B-it"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "pattern": "(?:hf\\.co/)?mistralai/Ministral-3-(?:3B|8B|14B)-(?:Base|Instruct|Reasoning)-2512",
+      "family": "ministral",
+      "provenance": "publisher_namespace"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?mistralai/(?:Mistral-7B-(?:v0\\.1|v0\\.2|v0\\.3)|Mistral-7B-Instruct-(?:v0\\.1|v0\\.2|v0\\.3))",
+      "family": "mistral",
+      "provenance": "publisher_namespace"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?ibm-granite/granite-(?:4\\.0-(?:micro|h-micro|tiny|h-tiny|small|h-small)|3\\.(?:1|2|3)-(?:1b|2b|3b|8b)-instruct)",
+      "family": "granite",
+      "provenance": "publisher_namespace"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?google/gemma-3-(?:270m|1b|4b|12b|27b)-(?:it|pt)",
+      "family": "gemma",
+      "provenance": "publisher_namespace"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?fdtn-ai/Foundation-Sec-8B(?:-Instruct|-Reasoning)?(?:-Q8_0-GGUF(?::(?:latest|Q8_0))?)?",
+      "family": "foundation_sec",
+      "provenance": "publisher_namespace"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?meta-llama/(?:Meta-Llama-3(?:\\.1)?-(?:8B|70B|405B)|Llama-3\\.1-(?:8B|70B|405B)|Llama-3\\.2-(?:1B|3B)|Llama-3\\.3-70B)(?:-Instruct)?",
+      "family": "llama",
+      "provenance": "publisher_namespace"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?Qwen/(?:Qwen2\\.5-(?:0\\.5B|1\\.5B|3B|7B|14B|32B|72B)(?:-Instruct)?|Qwen3-(?:0\\.6B|1\\.7B|4B|8B|14B|30B-A3B|32B|235B-A22B)(?:-Base)?)",
+      "family": "qwen",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/Qwen",
+      "reviewed_on": "2026-10-22"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?deepseek-ai/DeepSeek-(?:V2|V2-Lite|V3|R1)(?:-Base|-Chat)?",
+      "family": "deepseek",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/deepseek-ai",
+      "reviewed_on": "2026-10-22"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?openai/gpt-oss-(?:20b|120b)",
+      "family": "gpt_oss",
+      "provenance": "publisher_namespace",
+      "source_url": "https://github.com/openai/gpt-oss",
+      "reviewed_on": "2026-10-22"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?bigcode/(?:starcoder(?:base)?|starcoder2-(?:3b|7b|15b))",
+      "family": "starcoder",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/bigcode",
+      "reviewed_on": "2026-10-22"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?HuggingFaceTB/SmolLM2?-(?:135M|360M|1\\.7B)(?:-Instruct)?",
+      "family": "smollm",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/HuggingFaceTB",
+      "reviewed_on": "2026-10-22"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?mistralai/Mixtral-(?:8x7B|8x22B)(?:-Instruct)?-v0\\.1",
+      "family": "mixtral",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/mistralai",
+      "reviewed_on": "2026-10-22"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?mistralai/Codestral-22B-v0\\.1",
+      "family": "codestral",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/mistralai/Codestral-22B-v0.1",
+      "reviewed_on": "2026-10-22"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?01-ai/Yi-(?:1\\.5-)?(?:6B|9B|34B)(?:-Chat|-200K)?",
+      "family": "yi",
+      "provenance": "publisher_namespace",
+      "source_url": "https://github.com/01-ai/Yi",
+      "reviewed_on": "2026-10-22"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?allenai/OLMo-2-1124-(?:7B|13B)(?:-Instruct)?",
+      "family": "olmo",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/allenai",
+      "reviewed_on": "2026-10-22"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?zai-org/GLM-4\\.5(?:-Air)?",
+      "family": "glm",
+      "provenance": "publisher_namespace",
+      "source_url": "https://github.com/zai-org/GLM-4.5",
+      "reviewed_on": "2026-10-22"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?meta-models/(?:Muse-Glimmer-30B(?:-GGUF(?::(?:Q4_K_M|Q4_K_XL|Muse-Glimmer-30B-KQuant-17GB-Q4_K_M\\.gguf|Muse-Glimmer-30B-KQuant-Dynamic-Q4_K_XL\\.gguf))?)?|Muse-Spark-Open-816B-A42B(?:-NVFP4)?)",
+      "family": "muse",
+      "provenance": "publisher_namespace",
+      "publisher": "Meta",
+      "artifact_publisher": "meta-models",
+      "source_url": "https://huggingface.co/meta-models",
+      "publisher_evidence_url": "https://huggingface.co/meta-models",
+      "reviewed_on": "2026-10-22",
+      "metadata_evidence": {
+        "source_url": "https://huggingface.co/api/models/meta-models/Muse-Glimmer-30B-GGUF",
+        "reviewed_on": "2026-10-22",
+        "record_file": "assets/legion/models/identity-audit-evidence-20261022.json",
+        "selector_policy": "Only two publisher-listed primary GGUF artifact names and their exact quant selectors. Projector/drafter files are excluded."
+      }
+    },
+    {
+      "pattern": "(?:registry\\.ollama\\.ai/library/|library/)?gemma4:(?i:(?P<size>e2b|e4b|12b|26b|31b)(?:(?<=26b)-a4b)?(?:-(?:it|pt)(?:-qat)?)?)(?:-(?i:iq[1-4]_(?:xxs|xs|s|m|nl)|q[2-8](?:_[01](?:_[48]_[48])?|_k(?:_(?:s|m|l|xl))?)?|bf16|f(?:16|32)|mxfp[48]|nvfp4))?",
+      "family": "gemma",
+      "display_name": "Gemma 4",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/gemma4"
+    },
+    {
+      "pattern": "(?:registry\\.ollama\\.ai/library/|library/)?gemma4(?::latest)?",
+      "family": "gemma",
+      "display_name": "Gemma 4 E4B",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/gemma4"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?google/(?i:gemma-4-(?P<size>e2b|e4b|12b|26b|31b)(?:(?<=26b)-a4b)?(?:-(?:it|pt)(?:-qat)?)?)(?:(?:-(?i:iq[1-4]_(?:xxs|xs|s|m|nl)|q[2-8](?:_[01](?:_[48]_[48])?|_k(?:_(?:s|m|l|xl))?)?|bf16|f(?:16|32)|mxfp[48]|nvfp4))?-GGUF(?::(?:latest|(?i:iq[1-4]_(?:xxs|xs|s|m|nl)|q[2-8](?:_[01](?:_[48]_[48])?|_k(?:_(?:s|m|l|xl))?)?|bf16|f(?:16|32)|mxfp[48]|nvfp4)|(?i:gemma-4-(?P=size)(?:(?<=26b)-a4b)?(?:-(?:it|pt)(?:-qat)?)?)(?:[-.](?i:iq[1-4]_(?:xxs|xs|s|m|nl)|q[2-8](?:_[01](?:_[48]_[48])?|_k(?:_(?:s|m|l|xl))?)?|bf16|f(?:16|32)|mxfp[48]|nvfp4))?\\.gguf))?)?",
+      "family": "gemma",
+      "display_name": "Gemma 4",
+      "provenance": "publisher_namespace",
+      "source_url": "https://gemma.ai/deployment/ollama/"
+    },
+    {
+      "pattern": "(?:hf\\.co/)?unsloth/(?i:gemma-4-(?P<size>e2b|e4b|12b|26b|31b)(?:(?<=26b)-a4b)?(?:-(?:it|pt)(?:-qat)?)?)(?:-(?i:iq[1-4]_(?:xxs|xs|s|m|nl)|q[2-8](?:_[01](?:_[48]_[48])?|_k(?:_(?:s|m|l|xl))?)?|bf16|f(?:16|32)|mxfp[48]|nvfp4))?-GGUF(?::(?:latest|(?i:iq[1-4]_(?:xxs|xs|s|m|nl)|q[2-8](?:_[01](?:_[48]_[48])?|_k(?:_(?:s|m|l|xl))?)?|bf16|f(?:16|32)|mxfp[48]|nvfp4)|(?i:gemma-4-(?P=size)(?:(?<=26b)-a4b)?(?:-(?:it|pt)(?:-qat)?)?)(?:[-.](?i:iq[1-4]_(?:xxs|xs|s|m|nl)|q[2-8](?:_[01](?:_[48]_[48])?|_k(?:_(?:s|m|l|xl))?)?|bf16|f(?:16|32)|mxfp[48]|nvfp4))?\\.gguf))?",
+      "family": "gemma",
+      "display_name": "Gemma 4",
+      "provenance": "third_party_conversion",
+      "source_url": "https://huggingface.co/unsloth",
+      "converter": "unsloth"
+    },
+    {
+      "pattern": "(?:registry\\.ollama\\.ai/library/|library/)?granite4\\.2:(?P<size>3b|8b|30b)(?:-(?:instruct|thinking))?(?:-(?i:iq[1-4]_(?:xxs|xs|s|m|nl)|q[2-8](?:_[01](?:_[48]_[48])?|_k(?:_(?:s|m|l|xl))?)?|bf16|f(?:16|32)|mxfp[48]|nvfp4))?",
+      "family": "granite",
+      "display_name": "Granite 4.2",
+      "provenance": "catalog_alias",
+      "source_url": "https://ollama.com/library/granite4.2"
+    },
+    {
+      "pattern": "(?:registry\\.ollama\\.ai/library/|library/)?nemotron-3\\.5-bolt:e4b(?:-(?i:iq[1-4]_(?:xxs|xs|s|m|nl)|q[2-8](?:_[01](?:_[48]_[48])?|_k(?:_(?:s|m|l|xl))?)?|bf16|f(?:16|32)|mxfp[48]|nvfp4))?",
+      "family": "nemotron",
+      "display_name": "Nemotron 3.5 Bolt E4B",
+      "provenance": "catalog_alias",
+      "source_url": "https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b/modelcard",
+      "is_derived": true,
+      "base_models": [
+        "google/gemma-4-E4B-it"
+      ]
+    },
+    {
+      "pattern": "(?:hf\\.co/)?segolilylabs/Lily-Cybersecurity-7B-v0\\.2(?:-GGUF(?::(?:latest|(?i:iq[1-4]_(?:xxs|xs|s|m|nl)|q[2-8](?:_[01](?:_[48]_[48])?|_k(?:_(?:s|m|l|xl))?)?|bf16|f(?:16|32)|mxfp[48]|nvfp4)|Lily-Cybersecurity-7B-v0\\.2[-.](?i:iq[1-4]_(?:xxs|xs|s|m|nl)|q[2-8](?:_[01](?:_[48]_[48])?|_k(?:_(?:s|m|l|xl))?)?|bf16|f(?:16|32)|mxfp[48]|nvfp4)\\.gguf))?)?",
+      "family": "lily",
+      "display_name": "Lily Cybersecurity 7B V 0.2",
+      "provenance": "publisher_namespace",
+      "source_url": "https://huggingface.co/segolilylabs/Lily-Cybersecurity-7B-v0.2-GGUF"
+    }
+  ],
+  "publishers": {
+    "mistral_ai": {
+      "display_name": "Mistral AI",
+      "source_url": "https://mistral.ai",
+      "artwork_candidates": [
+        "model.mistral"
+      ]
+    },
+    "ibm": {
+      "display_name": "IBM",
+      "source_url": "https://www.ibm.com/granite",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://www.ibm.com/legal/copyright-trademark",
+      "icon_fallback_reason": "IBM corporate logo use requires express written permission; separately reviewed Granite-family project artwork is not the IBM company logo.",
+      "artwork_review_status": "explicit_restriction",
+      "reviewed_on": "2026-10-22"
+    },
+    "google_deepmind": {
+      "display_name": "Google DeepMind",
+      "source_url": "https://deepmind.google/models/gemma/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://deepmind.google/models/gemma/",
+      "icon_fallback_reason": "No separately reviewed reusable Google DeepMind publisher mark. Reviewed family/project artwork, where available, is not substituted for the publisher identity.",
+      "artwork_review_status": "permission_unestablished",
+      "reviewed_on": "2026-10-22",
+      "parent_company_id": "google",
+      "parent_evidence": {
+        "source_url": "https://deepmind.google/about/",
+        "reviewed_on": "2026-10-22",
+        "relationship": "Google DeepMind combines Google Brain and DeepMind as a Google team."
+      }
+    },
+    "google": {
+      "display_name": "Google",
+      "source_url": "https://about.google/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://about.google/brand-resource-center/",
+      "icon_fallback_reason": "No reviewed Google parent-company logo grant for this reusable collection; the separate Gemma project icon is not a Google corporate logo.",
+      "artwork_review_status": "permission_unestablished",
+      "reviewed_on": "2026-10-22"
+    },
+    "cisco_foundation_ai": {
+      "display_name": "Cisco Foundation AI",
+      "source_url": "https://huggingface.co/fdtn-ai",
+      "artwork_candidates": [
+        "model.foundation_sec"
+      ],
+      "parent_company_id": "cisco"
+    },
+    "cisco": {
+      "display_name": "Cisco",
+      "source_url": "https://www.cisco.com/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://www.cisco.com/c/en/us/about/brand-center.html",
+      "icon_fallback_reason": "No reviewed Cisco corporate mark grant for this collection; Foundation AI project artwork is not substituted for Cisco parent-company branding.",
+      "artwork_review_status": "permission_unestablished",
+      "reviewed_on": "2026-10-22"
+    },
+    "meta": {
+      "display_name": "Meta",
+      "source_url": "https://ai.meta.com/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://opensource.fb.com/legal/trademark/",
+      "icon_fallback_reason": "Meta graphical marks require written permission outside specified uses; no Llama-family artwork grant established.",
+      "artwork_review_status": "explicit_restriction",
+      "reviewed_on": "2026-10-22",
+      "custom_artwork_candidates": [
+        "model.custom_llama"
+      ]
+    },
+    "ornith_ai": {
+      "display_name": "Ornith AI",
+      "source_url": "https://github.com/ornith-ai/Ornith-1",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://github.com/ornith-ai/Ornith-1",
+      "icon_fallback_reason": "No separately reviewed reusable Ornith AI publisher mark. Reviewed family/project artwork, where available, is not substituted for the publisher identity.",
+      "artwork_review_status": "permission_unestablished",
+      "reviewed_on": "2026-10-22"
+    },
+    "zyphra": {
+      "display_name": "Zyphra",
+      "source_url": "https://www.zyphra.com/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://www.zyphra.com/legal/terms-of-use",
+      "icon_fallback_reason": "Zyphra website graphical reuse is restricted to evaluation or separate permission; no independent reusable Zamba logo grant established.",
+      "artwork_review_status": "explicit_restriction",
+      "reviewed_on": "2026-10-22"
+    },
+    "nvidia": {
+      "display_name": "NVIDIA",
+      "source_url": "https://www.nvidia.com/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/",
+      "icon_fallback_reason": "NVIDIA logo use requires written authorization; no independent Nemotron-family graphic grant established.",
+      "artwork_review_status": "explicit_restriction",
+      "reviewed_on": "2026-10-22"
+    },
+    "tii": {
+      "display_name": "Technology Innovation Institute",
+      "source_url": "https://www.tii.ae/",
+      "artwork_candidates": [
+        "model.tii"
+      ]
+    },
+    "liquid_ai": {
+      "display_name": "Liquid AI",
+      "source_url": "https://www.liquid.ai/",
+      "artwork_candidates": [
+        "model.liquid"
+      ]
+    },
+    "hugging_face": {
+      "display_name": "Hugging Face",
+      "source_url": "https://huggingface.co/HuggingFaceTB",
+      "artwork_candidates": [
+        "model.huggingface"
+      ]
+    },
+    "microsoft": {
+      "display_name": "Microsoft",
+      "source_url": "https://www.microsoft.com/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "icon_fallback_reason": "Microsoft graphical marks require express authorization; no independently applicable Phi artwork permission established.",
+      "artwork_review_status": "explicit_restriction",
+      "reviewed_on": "2026-10-22"
+    },
+    "qwen": {
+      "display_name": "Qwen Team",
+      "source_url": "https://github.com/QwenLM/Qwen3",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://qwen.ai/termsservice",
+      "icon_fallback_reason": "Qwen hosted-service terms reserve graphical marks; older repository Apache declarations concern code. No separate reusable project-art grant established. Alibaba parent media assets allow accredited-media editorial use only; this application does not claim that permission.",
+      "artwork_review_status": "permission_unestablished",
+      "reviewed_on": "2026-10-22",
+      "parent_company_id": "alibaba",
+      "parent_evidence": {
+        "source_url": "https://github.com/QwenLM/Qwen3",
+        "reviewed_on": "2026-10-22",
+        "relationship": "Qwen team, Alibaba Cloud; Alibaba Group parent logo remains a separate identity."
+      }
+    },
+    "alibaba": {
+      "display_name": "Alibaba Group",
+      "source_url": "https://www.alibabagroup.com/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://home.alibabagroup.com/en-US/resource-logos",
+      "icon_fallback_reason": "Alibaba parent-company logos are offered for accredited-media editorial use; this generic application/catalog does not claim that eligibility. Other use requires permission.",
+      "artwork_review_status": "explicit_restriction",
+      "reviewed_on": "2026-10-22"
+    },
+    "bigcode": {
+      "display_name": "BigCode",
+      "source_url": "https://www.bigcode-project.org/",
+      "artwork_candidates": [
+        "model.bigcode"
+      ]
+    },
+    "openai": {
+      "display_name": "OpenAI",
+      "source_url": "https://openai.com/open-models/",
+      "artwork_candidates": [
+        "model.openai"
+      ],
+      "custom_artwork_candidates": [
+        "model.custom_openai"
+      ]
+    },
+    "poolside": {
+      "display_name": "Poolside",
+      "source_url": "https://poolside.ai/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://poolside.ai/legal/trademark-guidelines",
+      "icon_fallback_reason": "Poolside integration exceptions are conditional and do not establish this generic library graphical-use permission; plain-text naming is distinct.",
+      "artwork_review_status": "permission_unestablished",
+      "reviewed_on": "2026-10-22"
+    },
+    "cohere_labs": {
+      "display_name": "Cohere Labs",
+      "source_url": "https://cohere.com/research",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://cohere.com/terms-of-use",
+      "icon_fallback_reason": "Cohere graphical marks require written consent; no separate North artwork grant established.",
+      "artwork_review_status": "explicit_restriction",
+      "reviewed_on": "2026-10-22",
+      "parent_company_id": "cohere",
+      "custom_parent_artwork_candidates": [
+        "model.custom_command"
+      ],
+      "parent_evidence": {
+        "source_url": "https://labscommunity.cohere.com/",
+        "reviewed_on": "2026-10-22",
+        "relationship": "Cohere Labs is Cohere’s dedicated research lab."
+      }
+    },
+    "cohere": {
+      "display_name": "Cohere",
+      "source_url": "https://cohere.com/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://cohere.com/",
+      "icon_fallback_reason": "No separately reviewed reusable Cohere publisher mark. Reviewed family/project artwork, where available, is not substituted for the publisher identity.",
+      "artwork_review_status": "permission_unestablished",
+      "reviewed_on": "2026-10-22",
+      "custom_artwork_candidates": [
+        "model.custom_command"
+      ]
+    },
+    "intel": {
+      "display_name": "Intel",
+      "source_url": "https://www.intel.com/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://www.intel.com/content/www/us/en/support/articles/000015080/programs.html",
+      "icon_fallback_reason": "Intel third-party graphical marks require license/written permission; no separate NeuralChat artwork grant established.",
+      "artwork_review_status": "explicit_restriction",
+      "reviewed_on": "2026-10-22"
+    },
+    "nomic": {
+      "display_name": "Nomic AI",
+      "source_url": "https://www.nomic.ai/",
+      "artwork_candidates": [
+        "model.nomic"
+      ]
+    },
+    "deepseek": {
+      "display_name": "DeepSeek",
+      "source_url": "https://www.deepseek.com/",
+      "artwork_candidates": [
+        "model.deepseek"
+      ]
+    },
+    "ai2": {
+      "display_name": "Ai2",
+      "source_url": "https://allenai.org/olmo",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://allenai.org/terms/2024-09-25",
+      "icon_fallback_reason": "Ai2 terms section 9 requires prior written approval for its marks; public brand toolkit does not independently grant this catalog use.",
+      "artwork_review_status": "explicit_restriction",
+      "reviewed_on": "2026-10-22"
+    },
+    "01_ai": {
+      "display_name": "01.AI",
+      "source_url": "https://github.com/01-ai/Yi",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://github.com/01-ai/Yi",
+      "icon_fallback_reason": "Official Yi documentation includes artwork, but its Apache declaration explicitly covers code/weights; a separate reusable logo grant was not established.",
+      "artwork_review_status": "permission_unestablished",
+      "reviewed_on": "2026-10-22"
+    },
+    "databricks": {
+      "display_name": "Databricks",
+      "source_url": "https://www.databricks.com/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://www.databricks.com/company/newsroom/press-kit",
+      "icon_fallback_reason": "Official press assets exist; permission for reusable application/catalog artwork was not established. Partner logo access is conditional, not a general grant.",
+      "artwork_review_status": "permission_unestablished",
+      "reviewed_on": "2026-10-22"
+    },
+    "snowflake": {
+      "display_name": "Snowflake",
+      "source_url": "https://www.snowflake.com/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://www.snowflake.com/brand-guidelines/",
+      "icon_fallback_reason": "Official Snowflake graphics exist; public brand specifications do not establish a general redistribution/application-artwork grant. Unrelated Snowflake framework art is not used.",
+      "artwork_review_status": "permission_unestablished",
+      "reviewed_on": "2026-10-22"
+    },
+    "ai21": {
+      "display_name": "AI21 Labs",
+      "source_url": "https://www.ai21.com/jamba/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://www.ai21.com/terms-of-service/",
+      "icon_fallback_reason": "AI21 website materials are limited to personal noncommercial use; no separate reusable Jamba logo grant established.",
+      "artwork_review_status": "explicit_restriction",
+      "reviewed_on": "2026-10-22"
+    },
+    "z_ai": {
+      "display_name": "Z.ai / Zhipu AI",
+      "source_url": "https://github.com/zai-org/GLM-4.5",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://github.com/zai-org/GLM-4.5/blob/main/resources/logo.svg",
+      "icon_fallback_reason": "Official GLM project documentation includes a Z.ai publisher logo; separate logo reuse guidance was not established. Model MIT terms alone are not treated as an artwork grant.",
+      "artwork_review_status": "permission_unestablished",
+      "reviewed_on": "2026-10-22"
+    },
+    "minimax": {
+      "display_name": "MiniMax",
+      "source_url": "https://www.minimax.cn/brand-vi",
+      "artwork_candidates": [
+        "model.minimax"
+      ]
+    },
+    "sentence_transformers": {
+      "display_name": "Sentence Transformers project",
+      "source_url": "https://github.com/UKPLab/sentence-transformers",
+      "artwork_candidates": [
+        "model.sentence_transformers"
+      ],
+      "reviewed_on": "2026-10-22"
+    },
+    "anthropic": {
+      "display_name": "Anthropic",
+      "source_url": "https://www.anthropic.com/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://www.anthropic.com/",
+      "artwork_review_status": "permission_unestablished",
+      "icon_fallback_reason": "No separately reviewed reusable publisher artwork. User-approved family reinterpretations are not official company logos.",
+      "reviewed_on": "2026-10-22"
+    },
+    "x_ai": {
+      "display_name": "xAI",
+      "source_url": "https://x.ai/company",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://x.ai/company",
+      "artwork_review_status": "permission_unestablished",
+      "icon_fallback_reason": "No separately reviewed reusable publisher artwork. User-approved family reinterpretations are not official company logos.",
+      "reviewed_on": "2026-10-22",
+      "parent_company_id": "spacex",
+      "parent_evidence": {
+        "source_url": "https://x.ai/news/xai-joins-spacex",
+        "reviewed_on": "2026-10-22",
+        "relationship": "Official February 2, 2026 announcement states SpaceX acquired xAI."
+      }
+    },
+    "moonshot_ai": {
+      "display_name": "Moonshot AI",
+      "source_url": "https://www.moonshot.ai/en",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://www.moonshot.ai/en",
+      "artwork_review_status": "permission_unestablished",
+      "icon_fallback_reason": "No separately reviewed reusable publisher artwork. User-approved family reinterpretations are not official company logos.",
+      "reviewed_on": "2026-10-22"
+    },
+    "spacex": {
+      "display_name": "SpaceX",
+      "source_url": "https://www.spacex.com/",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://www.spacex.com/",
+      "artwork_review_status": "permission_unestablished",
+      "icon_fallback_reason": "No separately reviewed reusable publisher artwork. User-approved family reinterpretations are not official company logos.",
+      "reviewed_on": "2026-10-22"
+    },
+    "legionspl": {
+      "display_name": "LegionSPL",
+      "source_url": "https://github.com/gosplunk/LegionSPL",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://github.com/gosplunk/LegionSPL",
+      "icon_fallback_reason": "The bundled constellation orb identifies the LegionSPL model family.",
+      "reviewed_on": "2026-12-07"
+    },
+    "thinking_machines": {
+      "display_name": "Thinking Machines Lab",
+      "source_url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+      "icon_fallback_reason": "The local Inkling pictogram identifies the model family.",
+      "reviewed_on": "2026-12-07"
+    },
+    "convai_innovations": {
+      "display_name": "Convai Innovations",
+      "source_url": "https://huggingface.co/convaiinnovations/laya-typed-decisions",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://huggingface.co/convaiinnovations/laya-typed-decisions",
+      "icon_fallback_reason": "The bundled Laya mark identifies the model family.",
+      "reviewed_on": "2026-12-07"
+    },
+    "sego_lily_labs": {
+      "display_name": "Sego Lily Labs",
+      "source_url": "https://huggingface.co/segolilylabs/Lily-Cybersecurity-7B-v0.2-GGUF",
+      "artwork_candidates": [],
+      "artwork_review_url": "https://huggingface.co/segolilylabs/Lily-Cybersecurity-7B-v0.2-GGUF",
+      "icon_fallback_reason": "The local Lily pictogram identifies the model family.",
+      "reviewed_on": "2026-12-07"
+    }
+  },
+  "reviewed_on": "2026-10-22",
+  "policy": "Offline identity metadata only; catalog membership never establishes endpoint availability, installation, recommendation or assignment."
+}

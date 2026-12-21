@@ -1,0 +1,32 @@
+{
+  "schema_version": "ornith_probe_dependency_lock_v1",
+  "status": "DIRECT_PINS_FROZEN_PLATFORM_WHEELHOUSE_PENDING",
+  "target_platform": "linux_x86_64_cuda_12_8",
+  "python": "3.11.14",
+  "index_policy": {
+    "general": "https://pypi.org/simple",
+    "torch": "https://download.pytorch.org/whl/cu128",
+    "offline_install_required_after_wheelhouse_build": true,
+    "all_transitive_wheel_hashes_required_before_install": true
+  },
+  "direct_dependencies": {
+    "torch": "2.9.1",
+    "transformers": "5.8.1",
+    "accelerate": "1.12.0",
+    "tokenizers": "0.22.1",
+    "safetensors": "0.6.2"
+  },
+  "verified_wheel_hashes": {
+    "transformers-5.8.1-py3-none-any.whl": "5340fb95962162cdfdae5cc91d7f8fedd92ed75216c1154c5e1f590fcf56dd0e",
+    "accelerate-1.12.0-py3-none-any.whl": "3e2091cd341423207e2f084a6654b1efcd250dc326f2a37d6dde446e07cabb11"
+  },
+  "explicitly_excluded": [
+    "peft",
+    "trl",
+    "deepspeed",
+    "bitsandbytes",
+    "flash-attn"
+  ],
+  "installation_allowed": false,
+  "installation_unblock_rule": "Generate and verify a complete platform-specific hash lock on the explicit suitable training host."
+}

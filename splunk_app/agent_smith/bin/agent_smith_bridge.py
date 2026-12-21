@@ -2,7 +2,7 @@
 """
 Splunk custom REST bridge (stub).
 
-Forwards authenticated Splunk session context to the agtsmith sidecar.
+Forwards authenticated Splunk session context to the Legion sidecar.
 Expand with splunklib or cherrypy handlers as the app matures.
 """
 

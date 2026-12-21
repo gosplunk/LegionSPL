@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remote Windows Ollama SSE log streaming adapter for the SOC lab app."""
+"""OS-neutral remote inference-node SSE log streaming adapter."""
 
 from __future__ import annotations
 
@@ -53,11 +53,11 @@ def infer_level(text: str) -> str:
     lowered = (text or "").lower()
     if any(k in lowered for k in (" fatal", "fatal", "panic", "critical")):
         return "fatal"
-    if any(k in lowered for k in (" error", "[error]", "exception", "traceback")):
+    if lowered.startswith("error") or any(k in lowered for k in (" error", "[error]", "exception", "traceback")):
         return "error"
-    if any(k in lowered for k in (" warn", "warning", "[warn]")):
+    if lowered.startswith("warn") or any(k in lowered for k in (" warn", "warning", "[warn]")):
         return "warn"
-    if any(k in lowered for k in (" debug", "[debug]")):
+    if lowered.startswith("debug") or any(k in lowered for k in (" debug", "[debug]")):
         return "debug"
     return "info"
 
@@ -101,7 +101,7 @@ class StreamParams:
 
 
 class RemoteLogSource:
-    """Single remote SSE stream with local buffer and multi-subscriber fanout."""
+    """Single remote node-agent SSE stream with local buffer and fanout."""
 
     def __init__(
         self,
@@ -239,7 +239,7 @@ class RemoteLogSource:
                         body = ""
                     raise RuntimeError(f"remote_sse_http_{resp.status_code}:{body}")
 
-                self._emit_status("connected", detail="remote_windows_stream_connected")
+                self._emit_status("connected", detail="remote_agent_stream_connected")
 
                 current_event = "message"
                 data_lines: list[str] = []

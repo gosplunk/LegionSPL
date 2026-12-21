@@ -32,12 +32,46 @@ class SplStructureValidateTests(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(reason, "structure_ok")
 
-    def test_rejects_invented_sourcetype(self) -> None:
+    def test_accepts_read_only_tstats_generating_query(self) -> None:
+        query = "| tstats count where index=* NOT index=_* by index | sort - count"
+        ok, reason = validate_structure(query, intent="top_indexes", profile={})
+        self.assertTrue(ok)
+        self.assertEqual(reason, "structure_ok")
+
+    def test_http_delete_literal_is_not_a_destructive_command(self) -> None:
+        query = 'search index=web method="DELETE" | stats count'
+        ok, reason = validate_structure(query, intent="apache_access_top_ips")
+        self.assertTrue(ok, reason)
+        blocked, blocked_reason = validate_structure(
+            "search index=web | delete",
+            intent="custom_query",
+        )
+        self.assertFalse(blocked)
+        self.assertEqual(blocked_reason, "blocked_command")
+
+    def test_unverified_sourcetype_is_blocked_without_claiming_it_was_invented(self) -> None:
         profile = {"sourcetype_to_indexes": {"linux_secure": ["os"]}}
         query = 'search index=main sourcetype="totally_made_up" | stats count'
         ok, reason = validate_structure(query, profile=profile)
         self.assertFalse(ok)
-        self.assertTrue(reason.startswith("invented_sourcetype"))
+        self.assertEqual(reason, "unverified_sourcetype:candidate:totally_made_up")
+
+    def test_unverified_explicit_sourcetype_retains_original_request_provenance(self) -> None:
+        profile = {"sourcetype_to_indexes": {"linux_secure": ["os"]}}
+        query = 'search index=fixture sourcetype="Unseen:ExactCase" | stats count'
+        ok, reason = validate_structure(
+            query, profile=profile,
+            question='Count events in index=fixture sourcetype="Unseen:ExactCase".',
+        )
+        self.assertFalse(ok)
+        self.assertEqual(reason, "unverified_sourcetype:explicit_request:Unseen:ExactCase")
+        # A model replacement with different spelling is not the user literal.
+        changed_ok, changed_reason = validate_structure(
+            query.replace('Unseen:ExactCase', 'unseen:exactcase'), profile=profile,
+            question='Count events in index=fixture sourcetype="Unseen:ExactCase".',
+        )
+        self.assertFalse(changed_ok)
+        self.assertEqual(changed_reason, "unverified_sourcetype:candidate:unseen:exactcase")
 
     def test_accepts_sourcetype_at_parenthesized_clause_boundary(self) -> None:
         profile = {

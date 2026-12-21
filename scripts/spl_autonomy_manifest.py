@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from runtime_config import DEFAULT_MODEL_ASSIGNMENTS, MODEL_ASSIGNMENT_KEYS, MODEL_PULL_EXTRA_KEYS, parse_env_file
+from runtime_config import parse_env_file, resolve_effective_model_assignments
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ENV_PROFILE_PATH = PROJECT_ROOT / "artifacts" / "environment" / "environment_profile_latest.json"
@@ -45,11 +45,7 @@ def file_sha256(path: str | Path) -> str | None:
 
 def model_tags() -> dict[str, str]:
     _lines, env_values = parse_env_file()
-    tags: dict[str, str] = {}
-    for key in (*MODEL_ASSIGNMENT_KEYS, *MODEL_PULL_EXTRA_KEYS):
-        configured = str(env_values.get(key, "")).strip()
-        tags[key] = configured or str(DEFAULT_MODEL_ASSIGNMENTS.get(key, "")).strip()
-    return tags
+    return resolve_effective_model_assignments(env_values)
 
 
 def env_profile_hash(path: str | Path | None = None) -> str | None:

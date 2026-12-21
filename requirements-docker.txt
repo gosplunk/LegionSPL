@@ -1,4 +1,5 @@
 annotated-types==0.7.0
+aiosqlite==0.21.0
 anyio==4.12.1
 attrs==25.4.0
 certifi==2026.2.25
@@ -6,6 +7,7 @@ cffi==2.0.0
 charset-normalizer==3.4.5
 click==8.3.1
 cryptography==46.0.5
+faiss-cpu==1.12.0
 h11==0.16.0
 httpcore==1.0.9
 httpx==0.28.1
@@ -21,10 +23,12 @@ langchain-mcp-adapters==0.2.1
 langchain-ollama==1.0.1
 langgraph==1.0.10
 langgraph-checkpoint==4.0.1
+langgraph-checkpoint-sqlite==3.0.3
 langgraph-prebuilt==1.0.8
 langgraph-sdk==0.3.9
 langsmith==0.7.14
 mcp==1.26.0
+numpy==2.5.2
 ollama==0.6.1
 orjson==3.11.7
 ormsgpack==1.12.2
@@ -37,6 +41,7 @@ psycopg[binary]==3.2.12
 PyJWT==2.11.0
 python-dotenv==1.2.2
 python-multipart==0.0.22
+rank-bm25==0.2.2
 PyYAML==6.0.3
 referencing==0.37.0
 requests==2.32.5
@@ -44,6 +49,7 @@ requests-toolbelt==1.0.0
 rpds-py==0.30.0
 sse-starlette==3.3.2
 starlette==0.52.1
+sqlite-vec==0.1.6
 tenacity==9.1.4
 typing-inspection==0.4.2
 typing_extensions==4.15.0

@@ -1,5 +1,5 @@
-version: 1
-generator_version: "1.0"
+version: 2
+generator_version: "2.0"
 assignment:
   seed: 20260803
   train_percent: 70
@@ -17,8 +17,9 @@ time_windows:
     earliest: -7d
     latest: now
   shifted:
-    earliest: -7d
+    earliest: -24h
     latest: now
+    question_label: last 24 hours
 negative_platforms:
   linux: windows
   windows: linux
@@ -26,6 +27,7 @@ negative_platforms:
   dns: cloud
   web: cloud
   generic: cloud
+negative_platform_candidates: [cloud, windows, linux, endpoint, dns, web]
 role_aliases:
   entity:
     - src_ip
@@ -104,6 +106,10 @@ field_synonyms:
 families:
   top_n_cardinality:
     builder: top_n_cardinality
+    semantic_expectations:
+      measure_functions: [count, dc]
+      ranking: true
+      post_aggregation_threshold: true
     required_role_count: 2
     eligible_roles: [entity, user, host, operation, resource, query, port]
     threshold: 3
@@ -121,6 +127,9 @@ families:
 
   multivalue_intersection:
     builder: multivalue_intersection
+    semantic_expectations:
+      measure_functions: [count, values, values]
+      intersection: true
     required_role_count: 3
     eligible_roles: [entity, user, host, operation, resource, query, answer, resolver, port]
     threshold: 2
@@ -137,6 +146,12 @@ families:
 
   time_bin_anomaly:
     builder: time_bin_anomaly
+    semantic_expectations:
+      measure_functions: [count, count]
+      time_bin: true
+      ratio: true
+      ranking: true
+      post_aggregation_threshold: true
     required_roles: [state]
     dimension_roles: [entity, user, host, operation, resource, query, resolver]
     threshold_percent: 20
@@ -153,6 +168,10 @@ families:
 
   part_to_whole:
     builder: part_to_whole
+    semantic_expectations:
+      measure_functions: [count, count]
+      ratio: true
+      ranking: true
     required_roles: [state]
     dimension_roles: [entity, user, host, operation, resource, query, resolver]
     threshold_percent: 10
@@ -168,6 +187,10 @@ families:
 
   cross_event_correlation:
     builder: cross_event_correlation
+    semantic_expectations:
+      measure_functions: [count, dc]
+      ranking: true
+      post_aggregation_threshold: true
     eligible_shared_roles: [entity, user, host, resource, query]
     max_pairs: 10
     question: >-
@@ -185,6 +208,10 @@ families:
 
   cloud_api_result_comparison:
     builder: cloud_api_result_comparison
+    semantic_expectations:
+      measure_functions: [count, count, count]
+      ratio: true
+      ranking: true
     domain_kinds: [cloud]
     required_roles: [operation, state]
     success_values: [success, succeeded, allowed, ok, "0"]
@@ -200,6 +227,10 @@ families:
 
   dns_diversity_mapping:
     builder: dns_diversity_mapping
+    semantic_expectations:
+      measure_functions: [count, dc]
+      ranking: true
+      post_aggregation_threshold: true
     domain_kinds: [dns]
     required_roles: [query, answer]
     mapping_roles: [resolver, entity, host]

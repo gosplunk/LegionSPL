@@ -125,7 +125,7 @@ class OperationalSplAccuracyTests(unittest.TestCase):
             category="inventory",
             question="Which indexes have data in the last hour?",
             expected_intent="top_indexes",
-            canonical_spl="search index=* NOT index=_* | stats count by index | sort - count",
+            canonical_spl="| tstats count where index=* NOT index=_* by index | sort - count",
             earliest_time="-1h",
             latest_time="now",
             compare_fields=("index", "count"),

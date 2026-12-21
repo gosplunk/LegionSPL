@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:legionlab:source-profile:v1",
+  "title": "LegionLab source-profile compatibility contract; separate from SPLJudge Scenario V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "canonical_sourcetype",
+    "kind",
+    "vendor",
+    "product",
+    "family",
+    "raw_format",
+    "provider",
+    "compatibility",
+    "parsing",
+    "fields",
+    "cim",
+    "provenance",
+    "statuses",
+    "related_sourcetypes",
+    "schema_version"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "pattern": "^sp1_[0-9a-f]{24}$"
+    },
+    "canonical_sourcetype": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./:-]{0,150}$"
+    },
+    "kind": {
+      "enum": [
+        "REAL",
+        "FICTIONAL",
+        "CUSTOM_TA"
+      ]
+    },
+    "vendor": {
+      "type": "string"
+    },
+    "product": {
+      "type": "string"
+    },
+    "family": {
+      "type": "string"
+    },
+    "raw_format": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "object"
+    },
+    "compatibility": {
+      "type": "object"
+    },
+    "parsing": {
+      "type": "object"
+    },
+    "fields": {
+      "type": "object"
+    },
+    "cim": {
+      "type": "object"
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "statuses": {
+      "type": "object"
+    },
+    "related_sourcetypes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "schema_version": {
+      "const": "legionlab.source-profile/1"
+    }
+  }
+}

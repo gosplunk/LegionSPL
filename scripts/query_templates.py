@@ -684,7 +684,11 @@ TEMPLATES: tuple[QueryTemplate, ...] = (
         keywords=("cisco asa", "asa firewall", "blocked flows", "firewall flows", "blocked traffic"),
         query=(
             "search index=main sourcetype=cisco:asa "
-            "| stats count by action src_ip dest_ip dest_port transport "
+            "| eval action_outcome=case("
+            "match(lower(action),\"^(reject|deny|denied|block|blocked)$\"),\"denied\","
+            "match(lower(action),\"^(accept|allow|allowed|permit|permitted)$\"),\"allowed\","
+            "true(),lower(action)) "
+            "| stats count by action_outcome action src_ip dest_ip dest_port transport "
             "| sort - count | head 20"
         ),
         tags=("network", "network_flow", "summary"),
@@ -713,9 +717,12 @@ TEMPLATES: tuple[QueryTemplate, ...] = (
             "| spath input=_raw path=name output=query_name "
             "| spath input=_raw path=action output=action "
             "| spath input=_raw path=hostIdentifier output=hostIdentifier "
+            "| eval host=hostIdentifier "
+            "| spath input=_raw path=columns.name output=process_name "
             "| spath input=_raw path=columns.path output=path "
+            "| eval process_path=path "
             "| spath input=_raw path=columns.cmdline output=cmdline "
-            "| stats count by hostIdentifier action path cmdline "
+            "| stats count by host action process_name process_path cmdline "
             "| sort - count | head 20"
         ),
         tags=("cross_domain", "investigate", "summary"),
@@ -743,8 +750,10 @@ TEMPLATES: tuple[QueryTemplate, ...] = (
             "| spath input=_raw path=userPrincipalName output=userPrincipalName "
             "| spath input=_raw path=ipAddress output=ipAddress "
             "| spath input=_raw path=appDisplayName output=appDisplayName "
+            "| spath input=_raw path=deviceDetail.displayName output=host "
             "| spath input=_raw path=loginStatus output=loginStatus "
-            "| stats count by userPrincipalName ipAddress appDisplayName loginStatus "
+            "| spath input=_raw path=status.errorCode output=status_error_code "
+            "| stats count by userPrincipalName ipAddress host appDisplayName loginStatus status_error_code "
             "| sort - count | head 20"
         ),
         tags=("cross_domain", "auth_failure", "summary"),
@@ -772,7 +781,8 @@ TEMPLATES: tuple[QueryTemplate, ...] = (
             "| spath input=_raw path=Operation output=Operation "
             "| spath input=_raw path=Workload output=Workload "
             "| spath input=_raw path=ClientIP output=ClientIP "
-            "| stats count by UserId Operation Workload ClientIP "
+            "| eval user_name=UserId, operation=Operation, src_ip=ClientIP "
+            "| stats count by user_name operation Workload src_ip "
             "| sort - count | head 20"
         ),
         tags=("cross_domain", "summary"),
@@ -816,7 +826,7 @@ TEMPLATES: tuple[QueryTemplate, ...] = (
     QueryTemplate(
         intent="internal_splunkd_health",
         keywords=("splunkd volume", "splunkd health", "splunkd errors", "splunkd component", "splunkd activity"),
-        query="search index=_internal sourcetype=splunkd | stats count by host component | sort - count",
+        query="search index=_internal sourcetype=splunkd | stats count by host component log_level | sort - count",
         tags=("splunk_internal", "platform_ops", "top_n"),
         summary_hint="Focus on splunkd volume and component health in _internal.",
     ),
@@ -844,7 +854,20 @@ TEMPLATES: tuple[QueryTemplate, ...] = (
     QueryTemplate(
         intent="network_flow_summary",
         keywords=("network flow", "top connections", "flow summary", "top src dest"),
-        query="search index=* NOT index=_* (sourcetype=stream:ip OR sourcetype=aws:cloudwatchlogs:vpcflow OR sourcetype=cisco:asa) | stats count by src dest dest_port action | sort - count",
+        query=(
+            "search index=* NOT index=_* "
+            "(sourcetype=stream:ip OR sourcetype=aws:cloudwatchlogs:vpcflow OR sourcetype=cisco:asa) "
+            "| eval src_ip=coalesce(src_ip,src,source_ip,SourceIp), "
+            "dest_ip=coalesce(dest_ip,dest,destination_ip,DestinationIp), "
+            "src_port=coalesce(src_port,source_port,SourcePort), "
+            "dest_port=coalesce(dest_port,destination_port,DestinationPort) "
+            "| eval action_outcome=case("
+            "match(lower(action),\"^(reject|deny|denied|block|blocked)$\"),\"denied\","
+            "match(lower(action),\"^(accept|allow|allowed|permit|permitted)$\"),\"allowed\","
+            "true(),lower(action)) "
+            "| stats count by src_ip dest_ip src_port dest_port action_outcome action "
+            "| sort - count"
+        ),
         tags=("network", "operational", "top_n"),
         summary_hint="Focus on network flow volume by source, destination, and port.",
     ),
@@ -869,7 +892,7 @@ TEMPLATES: tuple[QueryTemplate, ...] = (
     QueryTemplate(
         intent="top_indexes",
         keywords=("index", "indexes"),
-        query="search index=* NOT index=_* | stats count by index | sort - count",
+        query="| tstats count where index=* NOT index=_* by index | sort - count",
         tags=("cross_domain", "inventory", "top_n"),
         summary_hint="Focus on which indexes dominate the event volume.",
     ),
@@ -895,7 +918,8 @@ TEMPLATES: tuple[QueryTemplate, ...] = (
         ),
         query=(
             "search index=_audit sourcetype=audittrail info=failed "
-            "| stats count by host user src | sort - count"
+            "| eval user_name=coalesce(user,username), src_ip=coalesce(src,src_ip,clientip) "
+            "| stats count by host user_name src_ip | sort - count"
         ),
         tags=("splunk_internal", "auth_failure", "summary"),
         summary_hint="Focus on failed Splunk internal authentication in audittrail by host, user, and source.",
@@ -908,15 +932,11 @@ DEFAULT_TEMPLATE = TEMPLATES[-2]
 
 def question_requests_cardinality(question: str) -> bool:
     q = (question or "").strip().lower()
-    return any(
-        phrase in q
-        for phrase in (
-            "how many",
-            "how much",
-            "total number",
-            "total count",
-            "count of",
-            "number of",
+    return bool(
+        re.search(
+            r"\b(?:how\s+many|how\s+much|total\s+number|total\s+count|"
+            r"count\s+of|number\s+of)\b",
+            q,
         )
     )
 

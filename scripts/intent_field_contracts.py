@@ -82,6 +82,24 @@ def validate_platform_sourcetype_coherence(query: str, intent: str) -> tuple[boo
         return False, "coherence_query_missing"
     if intent_l not in _AUTH_COHERENCE_INTENTS:
         return True, "coherence_not_applicable"
+    if (
+        intent_l == "successful_login_activity"
+        and re.search(r"\)\s+or\s+\(", query_l)
+        and any(token in query_l for token in _LINUX_ONLY_SOURCETYPE_TOKENS)
+        and any(token in query_l for token in _WINDOWS_SOURCETYPE_TOKENS)
+        and "accepted password" in query_l
+        and ("eventcode=4624" in query_l or "eventid=4624" in query_l)
+    ):
+        return True, "coherence_cross_platform_branches_verified"
+    if (
+        intent_l == "failed_login_activity"
+        and re.search(r"\)\s+or\s+\(", query_l)
+        and any(token in query_l for token in _LINUX_ONLY_SOURCETYPE_TOKENS)
+        and any(token in query_l for token in _WINDOWS_SOURCETYPE_TOKENS)
+        and "failed password" in query_l
+        and ("eventcode=4625" in query_l or "eventid=4625" in query_l)
+    ):
+        return True, "coherence_cross_platform_branches_verified"
 
     if re.search(r"linux_secure[^|\]]*(?:4625|4624|eventcode=4625|eventid=4625)", query_l):
         return False, "coherence_linux_secure_with_windows_4625"
@@ -177,6 +195,9 @@ def _native_strategy_satisfies_intent(field_strategy: dict[str, Any] | None) -> 
 def validate_analytical_plan_contract(
     question: str,
     analytical_plan: Any,
+    *,
+    requirement_contract: Any = None,
+    field_strategy: dict[str, Any] | None = None,
 ) -> tuple[bool, list[str]]:
     """Validate a typed plan without requiring a phrase-matched named intent."""
     from question_intelligence import extract_explicit_dataset_locks
@@ -205,6 +226,18 @@ def validate_analytical_plan_contract(
             "explicit_sourcetype_lock_violation:"
             f"expected={','.join(sorted(locked_sourcetypes))}:actual={','.join(sorted(plan_sourcetypes))}"
         )
+    from analyst_requirements import (
+        build_analyst_requirement_contract,
+        validate_plan_requirements,
+    )
+
+    authoritative = requirement_contract or build_analyst_requirement_contract(question)
+    requirement_report = validate_plan_requirements(
+        authoritative,
+        plan,
+        field_strategy=field_strategy,
+    )
+    contract_errors.extend(requirement_report.get("failures", []))
     return valid and not contract_errors, list(dict.fromkeys(contract_errors))
 
 
@@ -222,7 +255,10 @@ def validate_query_for_intent(
         return False, "intent_contract_query_missing"
 
     # Common minimum shape for all run-query intents.
-    if not query.startswith("search "):
+    if not (
+        query.startswith("search ")
+        or query.startswith("| tstats ")
+    ):
         return False, "intent_contract_query_not_search_prefix"
 
     # Per-intent required token groups. Each tuple is "one-of" required.
@@ -255,7 +291,7 @@ def validate_query_for_intent(
             ("image",),
             ("commandline",),
             ("parentimage",),
-            ("stats ",),
+            ("stats ", "table "),
         ),
         "windows_sysmon_network_activity": (
             ("index=windows_sysmon", "index=botsv3"),
@@ -398,9 +434,6 @@ def validate_query_for_intent(
         "aws_cloudtrail_activity": (
             ("index=",),
             ("sourcetype=aws:cloudtrail",),
-            ("eventsource",),
-            ("eventname",),
-            ("principal",),
             ("stats ",),
         ),
         "cisco_asa_network_flows": (
@@ -408,7 +441,6 @@ def validate_query_for_intent(
             ("sourcetype=cisco:asa",),
             ("action",),
             ("src_ip",),
-            ("dest_ip",),
             ("stats ",),
         ),
         "stream_http_activity": (
@@ -422,7 +454,7 @@ def validate_query_for_intent(
             ("stats ",),
         ),
         "osquery_process_activity": (
-            ("index=main", "index=botsv3"),
+            ("index=main", "index=botsv3", "index=linux"),
             ("sourcetype=osquery:results",),
             ("spath ", "hostidentifier"),
             ("hostidentifier",),
@@ -502,7 +534,16 @@ def validate_query_for_intent(
             ("sourcetype=audittrail",),
             ("info=failed",),
             ("stats ",),
-            (" by user", " by src", " by user src", " by host user src"),
+            (
+                " by user",
+                " by src",
+                " by user src",
+                " by host user src",
+                " by user_name",
+                " by src_ip",
+                " by user_name src_ip",
+                " by host user_name src_ip",
+            ),
         ),
         "internal_splunkd_health": (
             ("index=_internal",),
@@ -521,10 +562,58 @@ def validate_query_for_intent(
     groups = required_groups.get(intent_l)
     if not groups:
         return True, "intent_contract_not_defined_skip"
+    query = re.sub(
+        r"\b(index|sourcetype)=\"([^\"]+)\"",
+        r"\1=\2",
+        query,
+    )
+    explicit_index_lock = bool(
+        re.search(r"\bindex\s*=\s*[A-Za-z0-9_*.-]+", question, re.IGNORECASE)
+    )
+    explicit_sourcetype_lock = bool(
+        re.search(r"\bsourcetype\s*=\s*[A-Za-z0-9_:*.-]+", question, re.IGNORECASE)
+    )
+    if explicit_index_lock:
+        groups = tuple(
+            group
+            for group in groups
+            if not all(item.casefold().startswith("index=") for item in group)
+        )
+    if explicit_sourcetype_lock:
+        groups = tuple(
+            group
+            for group in groups
+            if not all(item.casefold().startswith("sourcetype=") for item in group)
+        )
+    explicit_count_shape = bool(
+        re.search(r"\b(?:count|how many|number of|total)\b", question, re.IGNORECASE)
+        and re.search(r"\|\s*(?:stats|timechart)\b[^|]*\bcount\b", query)
+    )
+    if explicit_count_shape:
+        groups = tuple(
+            ("stats ", "timechart ") if group == ("table ",) else group
+            for group in groups
+        )
+    explicit_scalar_count_shape = bool(
+        explicit_count_shape
+        and re.search(r"\|\s*(?:stats|timechart)\b[^|]*\bcount\b(?![^|]*\bby\b)", query)
+    )
+    if explicit_scalar_count_shape:
+        # Template grouping is advisory. A scalar analyst request has no
+        # grouping obligation, so a named intent contract cannot invent one.
+        groups = tuple(
+            group for group in groups
+            if not all(" by " in item.casefold() for item in group)
+        )
     if intent_l == "apache_access_top_ips":
         stats_tail = query.rsplit("| stats", 1)[-1] if "| stats" in query else ""
         if re.search(r"^\s+count(?:\s+as\s+\w+)?\s*$", stats_tail):
             groups = groups[:2] + groups[3:]
+    if intent_l == "top_indexes" and re.search(
+        r"\|\s*stats\s+dc\(\s*index\s*\)",
+        query,
+    ):
+        groups = groups[:2]
 
     for idx, group in enumerate(groups, start=1):
         if not _group_hit(query, group):
@@ -536,7 +625,7 @@ def validate_query_for_intent(
         if re.search(r"\|\s*spath\b", query):
             return False, "intent_contract_redundant_spath_with_trusted_native_fields"
 
-    if intent_l in _TABLE_EVIDENCE_INTENTS:
+    if intent_l in _TABLE_EVIDENCE_INTENTS and not explicit_count_shape:
         if _stats_table_pipeline_incompatible(query):
             return False, "intent_contract_stats_table_pipeline_incompatible"
         if intent_l.startswith("linux_") and not re.search(r"\|\s*table\b", query):

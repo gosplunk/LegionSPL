@@ -1,8 +1,15 @@
 # Changelog
 
+## December 21, 2026 · Public source refresh
+
+- Updated the investigation workspace, model assignments and environment configuration.
+- Improved scoped event counts, report field selection and handling of a single JSON-fenced SPL response.
+- Added a first-investigation walkthrough and screenshots captured on a clean instance.
+
+
 ## v1.5.3
 
-- added **GitHub Pages documentation site** at `https://gosplunk.github.io/agtsmith/` because GitHub blob preview links were failing for operators
+- added **GitHub Pages documentation site** at `https://gosplunk.github.io/LegionSPL/` because GitHub blob preview links were failing for operators
 - added MkDocs build workflow (`.github/workflows/publish-docs.yml`) publishing `docs/` on every `main` push
 - added root **`SETUP.md`** copy of the Initial Setup Guide for clone-only reading (`less SETUP.md`)
 - removed dev-only `docs/images/screenshots/verify-scheduler/` artifacts and fixed remaining broken doc cross-links

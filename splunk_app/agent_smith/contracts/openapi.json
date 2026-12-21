@@ -1,0 +1,878 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Legion optional companion broker",
+    "version": "1.0.0",
+    "description": "Native Splunk authentication and case ACL required. JSON is never a bearer deep link. No execution on GET."
+  },
+  "servers": [
+    {
+      "url": "/services/legion_companion/v1"
+    }
+  ],
+  "security": [
+    {
+      "splunkSession": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "splunkSession": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Splunk session/token authentication. Splunk Web session + native CSRF headers for browser mutations; never embed credentials in URLs."
+      }
+    }
+  },
+  "paths": {
+    "/capabilities": {
+      "get": {
+        "operationId": "get_capabilities",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        }
+      }
+    },
+    "/cases": {
+      "get": {
+        "operationId": "get_cases",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        }
+      }
+    },
+    "/publications": {
+      "post": {
+        "operationId": "post_publications",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "case-exchange.schema.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/activity": {
+      "get": {
+        "operationId": "get_activity",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        }
+      }
+    },
+    "/cases/{case_key}": {
+      "parameters": [
+        {
+          "name": "case_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "get_cases_case_key",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        }
+      }
+    },
+    "/cases/{case_key}/notes": {
+      "parameters": [
+        {
+          "name": "case_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "post_cases_case_key_notes",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "See contracts.py and README.companion.md for strict fields. operation_id and base revision/digest required for case mutations."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_key}/intake": {
+      "parameters": [
+        {
+          "name": "case_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "post_cases_case_key_intake",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "See contracts.py and README.companion.md for strict fields. operation_id and base revision/digest required for case mutations."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_key}/continue": {
+      "parameters": [
+        {
+          "name": "case_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "post_cases_case_key_continue",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "See contracts.py and README.companion.md for strict fields. operation_id and base revision/digest required for case mutations."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_key}/operations": {
+      "parameters": [
+        {
+          "name": "case_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "post_cases_case_key_operations",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "See contracts.py and README.companion.md for strict fields. operation_id and base revision/digest required for case mutations."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_key}/attachments/{activity_id}": {
+      "parameters": [
+        {
+          "name": "case_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "activity_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "get_cases_case_key_attachments_activity_id",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        }
+      }
+    },
+    "/cases/{case_key}/job-preview": {
+      "parameters": [
+        {
+          "name": "case_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "get_cases_case_key_job_preview",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        }
+      }
+    },
+    "/cases/{case_key}/search-link": {
+      "parameters": [
+        {
+          "name": "case_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "get_cases_case_key_search_link",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        }
+      }
+    },
+    "/cases/{case_key}/export": {
+      "parameters": [
+        {
+          "name": "case_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "get_cases_case_key_export",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        }
+      }
+    },
+    "/cases/{case_key}/policy": {
+      "parameters": [
+        {
+          "name": "case_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "post_cases_case_key_policy",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "See contracts.py and README.companion.md for strict fields. operation_id and base revision/digest required for case mutations."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_key}/purge": {
+      "parameters": [
+        {
+          "name": "case_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "post_cases_case_key_purge",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "See contracts.py and README.companion.md for strict fields. operation_id and base revision/digest required for case mutations."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_key}/access-proof": {
+      "parameters": [
+        {
+          "name": "case_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "post_cases_case_key_access_proof",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "See contracts.py and README.companion.md for strict fields. operation_id and base revision/digest required for case mutations."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operations/{operation_key}": {
+      "parameters": [
+        {
+          "name": "operation_key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "get_operations_operation_key",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        }
+      }
+    },
+    "/maintenance": {
+      "post": {
+        "operationId": "post_maintenance",
+        "responses": {
+          "200": {
+            "description": "Authorized result or explicit operation state; acceptance is not execution."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Capability denied"
+          },
+          "404": {
+            "description": "Non-enumerating object denial/not found"
+          },
+          "409": {
+            "description": "Revision or digest conflict"
+          },
+          "413": {
+            "description": "Byte/quota limit"
+          },
+          "422": {
+            "description": "Invalid schema/input"
+          },
+          "428": {
+            "description": "Revision precondition required"
+          },
+          "503": {
+            "description": "Unavailable dependency; mutation outcome may require same-ID reconciliation"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "See contracts.py and README.companion.md for strict fields. operation_id and base revision/digest required for case mutations."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

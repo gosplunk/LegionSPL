@@ -1,0 +1,15 @@
+{
+  "classification": "unofficial AI-generated reinterpretation",
+  "approved_by": "user",
+  "approval_scope": "Gemma family only; preserve official fallback and keep Gemini unchanged",
+  "source_provenance_file": "assets/legion/identities/licenses/gemma-20261023-source-provenance.json",
+  "assets": {
+    "gemma.png": {
+      "sha256": "437d85dc83a422d80324a97c44281db6d500a4a27989d77b05248bbf6e54a88c",
+      "dimensions": [
+        256,
+        256
+      ]
+    }
+  }
+}

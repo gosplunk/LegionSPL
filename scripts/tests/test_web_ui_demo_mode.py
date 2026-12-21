@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import json
+import importlib.util
+from contextlib import nullcontext
 import sys
 import tempfile
 import types
@@ -11,6 +13,15 @@ from pathlib import Path
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+_runtime_spec = importlib.util.spec_from_file_location(
+    "_agtsmith_runtime_config_test_source",
+    Path(__file__).resolve().parents[1] / "runtime_config.py",
+)
+_runtime_source = importlib.util.module_from_spec(_runtime_spec)
+assert _runtime_spec.loader is not None
+_runtime_spec.loader.exec_module(_runtime_source)
+
 
 _DEMO_RUN_MULTI_MODEL_SOC = None
 _DEMO_MAP_QUESTION_TO_TEMPLATE = None
@@ -146,17 +157,55 @@ def _install_stub_modules() -> None:
     stubs["minimal_question_to_answer"] = mod
 
     mod = types.ModuleType("ollama_log_stream")
+    mod.LocalLogSourceRegistry = type("LocalLogSourceRegistry", (), {})
     mod.RemoteLogSourceRegistry = type("RemoteLogSourceRegistry", (), {})
     mod.StreamParams = type("StreamParams", (), {})
+    mod.check_remote_health = lambda *args, **kwargs: {"ok": True}
     mod.format_sse = lambda *args, **kwargs: b""
     mod.get_remote_health_url = lambda *args, **kwargs: ""
     mod.redact_secrets = lambda value: value
-    mod.role_allowed = lambda role: role in {"admin", "ops"}
+    mod.infer_level = lambda value: "info"
+    mod.line_matches_filters = lambda *args, **kwargs: True
+    mod.utc_now_iso = lambda: "2026-07-29T00:00:00+00:00"
+    mod.RemoteLogSource = type("RemoteLogSource", (), {})
+    mod.role_allowed = lambda role: True
     stubs["ollama_log_stream"] = mod
 
+    mod = types.ModuleType("ollama_ops_monitor")
+    mod.build_local_log_command = lambda *args, **kwargs: ""
+    mod.collect_ops_snapshot = lambda *args, **kwargs: {}
+    mod.collect_analyst_ops_summary = lambda *args, **kwargs: {
+        "connected": True,
+        "connection_state": "connected",
+        "host": "127.0.0.1:11434",
+        "models_loaded": 2,
+        "models_loaded_names": ["planner:latest", "writer:latest"],
+        "gpu_vram_used_gb": 1.0,
+        "gpu_vram_total_gb": 8.0,
+        "gpu_utilization_pct": 42.0,
+        "gpu_metrics_available": True,
+        "gpu_metrics_reason": "",
+        "gpu_metrics_source": "nvidia_smi",
+        "cpu_utilization_pct": 18.5,
+        "cpu_metrics_available": True,
+        "cpu_metrics_reason": "",
+        "cpu_engaged": True,
+        "gpu_engaged": True,
+        "compute_target": "hybrid",
+        "updated_at": "2026-07-29T00:00:00+00:00",
+    }
+    mod.ollama_log_config_status = lambda *args, **kwargs: {}
+    mod.probe_ollama_host = lambda *args, **kwargs: {"connected": False, "models_loaded": []}
+    stubs["ollama_ops_monitor"] = mod
+
     mod = types.ModuleType("environment_profile")
+    mod.INDEX_ALIASES_OVERRIDE_PATH = Path("/tmp/index_aliases_override.json")
     mod.load_environment_profile = lambda *args, **kwargs: {"indexes": [{"index": "botsv3", "sourcetypes": ["XmlWinEventLog"]}]}
     mod.suggest_domains_for_question = lambda *args, **kwargs: []
+    mod.load_index_alias_overrides = lambda *args, **kwargs: {}
+    mod.save_index_alias_overrides = lambda aliases, **kwargs: Path("/tmp/index_aliases_override.json")
+    mod.infer_index_aliases_from_profile = lambda *args, **kwargs: {}
+    mod.build_index_alias_map = lambda *args, **kwargs: {}
     stubs["environment_profile"] = mod
 
     mod = types.ModuleType("investigation_playbooks")
@@ -166,26 +215,54 @@ def _install_stub_modules() -> None:
     stubs["investigation_playbooks"] = mod
 
     mod = types.ModuleType("runtime_config")
-    mod.DEFAULT_MODEL_AGENTIC_CONTINUATION_REVIEWER = "stub"
-    mod.DEFAULT_MODEL_EVIDENCE_REVIEWER = "stub"
-    mod.DEFAULT_MODEL_FINAL_SUMMARY = "stub"
-    mod.DEFAULT_MODEL_PEER_REVIEWER = "stub"
-    mod.DEFAULT_MODEL_PEER_REVIEWER_2 = "stub"
-    mod.DEFAULT_MODEL_QUERY_PLANNER = "stub"
-    mod.DEFAULT_MODEL_QUERY_REPAIR = "stub"
-    mod.DEFAULT_MODEL_QUERY_WRITER = "stub"
-    mod.DEFAULT_MODEL_SECURITY_REVIEWER = "stub"
+    mod.investigation_model_assignments = nullcontext
+    mod.investigation_model = _runtime_source.investigation_model
+    mod.bound_investigation_timeout = _runtime_source.bound_investigation_timeout
+    mod.DEFAULT_MODEL_AGENTIC_CONTINUATION_REVIEWER = _runtime_source.DEFAULT_MODEL_AGENTIC_CONTINUATION_REVIEWER
+    mod.DEFAULT_MODEL_EVIDENCE_REVIEWER = _runtime_source.DEFAULT_MODEL_EVIDENCE_REVIEWER
+    mod.DEFAULT_MODEL_FINAL_SUMMARY = _runtime_source.DEFAULT_MODEL_FINAL_SUMMARY
+    mod.DEFAULT_MODEL_PEER_REVIEWER = _runtime_source.DEFAULT_MODEL_PEER_REVIEWER
+    mod.DEFAULT_MODEL_PEER_REVIEWER_2 = _runtime_source.DEFAULT_MODEL_PEER_REVIEWER_2
+    mod.DEFAULT_MODEL_QUERY_PLANNER = _runtime_source.DEFAULT_MODEL_QUERY_PLANNER
+    mod.DEFAULT_MODEL_QUERY_PLANNER_FALLBACK = _runtime_source.DEFAULT_MODEL_QUERY_PLANNER_FALLBACK
+    mod.DEFAULT_MODEL_QUERY_REPAIR = _runtime_source.DEFAULT_MODEL_QUERY_REPAIR
+    mod.DEFAULT_MODEL_QUERY_WRITER = _runtime_source.DEFAULT_MODEL_QUERY_WRITER
+    mod.DEFAULT_MODEL_SECURITY_REVIEWER = _runtime_source.DEFAULT_MODEL_SECURITY_REVIEWER
+    mod.DEFAULT_MODEL_ASSIGNMENTS = dict(_runtime_source.DEFAULT_MODEL_ASSIGNMENTS)
+    mod.DEFAULT_OLLAMA_HOST = _runtime_source.DEFAULT_OLLAMA_HOST
+    mod.MODEL_ASSIGNMENT_KEYS = list(_runtime_source.MODEL_ASSIGNMENT_KEYS)
+    mod.MODEL_PROFILE_ENV_KEY = _runtime_source.MODEL_PROFILE_ENV_KEY
+    mod.MODEL_PULL_EXTRA_KEYS = list(_runtime_source.MODEL_PULL_EXTRA_KEYS)
+    mod.MODEL_ROLE_FAMILIES = _runtime_source.MODEL_ROLE_FAMILIES
     mod.UI_ENV_PATH = Path("/tmp/agtsmith-ui.env")
     mod.display_path = lambda path: str(path)
+    mod.detect_model_profile = _runtime_source.detect_model_profile
+    mod.expected_ollama_models = _runtime_source.expected_ollama_models
+    mod.model_stack_summary = _runtime_source.model_stack_summary
+    mod.apply_model_family_assignments = lambda values: dict(values)
+    mod.auto_assign_recommended_model_stack = _runtime_source.auto_assign_recommended_model_stack
+    mod.model_assignment_readiness = _runtime_source.model_assignment_readiness
+    mod.resolve_effective_model_assignments = _runtime_source.resolve_effective_model_assignments
+    mod.mcp_deterministic_auto_route = lambda: False
+    mod.mcp_deterministic_min_confidence = lambda: 0.9
+    mod.mcp_pipeline_router_enabled = lambda: False
     mod.get_edge_llm_enabled = lambda: False
     mod.get_edge_llm_host = lambda: ""
     mod.get_edge_llm_model = lambda: ""
     mod.get_edge_llm_role = lambda: ""
-    mod.get_edge_llm_timeout_sec = lambda: 30
+    mod.get_edge_llm_timeout_sec = lambda: "60"
+    mod.get_env_profile_auto_refresh_enabled = lambda: True
+    mod.get_env_profile_refresh_interval_minutes = lambda: 60
+    mod.get_model_assignment = _runtime_source.get_model_assignment
+    mod.get_soc_ui_session_timeout_min = lambda: "60"
+    mod.get_soc_ui_session_remember_timeout_min = lambda: "480"
     mod.get_ollama_host = lambda: ""
+    mod.get_semantic_disposition_mode = lambda: "prefer"
+    mod.is_local_ollama_host = lambda host=None: True
     mod.get_splunk_base_url = lambda: ""
     mod.get_splunk_mcp_url = lambda: ""
     mod.get_runtime_secret = lambda name, default="": default
+    mod.get_runtime_setting = lambda name, default="": default
     mod.parse_env_file = _parse_env_file
     mod.write_env_file = _write_env_file
     stubs["runtime_config"] = mod
@@ -317,15 +394,9 @@ class WebUiDemoModeTests(unittest.TestCase):
 
             wus._botsv3_index_available = lambda *args, **kwargs: True
             wus.run_multi_model_soc = fake_run_multi_model_soc
-            payload = wus._run_mcp_chat_query("Show windows sysmon dns queries", mode="demo")
-            result = payload["result"]
-            self.assertEqual(result["selected_tool"], "splunk_run_query")
-            self.assertEqual(result["pipeline"]["effective_pipeline"], "assisted")
-            self.assertEqual(result["mode"]["effective_mode"], "demo")
-            self.assertIn("botsv3", result["effective_question"].lower())
-            self.assertIn("all time", result["effective_question"].lower())
-            self.assertEqual(captured["question"], result["effective_question"])
-            self.assertIn("[Demo Mode]", result["summary"])
+            with self.assertRaisesRegex(PermissionError, "historical_mode_authority_unavailable"):
+                wus._run_mcp_chat_query("Show windows sysmon dns queries", mode="demo")
+            self.assertEqual(captured, {})
         finally:
             wus._botsv3_index_available = original_bots
             wus.run_multi_model_soc = original_run_multi_model_soc
@@ -334,17 +405,8 @@ class WebUiDemoModeTests(unittest.TestCase):
         original = wus._botsv3_index_available
         try:
             wus._botsv3_index_available = lambda *args, **kwargs: True
-            payload = wus._run_mcp_chat_query(
-                "Show windows sysmon dns queries",
-                mode="demo",
-                pipeline="deterministic",
-            )
-            result = payload["result"]
-            self.assertEqual(result["pipeline"]["effective_pipeline"], "deterministic")
-            self.assertEqual(result["selected_tool"], "splunk_run_query")
-            self.assertEqual(result["query_args"]["earliest_time"], "0")
-            self.assertEqual(result["mode"]["effective_mode"], "demo")
-            self.assertIn("[Demo Mode]", result["summary"])
+            with self.assertRaisesRegex(PermissionError, "historical_mode_authority_unavailable"):
+                wus._run_mcp_chat_query("Show windows sysmon dns queries", mode="demo", pipeline="deterministic")
         finally:
             wus._botsv3_index_available = original
 

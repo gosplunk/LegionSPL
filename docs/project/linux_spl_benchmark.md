@@ -15,7 +15,7 @@ The harness compares **canonical SPL** (hand-validated oracle) against the **tem
 
 ## Oracle corpus
 
-Committed cases live in [`benchmarks/linux_spl_oracles.json`](../../benchmarks/linux_spl_oracles.json).
+Committed cases live in [`benchmarks/linux_spl_oracles.json`](https://github.com/gosplunk/LegionSPL/blob/main/benchmarks/linux_spl_oracles.json).
 
 Seed new cases offline with catalog + briefs:
 

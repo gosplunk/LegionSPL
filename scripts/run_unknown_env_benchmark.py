@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from fixture_semantic_probe import complete_semantic_probe_verifier
+
 import argparse
 import copy
 import json
@@ -128,6 +130,7 @@ def _oracle_profile(case: dict[str, Any]) -> dict[str, Any]:
 
 def evaluate_field_strategy_oracle(case: dict[str, Any]) -> dict[str, Any]:
     """Evaluate one deterministic negative/oracle fields-first case."""
+    from analyst_requirements import build_analyst_requirement_contract
     from spl_field_strategy import (
         clear_field_verification_cache,
         resolve_field_strategy,
@@ -145,6 +148,13 @@ def evaluate_field_strategy_oracle(case: dict[str, Any]) -> dict[str, Any]:
     def verifier(index: str, _sourcetype: str, _earliest: str, _latest: str) -> set[str]:
         fields = live_fields_by_index.get(index, [])
         return {str(field) for field in fields if str(field).strip()} if isinstance(fields, list) else set()
+
+    semantic_evidence = case.get("semantic_evidence_by_index", {})
+    semantic_evidence = semantic_evidence if isinstance(semantic_evidence, dict) else {}
+
+    def semantic_value_verifier(request: dict[str, Any]) -> dict[str, Any]:
+        row = semantic_evidence.get(str(request.get("index", "")), {})
+        return dict(row) if isinstance(row, dict) else {}
 
     planner = {
         "intent": str(case.get("expected_intent", "")),
@@ -165,6 +175,10 @@ def evaluate_field_strategy_oracle(case: dict[str, Any]) -> dict[str, Any]:
         },
         profile=_oracle_profile(case),
         verifier=verifier,
+        semantic_value_verifier=(complete_semantic_probe_verifier(semantic_value_verifier if semantic_evidence else None)),
+        analyst_requirement_contract=build_analyst_requirement_contract(
+            str(case.get("question", ""))
+        ).to_dict(),
     )
     rewritten, actions = rewrite_query_fields_first(query, strategy)
 
@@ -189,6 +203,23 @@ def evaluate_field_strategy_oracle(case: dict[str, Any]) -> dict[str, Any]:
     for prefix in case.get("required_action_prefixes", []):
         if not any(str(action).startswith(str(prefix)) for action in actions):
             findings.append(f"missing_action_prefix:{prefix}")
+    method_binding = (strategy.get("roles", {}) or {}).get("method", {})
+    if case.get("expected_method_binding_status") and (
+        method_binding.get("binding_status") != case.get("expected_method_binding_status")
+    ):
+        findings.append(
+            "method_binding_status_mismatch:"
+            f"expected={case.get('expected_method_binding_status')},"
+            f"actual={method_binding.get('binding_status')}"
+        )
+    if case.get("expected_method_binding_kind") and (
+        method_binding.get("binding_kind") != case.get("expected_method_binding_kind")
+    ):
+        findings.append(
+            "method_binding_kind_mismatch:"
+            f"expected={case.get('expected_method_binding_kind')},"
+            f"actual={method_binding.get('binding_kind')}"
+        )
 
     return {
         "id": str(case.get("id", "")),
@@ -204,14 +235,27 @@ def evaluate_field_strategy_oracle(case: dict[str, Any]) -> dict[str, Any]:
             if isinstance(data, dict)
         },
         "domain_verifications": strategy.get("domain_verifications", []),
+        "method_binding": method_binding,
     }
 
 
-def run_benchmark(*, model: str, cases_path: Path, live_discovery: bool) -> dict[str, Any]:
+def run_benchmark(
+    *,
+    model: str,
+    cases_path: Path,
+    live_discovery: bool,
+    oracle_only: bool = False,
+) -> dict[str, Any]:
     from environment_profile import load_environment_profile
 
     profile = load_environment_profile()
     cases = _load_cases(cases_path)
+    if oracle_only:
+        cases = [
+            case
+            for case in cases
+            if str(case.get("benchmark_mode", "")).strip() == "field_strategy_oracle"
+        ]
     results: list[dict[str, Any]] = []
     baseline_scores: list[int] = []
     discovery_scores: list[int] = []
@@ -318,8 +362,14 @@ def main() -> int:
     parser.add_argument("--cases", default=str(PROJECT_ROOT / "benchmarks/unknown_env_cases.json"))
     parser.add_argument("--model", default="granite4:3b")
     parser.add_argument("--no-live", action="store_true", help="Skip live MCP fieldsummary probes")
+    parser.add_argument("--oracle-only", action="store_true", help="Run deterministic field-strategy oracles only")
     args = parser.parse_args()
-    payload = run_benchmark(model=args.model, cases_path=Path(args.cases), live_discovery=not args.no_live)
+    payload = run_benchmark(
+        model=args.model,
+        cases_path=Path(args.cases),
+        live_discovery=not args.no_live,
+        oracle_only=args.oracle_only,
+    )
     summary = payload.get("summary", {})
     return (
         0

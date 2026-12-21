@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from holdout_firewall import filter_holdout_records
+from retrieval_eligibility import inference_record_eligible
 from local_learning import approved_learning_records
 from saved_query_library import learning_record_to_index_doc
 from minimal_question_to_answer import map_question_to_template, template_to_query_args
@@ -82,7 +83,7 @@ def build_documents() -> list[dict[str, Any]]:
         if doc:
             docs.append(doc)
     allowed, _rejected = filter_holdout_records(docs)
-    return allowed
+    return [doc for doc in allowed if inference_record_eligible(doc)]
 
 
 def main() -> int:

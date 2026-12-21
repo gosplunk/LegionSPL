@@ -1,0 +1,19 @@
+{
+  "reference": "docs/legion_image.png",
+  "reference_sha256": "321f75f5848e23cbb5562f0ffc48c0b9241a2f8cbe8b03f5dd605604f26a7f80",
+  "crop_xyxy": [
+    32,
+    92,
+    852,
+    912
+  ],
+  "texture_size": [
+    512,
+    512
+  ],
+  "small_size": [
+    128,
+    128
+  ],
+  "processing": "orb-only crop; smooth alpha atmosphere; Lanczos downsample; no reference lettering"
+}

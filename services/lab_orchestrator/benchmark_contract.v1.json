@@ -1,0 +1,169 @@
+{
+  "schema": "LEGION_STUDIO_BENCHMARK_V1",
+  "version": "studio-spl-benchmark-20261102.1",
+  "prepared_at": 1793647710.6789153,
+  "training": {
+    "release": "curriculum-0.3.2-20261026",
+    "unique_examples": 188,
+    "admitted_training": 126,
+    "development": 62,
+    "compatible_short512": 118,
+    "frozen": true
+  },
+  "native_calibration": {
+    "plan": {
+      "environment_hash": "5248824b6e3cda1b43af3648ab002171f5f2b5f4b6f4f9fd5005e9377a1bdfba",
+      "environment_id": "factory2_1f85461807a264ac75fab2ea",
+      "fixture_hash": "c248e16391b09664139014d7ce22c77178bbec2120722e23892ac8b7ce1df124",
+      "oracle_hash": "18a7a9a07b0ed8e61f3f62f1643c1a42775e69f95a7599b362d66a088f9a2991",
+      "original_receipt": "/root/synthetic_splunk_lab_v1/state/environments/receipts/environment-1793133878139635588.json",
+      "original_receipt_sha256": "1b666a5079a9c53b3e938e75c1e09b465d3c5cecc1ad57c7aa64a0f23a84fbb5",
+      "original_run_id": "environment-1793133878139635588",
+      "scenario_id": "cross2_975536a091dbb9e5e69560f9",
+      "search_limit": 2,
+      "source_prefix": "legionlab/environment-1793133878139635588/env2_be803b60580c39388e1b595c_*"
+    },
+    "scenario": {
+      "dependencies": [
+        "auth",
+        "access"
+      ],
+      "operation": "access_without_auth",
+      "required_output": {
+        "entity": "string",
+        "value": "integer"
+      },
+      "requirement": "Distinct service observations lacking a successful same-principal same-endpoint authentication in the preceding [0,60) seconds.",
+      "scenario_id": "cross2_975536a091dbb9e5e69560f9"
+    },
+    "environment": {
+      "api_version": "legionlab.consumer/1",
+      "complexity": "SIMPLE",
+      "complexity_assessment": {
+        "basis_version": "topology-dependencies/1",
+        "dependency_depth": 2,
+        "level": "SIMPLE",
+        "model_accuracy_used": false,
+        "network_segments": 1,
+        "source_count": 2
+      },
+      "definition_hash": "153773277b28c4f4ce4b448b51827f657134532bac20ba8667eb0daa17d8f698",
+      "environment_id": "factory2_1f85461807a264ac75fab2ea",
+      "features": {
+        "cloud_accounts": 1,
+        "complexity_basis": "Declared topology segments, source count, dependency depth and missing/misleading observations; independent of model outcomes",
+        "edge_cases": [
+          "null session",
+          "duplicate observation",
+          "failed auth",
+          "wrong endpoint",
+          "window boundary",
+          "shared NAT",
+          "reused username"
+        ],
+        "formats": [
+          "KV",
+          "syslog"
+        ],
+        "maximum_dependency_depth": 2,
+        "missing_telemetry": true,
+        "nat": false,
+        "network_segments": 1,
+        "operating_systems": [
+          "Linux",
+          "service"
+        ],
+        "overlapping_private_addresses": false,
+        "schema_evolution": true,
+        "source_count": 2
+      },
+      "generation_parameters": {
+        "complexity": "SIMPLE",
+        "seed": 780002,
+        "source_count": 2,
+        "task_limit": 3,
+        "use_class": "DEVELOPMENT",
+        "variant": 2
+      },
+      "generator_version": "environment-factory/2.2",
+      "qualification_status": "USE_SEPARATE_QUALIFIED_SCENARIOS_ENDPOINT",
+      "requested_profile": "SIMPLE",
+      "scenarios": [
+        {
+          "dependencies": [
+            "auth",
+            "access"
+          ],
+          "operation": "auth_then_access",
+          "required_output": {
+            "entity": "string",
+            "value": "integer"
+          },
+          "requirement": "Distinct principals with successful authentication preceding successful service access on the same endpoint within [0,60) seconds.",
+          "scenario_id": "cross2_f06401d85925e0d9e5d24e68"
+        },
+        {
+          "dependencies": [
+            "auth",
+            "access"
+          ],
+          "operation": "access_without_auth",
+          "required_output": {
+            "entity": "string",
+            "value": "integer"
+          },
+          "requirement": "Distinct service observations lacking a successful same-principal same-endpoint authentication in the preceding [0,60) seconds.",
+          "scenario_id": "cross2_975536a091dbb9e5e69560f9"
+        }
+      ],
+      "sources": [
+        {
+          "attribution": "VENDOR_TA_REGEX_AND_LOOKUP",
+          "format": "syslog",
+          "os": "Linux",
+          "product": "Linux authentication",
+          "provider": "Splunk_TA_nix",
+          "role": "auth",
+          "schema_evolution": true,
+          "sourcetype": "linux_secure",
+          "vendor": "OpenSSH"
+        },
+        {
+          "attribution": "BUILTIN_AUTO_KV",
+          "format": "KV",
+          "os": "service",
+          "product": "LegionLab fictional access",
+          "provider": null,
+          "role": "access",
+          "schema_evolution": false,
+          "sourcetype": "labforge:access:kv:v1",
+          "vendor": "Customer-defined"
+        }
+      ],
+      "use_class": "DEVELOPMENT"
+    },
+    "inventory_observed_at": 1793134714.9124832
+  },
+  "protected": {
+    "source": "benchmarks/scenario_splits/manifest.json",
+    "manifest_sha256": "f636d0c8c58c0019f1fd98d98146b30211ede7c59c3594fbce6380475a8e8713",
+    "count": 21,
+    "status": "BLOCKED_SOURCE_BUNDLE_MISSING: registered questions and immutable legacy authoring manifests absent; current-lab admission and disjointness checks not established",
+    "contents_included": false,
+    "correction_access": false,
+    "missing_sources": [
+      "benchmarks/holdout_eval21_cases.json",
+      "artifacts/benchmark/spl_domain_specialization_v1_1/spl_domain_specialization_v1_1_manifest.json"
+    ]
+  },
+  "operating_allowance": {
+    "model_loads": 0,
+    "responses": 0,
+    "training_updates": 0,
+    "native_searches_requested": 2,
+    "native_searches_authorized": 0,
+    "ingestion": 0
+  },
+  "native_scope": "Existing admitted development fixture: canonical query and negative control only. Does not execute or grade model-generated SPL.",
+  "next_action": "Review the native-answer admission findings and protected-source blocker. The optional two-search fixture check does not score model answers or expand campaign budgets."
+}

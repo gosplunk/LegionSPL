@@ -48,7 +48,7 @@ make splunk-app-symlink-dev
 sudo -u splunk /opt/splunk/bin/splunk restart
 ```
 
-Open http://127.0.0.1:8000 → Apps → A.G.E.N.T. Smith → Investigate
+Open http://127.0.0.1:8000 → Apps → Legion → Investigate
 
 ## 6. Validate
 

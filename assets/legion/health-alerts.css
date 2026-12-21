@@ -1,0 +1,48 @@
+/* Deliberately scoped: existing navigation and runtime rail presentation is untouched. */
+.legion-console .sidebar-rail button.legion-alert-bell {
+ appearance:none; padding:0; margin:0; border:0; border-radius:0; background:transparent;
+ box-shadow:none; transform:none; filter:none; cursor:pointer; flex-shrink:0; line-height:1;
+}
+.legion-console .sidebar-rail button.legion-alert-bell:hover,
+.legion-console .sidebar-rail button.legion-alert-bell[aria-expanded=true] { background:color-mix(in srgb,var(--aurora-elevated) 80%,transparent); }
+.legion-console .sidebar-rail button.legion-alert-bell:focus-visible { outline:2px solid var(--aurora-border-strong); outline-offset:-6px; }
+.legion-console .sidebar-rail button.legion-alert-bell[data-health-status=healthy] { color:#47e5a3; }
+.legion-console .sidebar-rail button.legion-alert-bell[data-health-status=warning] { color:#f8d55a; }
+.legion-console .sidebar-rail button.legion-alert-bell[data-health-status=error] { color:#ff7d8d; }
+.legion-alert-bell .legion-alert-count { position:absolute; right:9px; top:3px; min-width:17px; height:17px; padding:0 3px; box-sizing:border-box; border-radius:12px; background:#ec4964; color:white; font:700 11px/17px system-ui,sans-serif; text-align:center; }
+.legion-alert-bell[data-health-status=warning] .legion-alert-count { background:#f8d55a; color:var(--aurora-ink); }
+.legion-alert-bell[data-health-status=checking] .legion-alert-count,
+.legion-alert-bell[data-health-status=unknown] .legion-alert-count { background:#687990; color:white; }
+.legion-alert-count[hidden],.legion-alert-panel[hidden] { display:none !important; }
+.legion-console .legion-alert-panel {
+ position:fixed; z-index:1200; width:360px; max-width:calc(100vw - 80px); max-height:calc(100dvh - 16px);
+ overflow:auto; box-sizing:border-box; padding:18px; border:1px solid var(--aurora-border-strong); border-radius:12px;
+ color:var(--aurora-text); background:linear-gradient(145deg,var(--aurora-elevated),var(--aurora-surface)); box-shadow:0 15px 50px rgba(0,0,0,.48);
+ font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; text-align:left;
+}
+.legion-alert-header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.legion-console .legion-alert-header h2 { margin:0; font-size:20px; font-weight:700; }
+.legion-console .legion-alert-panel button { appearance:none; border:0; margin:0; padding:4px 6px; border-radius:5px; background:transparent; color:#44d9f6; box-shadow:none; transform:none; filter:none; font:600 14px/1.4 system-ui,sans-serif; cursor:pointer; }
+.legion-console .legion-alert-panel .legion-alert-close { color:var(--aurora-secondary); font:400 27px/1 system-ui,sans-serif; padding:1px 5px; }
+.legion-alert-panel :is(button,a,summary):focus-visible { outline:2px solid var(--aurora-border-strong); outline-offset:3px; }
+.legion-alert-panel .legion-alert-time { color:var(--aurora-secondary); font-size:12px; margin:4px 0 14px; }
+.legion-alert-issue { display:flex; gap:12px; padding:14px 0; border-top:1px solid var(--aurora-border); }
+.legion-alert-issue:first-child { border-top:0; padding-top:2px; }
+.legion-alert-severity { display:flex; align-items:center; justify-content:center; flex:0 0 29px; height:29px; border-radius:8px; font-size:23px; font-weight:800; color:var(--aurora-ink); background:#ff6a80; }
+.legion-alert-warning .legion-alert-severity { background:#f8d55a; }
+.legion-alert-copy { min-width:0; overflow-wrap:anywhere; }
+.legion-alert-type { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#ff9aaa; }
+.legion-alert-warning .legion-alert-type { color:#f8d55a; }
+.legion-console .legion-alert-panel h3 { margin:0 0 4px; font-size:14px; font-weight:650; line-height:1.4; }
+.legion-alert-panel .legion-alert-copy p { margin:0 0 9px; font-size:13px; line-height:1.5; color:var(--aurora-secondary); }
+.legion-console .legion-alert-panel a.legion-alert-repair { display:inline-block; color:#40def7; padding:4px 10px; border:1px solid var(--aurora-border); border-radius:16px; text-decoration:none; font-size:12px; font-weight:650; }
+.legion-alert-repair::after { content:' →'; }
+.legion-alert-passed { padding:12px 0 0; border-top:1px solid var(--aurora-border); color:var(--aurora-secondary); font-size:12px; }
+.legion-alert-passed summary { cursor:pointer; color:#b4e9d5; }
+.legion-alert-passed p,.legion-alert-unknown p { margin:8px 0; font-size:12px; color:var(--aurora-secondary); }
+.legion-alert-unknown { padding:0 0 8px; }
+.legion-alert-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:14px; margin-top:12px; border-top:1px solid var(--aurora-border); }
+.legion-alert-summary { font-size:12px; color:var(--aurora-secondary); }
+.legion-alert-panel button:disabled { opacity:.55; cursor:wait; }
+@media (max-width:480px) { .legion-console .legion-alert-panel { padding:14px; } }
+@media (prefers-reduced-motion:reduce) { .legion-console .legion-alert-panel,.legion-console .sidebar-rail button.legion-alert-bell { animation:none !important; transition:none !important; } }

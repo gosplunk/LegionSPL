@@ -395,6 +395,7 @@ class LabDataRequestHandler(BaseHTTPRequestHandler):
         page = (
             PAGE_HTML.replace("__CSRF_TOKEN__", json.dumps(self.app.csrf_token))
             .replace("__CSP_NONCE__", self.app.csp_nonce)
+            .replace("__LEGION_THEME__", (PROJECT_ROOT / "assets/legion/legion.css").read_text(encoding="utf-8"))
         )
         body = page.encode("utf-8")
         self.send_response(HTTPStatus.OK)
@@ -553,20 +554,21 @@ PAGE_HTML = r"""<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Splunk Lab Data Studio</title>
+  <style nonce="__CSP_NONCE__">__LEGION_THEME__</style>
   <style nonce="__CSP_NONCE__">
     :root {
       color-scheme: dark;
-      --bg: #0b0f14;
-      --panel: #111821;
-      --panel-2: #151e29;
-      --line: #263241;
-      --text: #e8eef6;
-      --muted: #91a0b3;
-      --accent: #50d890;
-      --accent-strong: #24b36b;
-      --warning: #f1b84b;
-      --danger: #ff6b6b;
-      --code: #090d12;
+      --bg: var(--aurora-canvas);
+      --panel: var(--aurora-surface);
+      --panel-2: var(--aurora-elevated);
+      --line: var(--aurora-border);
+      --text: var(--aurora-text);
+      --muted: var(--aurora-muted);
+      --accent: var(--aurora-cyan);
+      --accent-strong: var(--aurora-focus);
+      --warning: var(--aurora-status-warning);
+      --danger: var(--aurora-status-error);
+      --code: var(--aurora-code);
     }
     * { box-sizing: border-box; }
     body {
@@ -578,6 +580,7 @@ PAGE_HTML = r"""<!doctype html>
     }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
+    :is(button,input,select,summary):focus-visible { outline:2px solid var(--aurora-focus); outline-offset:3px; }
     .shell { max-width: 1480px; margin: 0 auto; padding: 28px; }
     header { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 24px; }
     .eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
@@ -596,7 +599,7 @@ PAGE_HTML = r"""<!doctype html>
       white-space: nowrap;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
-    .dot.ok { background: var(--accent); }
+    .dot.ok { background: var(--aurora-status-success); }
     .panel { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
     .controls { display: grid; grid-template-columns: 2fr 1fr 1.25fr; gap: 14px; padding: 18px; margin-bottom: 18px; }
     label { display: grid; gap: 7px; color: var(--muted); font-size: 12px; font-weight: 650; }
@@ -657,7 +660,7 @@ PAGE_HTML = r"""<!doctype html>
       padding: 16px;
       min-width: 0;
     }
-    .card.selected { border-color: var(--accent-strong); background: #112019; }
+    .card.selected { border-color: var(--accent-strong); background: var(--aurora-selection); }
     .card-head { display: flex; gap: 11px; align-items: flex-start; }
     .card-head input { width: 18px; min-height: 18px; margin: 3px 0 0; accent-color: var(--accent-strong); }
     .card-title { font-weight: 750; font-size: 16px; }
@@ -673,7 +676,7 @@ PAGE_HTML = r"""<!doctype html>
       overflow: auto;
       border-radius: 10px;
       background: var(--code);
-      color: #c8d5e5;
+      color: var(--aurora-secondary);
       font: 11px/1.55 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
@@ -689,23 +692,23 @@ PAGE_HTML = r"""<!doctype html>
       padding: 14px 16px;
       border: 1px solid var(--line);
       border-radius: 14px;
-      background: rgba(17, 24, 33, .96);
+      background: color-mix(in srgb,var(--aurora-elevated) 96%,transparent);
       backdrop-filter: blur(12px);
     }
     .primary {
       border: 0;
       border-radius: 10px;
       background: var(--accent);
-      color: #07110b;
+      color: var(--aurora-ink);
       font-weight: 800;
       padding: 11px 18px;
     }
-    .primary:hover { background: #6fe4a5; }
+    .primary:hover { background: var(--aurora-action-primary-hover); }
     .primary:disabled { cursor: not-allowed; opacity: .45; }
     .result { display: none; margin-top: 14px; padding: 14px 16px; }
     .result.show { display: block; }
     .result.error { border-color: var(--danger); }
-    .result.success { border-color: var(--accent-strong); }
+    .result.success { border-color: var(--aurora-status-success); }
     .empty { padding: 42px; text-align: center; color: var(--muted); }
     @media (max-width: 860px) {
       .shell { padding: 18px; }

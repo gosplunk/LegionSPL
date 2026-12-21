@@ -12,6 +12,30 @@ from environment_profile import KNOWN_SOURCETYPE_SEMANTICS, load_environment_pro
 from minimal_question_to_answer import map_question_to_template
 from question_intelligence import infer_time_window
 from spl_field_binding import bind_fields_for_plan
+from spl_field_expressions import coalesce_expression
+
+FIELD_INVENTORY_ROW_LIMIT = 200
+
+
+def field_inventory_completeness_error(data: Any) -> str:
+    """A bounded field list proves observed names, never absence of other names."""
+    structured = data.get("structured", {}) if isinstance(data, dict) else {}
+    rows = structured.get("results") if isinstance(structured, dict) else None
+    if not isinstance(rows, list):
+        return "field_inventory_results_missing"
+    if structured.get("truncated") in (True, 1, "true", "1"):
+        return "field_inventory_truncated"
+    if structured.get("truncated") not in (False, 0, "false", "0"):
+        return "field_inventory_completeness_unverified"
+    total = structured.get("total_rows")
+    if "truncated" not in structured or total is None or isinstance(total, bool):
+        return "field_inventory_completeness_unverified"
+    try:
+        if int(total) != len(rows) or float(total) != int(total):
+            return "field_inventory_incomplete"
+    except (TypeError, ValueError, OverflowError):
+        return "field_inventory_completeness_unverified"
+    return ""
 
 
 def _index_expr_for_sourcetype(profile: dict[str, Any], sourcetype: str) -> str:
@@ -44,6 +68,7 @@ ROLE_PATTERNS: dict[str, tuple[str, ...]] = {
     "action": (r"^(action|eventname|activity|operation)$",),
     "uri": (r"^(uri(_path)?|url|request|path)$",),
     "user_agent": (r"^(useragent|user_agent|http_user_agent)$",),
+    "method": (r"^(method|http_method|verb)$",),
 }
 
 INTENT_ROLE_NEEDS: dict[str, tuple[str, ...]] = {
@@ -179,6 +204,8 @@ def _sample_raw_snippet(
     *,
     earliest_time: str = "-7d",
     latest_time: str = "now",
+    raw_events: list[str] | None = None,
+    timeout_seconds: float | None = None,
 ) -> str:
     from minimal_question_to_answer import run_splunk_query_args
 
@@ -195,11 +222,17 @@ def _sample_raw_snippet(
             },
             intent="field_discovery_raw_sample",
             summary_hint="raw sample",
+            **({"timeout_seconds": timeout_seconds, "max_attempts": 1} if timeout_seconds is not None else {}),
         )
         rows = data.get("structured", {}).get("results", []) if isinstance(data, dict) else []
         if isinstance(rows, list) and rows:
-            raw = str(rows[0].get("_raw", "")).strip()
-            return " ".join(raw.split())[:320]
+            raw_value = rows[0].get("_raw", "")
+            # A snippet is a prompt hint, never faithful extraction evidence.
+            # Retain a complete bounded value without normalizing whitespace or
+            # truncating it. Oversize events are unavailable, not partial facts.
+            if raw_events is not None and isinstance(raw_value, str) and 0 < len(raw_value) <= 2048:
+                raw_events.append(raw_value)
+            return " ".join(str(raw_value).split())[:320]
     except Exception:
         return ""
     return ""
@@ -210,6 +243,7 @@ def _live_field_inventory(
     indexes: list[str],
     *,
     sample_size: int = 25,
+    max_row_limit: int = FIELD_INVENTORY_ROW_LIMIT,
     earliest_time: str = "-7d",
     latest_time: str = "now",
 ) -> tuple[list[dict[str, Any]], str]:
@@ -217,11 +251,15 @@ def _live_field_inventory(
 
     if not sourcetype or not indexes:
         return [], "missing_sourcetype_or_indexes"
+    from spl_field_strategy import _bounded_probe_row_limit
+    max_row_limit = _bounded_probe_row_limit(max_row_limit)
     query_args = {
-        "query": _field_summary_query(indexes, sourcetype, sample_size),
+        "query": _field_summary_query(indexes, sourcetype, min(sample_size, max_row_limit)),
         "earliest_time": earliest_time,
         "latest_time": latest_time,
-        "row_limit": sample_size,
+        # The event sample bounds work; each sampled event may contain many
+        # fields. Reusing sample_size here silently cut 173 observed fields to 25.
+        "row_limit": max_row_limit,
     }
     try:
         data = run_splunk_query_args(
@@ -230,7 +268,7 @@ def _live_field_inventory(
             summary_hint="field discovery inventory",
         )
         fields = _extract_field_inventory(data)
-        return fields, ""
+        return fields, field_inventory_completeness_error(data)
     except Exception as exc:
         return [], f"{type(exc).__name__}:{exc}"
 
@@ -274,9 +312,9 @@ def _coalesce_hints(role_mappings: dict[str, list[str]]) -> dict[str, str]:
     for role, fields in role_mappings.items():
         cleaned = [f for f in fields if str(f).strip()]
         if len(cleaned) >= 2:
-            hints[role] = f"coalesce({','.join(cleaned)})"
+            hints[role] = coalesce_expression(cleaned)
         elif len(cleaned) == 1:
-            hints[role] = cleaned[0]
+            hints[role] = coalesce_expression(cleaned)
     return hints
 
 
@@ -291,9 +329,14 @@ def discover_fields_for_plan(
     sample_size: int = 25,
     use_llm_roles: bool = False,
     llm_model: str = "",
+    max_row_limit: int = FIELD_INVENTORY_ROW_LIMIT,
 ) -> dict[str, Any]:
     """Discover live fields and map them to semantic roles for writer hints."""
     started = time.time()
+    from spl_field_strategy import _bounded_probe_row_limit
+    max_row_limit = _bounded_probe_row_limit(max_row_limit)
+    for match in re.finditer(r"\brow(?:_|\s+)limit\s*[:=]\s*(-?\d+)", question, re.I):
+        max_row_limit = min(max_row_limit, _bounded_probe_row_limit(int(match.group(1))))
     profile = profile if isinstance(profile, dict) else load_environment_profile()
     bound = bound if isinstance(bound, dict) else bind_fields_for_plan(question, planner_output, profile=profile)
     earliest_time, latest_time = infer_time_window(question)
@@ -313,12 +356,25 @@ def discover_fields_for_plan(
         except Exception:
             pass
 
-    st_to_idx = profile.get("sourcetype_to_indexes", {}) if isinstance(profile, dict) else {}
-    indexes = [str(i).strip() for i in st_to_idx.get(sourcetype, []) if str(i).strip()] if sourcetype else []
+    from question_intelligence import extract_explicit_dataset_locks
+    indexes = extract_explicit_dataset_locks(question)["indexes"]
+    if not indexes:
+        indexes = [str(value) for value in bound.get("indexes", []) if value]
     if not indexes and sourcetype:
-        m = re.search(r"index=([^\s|)]+)", index_expr)
-        if m:
-            indexes = [m.group(1).strip('"')]
+        # Parse complete positive dataset branches. Negation/unknown syntax must
+        # not be converted into a broader union of every mentioned index.
+        from intent_scope import selection_atoms, UnprovenScope
+        try:
+            branches = selection_atoms(index_expr, branches=True)
+            if all(len(branch) == 1 and branch[0][0:2] == ('index', '=')
+                   and '*' not in branch[0][2] for branch in branches):
+                indexes = list(dict.fromkeys(branch[0][2] for branch in branches))
+        except UnprovenScope:
+            pass
+    if indexes:
+        from build_environment_profile import _escape_spl_literal
+        terms = [f'index="{_escape_spl_literal(value)}"' for value in indexes]
+        index_expr = terms[0] if len(terms) == 1 else '(' + ' OR '.join(terms) + ')'
 
     profile_rows = _profile_field_rows(profile, sourcetype) if sourcetype else []
     profile_fields = [str(r.get("field", "")).strip() for r in profile_rows if str(r.get("field", "")).strip()]
@@ -330,6 +386,7 @@ def discover_fields_for_plan(
             sourcetype,
             indexes,
             sample_size=sample_size,
+            max_row_limit=max_row_limit,
             earliest_time=earliest_time,
             latest_time=latest_time,
         )
@@ -339,6 +396,27 @@ def discover_fields_for_plan(
         for r in (live_fields or profile_rows)
         if isinstance(r, dict) and str(r.get("field", "")).strip()
     ]
+    sample_rows = live_fields or profile_rows
+    field_samples = {
+        str(row.get("field", "")).strip(): [
+            str(value).strip()
+            for value in row.get("sample_values", [])[:5]
+            if str(value).strip()
+        ]
+        for row in sample_rows[:20]
+        if isinstance(row, dict)
+        and str(row.get("field", "")).strip()
+        and isinstance(row.get("sample_values", []), list)
+    }
+    # Exact live input values are private evidence for the Regex SME. Keep
+    # historical stripped field_samples unchanged for existing field hints.
+    field_samples_exact = {
+        str(row.get("field", "")).strip(): [value for value in row.get("sample_values", [])[:5]
+            if isinstance(value, str) and 0 < len(value) <= 2048]
+        for row in live_fields[:20]
+        if isinstance(row, dict) and str(row.get("field", "")).strip()
+        and isinstance(row.get("sample_values", []), list)
+    }
     interesting = _interesting_field_examples(live_fields or profile_rows, limit=12)
     inferred_roles = _infer_roles_from_fields(
         live_fields or profile_rows,
@@ -350,12 +428,13 @@ def discover_fields_for_plan(
     coalesce_hints = _coalesce_hints(role_mappings)
 
     raw_sample = ""
-    if include_raw_sample and sourcetype and live_probe and not probe_error:
+    raw_events: list[str] = []
+    raw_sample_collected = bool(include_raw_sample and sourcetype and indexes and live_probe and not probe_error)
+    if raw_sample_collected:
         raw_sample = _sample_raw_snippet(
-            index_expr,
-            sourcetype,
-            earliest_time=earliest_time,
-            latest_time=latest_time,
+            index_expr, sourcetype,
+            earliest_time=earliest_time, latest_time=latest_time,
+            raw_events=raw_events,
         )
 
     llm_roles: dict[str, Any] = {}
@@ -391,12 +470,19 @@ def discover_fields_for_plan(
         "live_probe": live_probe,
         "probe_error": probe_error,
         "field_count": len(discovered_fields),
-        "discovered_fields": discovered_fields[:20],
+        "discovered_fields": discovered_fields[:FIELD_INVENTORY_ROW_LIMIT],
+        "inventory_complete": bool(live_fields) and not probe_error,
+        "inventory_row_limit": max_row_limit,
+        "field_samples": field_samples,
+        "field_samples_exact": field_samples_exact,
+        "field_samples_source": ("live_mcp_partial" if probe_error else "live_mcp") if live_fields else ("profile" if profile_rows else "none"),
         "interesting_fields": interesting,
         "role_mappings": role_mappings,
         "coalesce_hints": coalesce_hints,
         "semantic_aliases": semantic_aliases,
         "raw_sample": raw_sample,
+        "raw_events": raw_events,
+        "raw_sample_collected": raw_sample_collected,
         "profile_field_count": len(profile_fields),
         "new_fields_vs_profile": new_vs_profile[:12],
         "roles_needed": list(needs),
@@ -404,7 +490,7 @@ def discover_fields_for_plan(
         "roles_satisfied_ratio": round(roles_satisfied / len(needs), 3) if needs else 1.0,
         "llm_roles": llm_roles,
         "duration_ms": duration_ms,
-        "source": "live_mcp" if live_fields else ("profile" if profile_fields else "none"),
+        "source": ("live_mcp_partial" if probe_error else "live_mcp") if live_fields else ("profile" if profile_fields else "none"),
     }
 
 
@@ -414,13 +500,23 @@ def enrich_field_bind_with_discovery(
 ) -> dict[str, Any]:
     """Merge discovery output into field_bind payload for writer prompts."""
     merged = dict(bound or {})
+    # Observations belong to their exact probed source. Keeping an earlier
+    # inventory-wide candidate list here made downstream verification probe
+    # unrelated sources and project their first identity into the writer.
+    selected = str(discovery.get('sourcetype') or '')
+    indexes = discovery.get('indexes') or []
+    if selected and indexes and discovery.get('live_probe'):
+        domains = [{'index': index, 'sourcetype': selected} for index in indexes]
+        merged['uninspected_candidate_domains'] = [row for row in merged.get('candidate_domains', []) if row not in domains]
+        merged.update(sourcetype=selected, indexes=list(indexes), candidate_domains=domains,
+            index_expr=discovery.get('index_expr', ''))
     disc_fields = discovery.get("discovered_fields", [])
     if isinstance(disc_fields, list) and disc_fields:
         hints = list(merged.get("field_hints", [])) if isinstance(merged.get("field_hints"), list) else []
         for field in disc_fields:
             if field not in hints:
                 hints.append(field)
-        merged["field_hints"] = hints[:16]
+        merged["field_hints"] = hints[:FIELD_INVENTORY_ROW_LIMIT]
     if discovery.get("coalesce_hints"):
         merged["coalesce_hints"] = discovery.get("coalesce_hints")
     if discovery.get("role_mappings"):
@@ -436,6 +532,8 @@ def enrich_field_bind_with_discovery(
     merged["field_discovery"] = {
         "source": discovery.get("source"),
         "field_count": discovery.get("field_count"),
+        "inventory_complete": discovery.get("inventory_complete", False),
+        "probe_error": discovery.get("probe_error", ""),
         "roles_satisfied_ratio": discovery.get("roles_satisfied_ratio"),
         "new_fields_vs_profile": discovery.get("new_fields_vs_profile", [])[:8],
         "earliest_time": discovery.get("earliest_time"),

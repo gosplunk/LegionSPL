@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+lab_operator_name="$(id -un)"
+lab_controller_container=agtsmith-ui-deploy
+if [[ "$(docker inspect --format '{{.State.Running}}' "$lab_controller_container" 2>/dev/null || true)" != true ]]; then
+  lab_controller_container=agtsmith-lab-worker
+fi
+if [[ "$(docker inspect --format '{{.State.Running}}' "$lab_controller_container" 2>/dev/null || true)" != true ]]; then
+  echo 'Controller containers are offline. Start the existing Legion deployment before dispatching work.' >&2
+  exit 3
+fi
+exec docker exec -i --env "LOGNAME=${lab_operator_name}" "$lab_controller_container" python -m services.lab_orchestrator "$@"

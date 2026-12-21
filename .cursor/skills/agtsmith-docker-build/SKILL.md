@@ -45,6 +45,16 @@ Optional NVIDIA host metrics overlay:
 .cursor/skills/agtsmith-docker-build/scripts/deploy.sh --nvidia
 ```
 
+For storage maintenance that must preserve running worker containers:
+
+```bash
+.cursor/skills/agtsmith-docker-build/scripts/deploy.sh --ui-only
+```
+
+After successful identity and HTTP verification, deployment applies the bounded
+image/cache retention described in the deploy contract. `python3 scripts/docker_deploy.py
+cleanup` prints a plan without deleting images; `cleanup --apply` executes it.
+
 Tail logs after a failed deploy:
 
 ```bash

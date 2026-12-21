@@ -3,10 +3,8 @@
 
 from __future__ import annotations
 
-import os
 import sys
 import tempfile
-import types
 from pathlib import Path
 import unittest
 
@@ -18,134 +16,26 @@ _LINKS_GET_SPLUNK_BASE_URL = None
 _LINKS_GET_SPLUNK_MCP_URL = None
 
 
-def _install_stub_modules() -> None:
-    global _LINKS_PARSE_ENV_FILE
-    global _LINKS_WRITE_ENV_FILE
-    global _LINKS_GET_SPLUNK_BASE_URL
-    global _LINKS_GET_SPLUNK_MCP_URL
-
-    def _parse_env_file(path: Path) -> tuple[list[str], dict[str, str]]:
-        target = Path(path)
-        if not target.exists():
-            return [], {}
-        lines = target.read_text(encoding="utf-8").splitlines()
-        values: dict[str, str] = {}
-        for line in lines:
-            raw = line.strip()
-            if not raw or raw.startswith("#") or "=" not in raw:
-                continue
-            key, value = line.split("=", 1)
-            values[key.strip()] = value.strip()
-        return lines, values
-
-    def _write_env_file(updates: dict[str, str], path: Path) -> None:
-        target = Path(path)
-        _lines, values = _parse_env_file(target)
-        values.update(updates)
-        body = "\n".join(f"{key}={value}" for key, value in values.items()) + "\n"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(body, encoding="utf-8")
-
-    stubs: dict[str, types.ModuleType] = {}
-
-    mod = types.ModuleType("langgraph_agentic_soc")
-    mod.run_agentic_investigation = lambda *args, **kwargs: {}
-    stubs["langgraph_agentic_soc"] = mod
-
-    mod = types.ModuleType("langgraph_case_state")
-    mod.bootstrap_graph_case_state = lambda *args, **kwargs: {}
-    mod.snapshot_graph_case_state = lambda *args, **kwargs: {}
-    stubs["langgraph_case_state"] = mod
-
-    mod = types.ModuleType("langgraph_multi_model_soc")
-    mod.describe_multi_model_graph = lambda *args, **kwargs: {}
-    mod.run_multi_model_soc = lambda *args, **kwargs: {}
-    stubs["langgraph_multi_model_soc"] = mod
-
-    mod = types.ModuleType("local_learning")
-    mod.ensure_learning_registry = lambda *args, **kwargs: None
-    mod.generate_self_learn_candidates = lambda *args, **kwargs: {}
-    mod.learning_registry_summary = lambda *args, **kwargs: {}
-    mod.load_learning_progress = lambda *args, **kwargs: {}
-    mod.set_learning_record_status = lambda *args, **kwargs: False
-    stubs["local_learning"] = mod
-
-    mod = types.ModuleType("minimal_question_to_answer")
-    mod.map_question_to_template = lambda *args, **kwargs: None
-    mod.run_splunk_get_indexes = lambda *args, **kwargs: {}
-    mod.run_splunk_get_info = lambda *args, **kwargs: {}
-    mod.run_splunk_get_metadata = lambda *args, **kwargs: {}
-    mod.run_splunk_query_args = lambda *args, **kwargs: {}
-    mod.summarize_with_ollama_model = lambda *args, **kwargs: ""
-    mod.template_to_query_args = lambda *args, **kwargs: {}
-    mod.MCPRequestTimeout = type("MCPRequestTimeout", (TimeoutError,), {})
-    stubs["minimal_question_to_answer"] = mod
-
-    mod = types.ModuleType("ollama_log_stream")
-    mod.RemoteLogSourceRegistry = type("RemoteLogSourceRegistry", (), {})
-    mod.StreamParams = type("StreamParams", (), {})
-    mod.format_sse = lambda *args, **kwargs: b""
-    mod.get_remote_health_url = lambda *args, **kwargs: ""
-    mod.redact_secrets = lambda value: value
-    mod.role_allowed = lambda role: role in {"admin", "ops"}
-    stubs["ollama_log_stream"] = mod
-
-    mod = types.ModuleType("environment_profile")
-    mod.load_environment_profile = lambda *args, **kwargs: {}
-    mod.suggest_domains_for_question = lambda *args, **kwargs: []
-    stubs["environment_profile"] = mod
-
-    mod = types.ModuleType("investigation_playbooks")
-    mod.playbook_for_intent = lambda *args, **kwargs: {}
-    mod.playbook_target_order = lambda *args, **kwargs: []
-    mod.playbook_targets_for_intent = lambda *args, **kwargs: []
-    stubs["investigation_playbooks"] = mod
-
-    mod = types.ModuleType("runtime_config")
-    mod.DEFAULT_MODEL_AGENTIC_CONTINUATION_REVIEWER = "stub"
-    mod.DEFAULT_MODEL_EVIDENCE_REVIEWER = "stub"
-    mod.DEFAULT_MODEL_FINAL_SUMMARY = "stub"
-    mod.DEFAULT_MODEL_PEER_REVIEWER = "stub"
-    mod.DEFAULT_MODEL_PEER_REVIEWER_2 = "stub"
-    mod.DEFAULT_MODEL_QUERY_PLANNER = "stub"
-    mod.DEFAULT_MODEL_QUERY_REPAIR = "stub"
-    mod.DEFAULT_MODEL_QUERY_WRITER = "stub"
-    mod.DEFAULT_MODEL_SECURITY_REVIEWER = "stub"
-    mod.UI_ENV_PATH = Path("/tmp/agtsmith-ui.env")
-    mod.display_path = lambda path: str(path)
-    mod.get_edge_llm_enabled = lambda: False
-    mod.get_edge_llm_host = lambda: ""
-    mod.get_edge_llm_model = lambda: ""
-    mod.get_edge_llm_role = lambda: ""
-    mod.get_edge_llm_timeout_sec = lambda: 30
-    mod.get_ollama_host = lambda: ""
-    mod.get_splunk_base_url = lambda: "https://127.0.0.1:8089"
-    mod.get_splunk_mcp_url = lambda: ""
-    mod.get_runtime_secret = lambda name, default="": default
-    mod.parse_env_file = _parse_env_file
-    mod.write_env_file = _write_env_file
-    _LINKS_PARSE_ENV_FILE = mod.parse_env_file
-    _LINKS_WRITE_ENV_FILE = mod.write_env_file
-    _LINKS_GET_SPLUNK_BASE_URL = mod.get_splunk_base_url
-    _LINKS_GET_SPLUNK_MCP_URL = mod.get_splunk_mcp_url
-    stubs["runtime_config"] = mod
-
-    mod = types.ModuleType("case_store")
-    mod.build_case_timeline = lambda *args, **kwargs: []
-    mod.case_store_backend = lambda *args, **kwargs: "memory"
-    mod.load_case = lambda *args, **kwargs: {}
-    mod.load_case_node = lambda *args, **kwargs: {}
-    mod.list_recent_cases = lambda *args, **kwargs: []
-    mod.persist_case_result = lambda *args, **kwargs: {}
-    stubs["case_store"] = mod
-
-    for name, module in stubs.items():
-        sys.modules[name] = module
+def _read_env(path: Path) -> tuple[list[str], dict[str, str]]:
+    lines = Path(path).read_text().splitlines() if Path(path).exists() else []
+    values = dict(line.split("=", 1) for line in lines if "=" in line and not line.startswith("#"))
+    return lines, values
 
 
-_install_stub_modules()
+def _write_env(updates: dict[str, str], path: Path) -> None:
+    _lines, values = _read_env(path)
+    values.update(updates)
+    Path(path).write_text("\n".join(f"{key}={value}" for key, value in values.items()) + "\n")
 
-import web_ui_server as wus
+
+# Reuse the current complete, offline UI import boundary instead of obsolete
+# partial orchestration stubs. No real Splunk/model implementation is imported.
+from scripts.tests.test_web_ui_layout import wus
+
+_LINKS_PARSE_ENV_FILE = _read_env
+_LINKS_WRITE_ENV_FILE = _write_env
+_LINKS_GET_SPLUNK_BASE_URL = lambda: "https://127.0.0.1:8089"
+_LINKS_GET_SPLUNK_MCP_URL = lambda: ""
 
 
 class SplunkLinkResolutionTests(unittest.TestCase):
@@ -186,6 +76,27 @@ class SplunkLinkResolutionTests(unittest.TestCase):
             wus._splunk_search_url_base(),
             "https://splunk-web.example.local:9443/en-US/app/search/search",
         )
+
+    def test_explicit_full_app_context_and_proxy_prefix_are_preserved(self) -> None:
+        for configured, expected in [
+            ("https://web.example:9443/en-GB/app/security_suite/search", "https://web.example:9443/en-GB/app/security_suite/search"),
+            ("https://web.example/splunk", "https://web.example/splunk/en-US/app/search/search"),
+        ]:
+            with self.subTest(configured=configured):
+                wus.write_env_file({"SPLUNK_WEB_URL": configured}, wus.UI_ENV_PATH)
+                self.assertEqual(wus._splunk_search_url_base(), expected)
+
+    def test_unsafe_explicit_browser_configuration_has_no_link(self) -> None:
+        for configured in [
+            "javascript:alert(1)", "https://name:secret@web.example:8000",
+            "https://web.example:8000/?token=secret", "https://web.example:8000/#token",
+            "https://web.example:8089", "https://web.example/services/mcp",
+            "https://web.example/%73ervices/mcp", "https://[invalid", "https://web.example:bad",
+            "https://web.example/with space", "https://web.example\\services/mcp",
+        ]:
+            with self.subTest(configured=configured):
+                wus.write_env_file({"SPLUNK_WEB_URL": configured}, wus.UI_ENV_PATH)
+                self.assertEqual(wus._splunk_search_url_base(), "")
 
     def test_auto_detect_prefers_https_then_http_on_same_host(self) -> None:
         wus.write_env_file(

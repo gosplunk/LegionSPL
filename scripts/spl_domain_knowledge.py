@@ -46,9 +46,9 @@ BUILTIN_PATTERNS: list[dict[str, Any]] = [
         "intent": "top_indexes",
         "triggers": ["busiest indexes", "most events", "top indexes", "indexes had the most", "indexes have data"],
         "preferred_tool": "splunk_run_query",
-        "query_template": "search index=* NOT index=_* | stats count by index | sort - count",
+        "query_template": "| tstats count where index=* NOT index=_* by index | sort - count",
         "anti_patterns": [r"\|\s*stats\s+count\s*$"],
-        "explanation": "Rank indexes by event volume with stats count by index.",
+        "explanation": "Rank indexes by time-bounded event volume using read-only index summaries.",
         "tags": ["inventory", "top_n"],
         "priority": 80,
     },
@@ -297,6 +297,9 @@ BUILTIN_PATTERNS: list[dict[str, Any]] = [
         "id": "windows_failed_logon_eventcode",
         "intent": "windows_auth_failures",
         "triggers": ["windows failed logon", "windows failed login", "eventcode 4625", "eventid 4625"],
+        "trigger_regex": [
+            r"\bwindows\b.*\b(?:failed|failure|invalid)\b.*\b(?:logins?|logons?|authentication)\b",
+        ],
         "preferred_tool": "splunk_run_query",
         "query_template": "",
         "anti_patterns": [r"xmlwineventlog(?!.*4625)", r"wineventlog(?!.*4625)"],
@@ -319,9 +322,11 @@ class DomainPattern:
     explanation: str
     tags: tuple[str, ...]
     priority: int
+    inference_eligible: bool = True
 
     @classmethod
     def from_row(cls, row: dict[str, Any]) -> DomainPattern:
+        from retrieval_eligibility import inference_record_eligible
         return cls(
             id=str(row.get("id", "")).strip(),
             intent=str(row.get("intent", "")).strip(),
@@ -333,6 +338,7 @@ class DomainPattern:
             explanation=str(row.get("explanation", "")).strip(),
             tags=tuple(str(x).strip() for x in row.get("tags", []) if str(x).strip()),
             priority=int(row.get("priority", 50) or 50),
+            inference_eligible=inference_record_eligible(row),
         )
 
 
@@ -406,7 +412,7 @@ def _question_needs_time_scoped_search(question: str) -> bool:
     return bool(question_disqualified_for_deterministic(question))
 
 
-def _score_pattern(pattern: DomainPattern, question: str, intent: str = "") -> float:
+def _score_pattern(pattern: DomainPattern, question: str, intent: str = "", *, mapped_intent: str | None = None) -> float:
     q = (question or "").strip().lower()
     if not q:
         return 0.0
@@ -430,8 +436,9 @@ def _score_pattern(pattern: DomainPattern, question: str, intent: str = "") -> f
                 regex_hit = True
         except re.error:
             continue
-    mapped = map_question_to_template(question)
-    mapped_match = mapped.intent == pattern.intent
+    if mapped_intent is None:
+        mapped_intent = map_question_to_template(question).intent
+    mapped_match = mapped_intent == pattern.intent
     if mapped_match:
         score += 15.0
     # Eligibility gate: a pattern's own anti_patterns/query_template only apply when
@@ -502,8 +509,14 @@ def _score_pattern(pattern: DomainPattern, question: str, intent: str = "") -> f
 
 def match_patterns(question: str, *, intent: str = "", min_score: float = 70.0) -> list[tuple[DomainPattern, float]]:
     scored: list[tuple[DomainPattern, float]] = []
+    # Template interpretation is question-owned, identical across all patterns.
+    # Compute it once without caching mutable environment-dependent decisions.
+    mapped_intent = map_question_to_template(question).intent
+    from retrieval_eligibility import inference_record_eligible
     for pattern in load_patterns():
-        value = _score_pattern(pattern, question, intent=intent)
+        if not pattern.inference_eligible or not inference_record_eligible({"tags": pattern.tags}):
+            continue
+        value = _score_pattern(pattern, question, intent=intent, mapped_intent=mapped_intent)
         if value >= min_score:
             scored.append((pattern, value))
     scored.sort(key=lambda item: (item[1], item[0].priority), reverse=True)
@@ -542,22 +555,33 @@ def resolve_domain_knowledge(question: str, *, intent: str = "") -> DomainResolu
     )
 
 
-def format_domain_knowledge_context(resolution: DomainResolution | None, *, max_chars: int = 900) -> str:
+def domain_guidance_scope_compatible(question: str, query: str) -> bool:
+    """Optional guidance eligibility only; never authorize or alter a candidate."""
+    from document_example_scope import document_example_scope_compatible
+    return document_example_scope_compatible(question, query)
+
+
+def format_domain_knowledge_context(resolution: DomainResolution | None, *, max_chars: int = 900, question: str = "") -> str:
     if resolution is None:
         return ""
-    lines = [
-        "SPL domain oracle (authoritative for this question shape):",
-        f"- pattern_id: {resolution.pattern_id}",
-        f"- intent: {resolution.intent}",
-        f"- preferred_tool: {resolution.preferred_tool}",
-        f"- guidance: {resolution.explanation}",
-    ]
-    if resolution.query:
-        lines.append(f"- canonical_query: {resolution.query}")
-    if resolution.anti_patterns:
-        lines.append("- avoid_patterns: " + "; ".join(resolution.anti_patterns[:4]))
-    text = "\n".join(lines)
-    return text[:max_chars]
+    if question and not domain_guidance_scope_compatible(question, resolution.query):
+        return ""
+    # A lexical pattern match is syntax guidance, not proof of the user's
+    # analytical intent. Keep the record atomic through downstream RAG budgets
+    # so an omitted query cannot leave an apparently authoritative heading.
+    record = {
+        "pattern_id": resolution.pattern_id,
+        "intent": resolution.intent,
+        "preferred_tool": resolution.preferred_tool,
+        "guidance": resolution.explanation,
+        "example_query": resolution.query,
+        "avoid_patterns": list(resolution.anti_patterns[:4]),
+    }
+    text = (
+        "Optional domain syntax guidance (advisory; original request and verified facts take precedence):\n"
+        "```json\n" + json.dumps(record, ensure_ascii=False) + "\n```"
+    )
+    return text if len(text) <= max(0, int(max_chars)) else ""
 
 
 def validate_query_against_domain_knowledge(

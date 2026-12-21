@@ -58,9 +58,20 @@ def main() -> int:
             "Is Splunk's own internal health okay, any errors or warnings in the last 24 hours?",
         ),
         (
-            "fail_non_search_prefix",
+            "pass_read_only_tstats_inventory",
             {
-                "query": "| tstats count where index=_internal by sourcetype",
+                "query": "| tstats count where index=* NOT index=_* by index | sort - count",
+                "earliest_time": "-24h",
+                "latest_time": "now",
+                "row_limit": 10,
+            },
+            True,
+            "query_policy_ok",
+        ),
+        (
+            "fail_non_read_only_prefix",
+            {
+                "query": "| inputlookup untrusted.csv",
                 "earliest_time": "-24h",
                 "latest_time": "now",
                 "row_limit": 10,

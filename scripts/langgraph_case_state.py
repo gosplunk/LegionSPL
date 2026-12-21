@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import time
+from copy import deepcopy
 from typing import Any, TypedDict
 
 
@@ -132,4 +133,15 @@ def snapshot_graph_case_state(
             "updated_at": int(time.time()),
         }
     )
+    packet = (result_body.get('investigation') or {}).get('evidence') or {}
+    packet_ids = list((previous or {}).get('evidence_packet_ids') or [])
+    if packet.get('packet_id') and packet['packet_id'] not in packet_ids:
+        packet_ids.append(packet['packet_id'])
+    clarification = result_body.get('semantic_clarification') or {}
+    state.update(version='2.0',
+        environment=deepcopy(result_body.get('mode') or (previous or {}).get('environment') or {}),
+        evidence_packet_ids=packet_ids[-100:],
+        unresolved_questions=[clarification.get('prompt') or clarification.get('question')]
+            if clarification.get('required') else [],
+        hypotheses=deepcopy((result_body.get('investigation') or {}).get('analysis', {}).get('hypotheses', [])))
     return state

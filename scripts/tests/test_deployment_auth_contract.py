@@ -2,14 +2,47 @@
 
 from __future__ import annotations
 
+import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class DeploymentAuthContractTests(unittest.TestCase):
+    @staticmethod
+    def screenshot_capture_module():
+        path = ROOT / ".cursor/skills/agtsmith-screenshots/scripts/capture.py"
+        spec = importlib.util.spec_from_file_location("screenshot_capture_contract", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_product_screenshot_targets_require_normal_authentication(self) -> None:
+        capture = self.screenshot_capture_module()
+        manifest = capture.load_manifest(ROOT / ".cursor/skills/agtsmith-screenshots/manifest.yaml")
+        for target in manifest["targets"]:
+            if target["url"].startswith("http://127.0.0.1:8787") and target["id"] != "login":
+                with self.subTest(target=target["id"]):
+                    self.assertEqual(target.get("auth"), "agtsmith")
+
+    def test_protected_screenshot_never_saves_login_or_setup_as_product_proof(self) -> None:
+        capture = self.screenshot_capture_module()
+        for route in ("/login", "/setup/first-run"):
+            with self.subTest(route=route), tempfile.TemporaryDirectory() as output:
+                page = mock.Mock()
+                page.url = "http://127.0.0.1:8787" + route
+                page.locator.return_value.count.return_value = 0
+                target = {"id": "investigation", "url": "http://127.0.0.1:8787/",
+                          "auth": "agtsmith", "skip_if_unreachable": True}
+                with mock.patch.object(capture, "agtsmith_login"), self.assertRaises(capture.AuthenticationError):
+                    capture.capture_target(page, target, Path(output), "contract")
+                page.screenshot.assert_not_called()
+                self.assertEqual(list(Path(output).iterdir()), [])
+
     def test_deploy_compose_does_not_enable_seed_auth(self) -> None:
         compose = (ROOT / "docker-compose.deploy.yml").read_text(encoding="utf-8")
         self.assertNotIn("AGTSMITH_DEV_SEED_AUTH: \"1\"", compose)
@@ -57,6 +90,8 @@ class DeploymentAuthContractTests(unittest.TestCase):
         server = (ROOT / "scripts" / "web_ui_server.py").read_text(encoding="utf-8")
         self.assertIn("def _first_run_setup_required", server)
         self.assertIn('"/setup/first-run"', server)
+        self.assertNotIn('<input id=\\"login-username\\" name=\\"username\\" autocomplete=\\"username\\" value=\\"admin\\"', server)
+        self.assertNotIn('<input id=\\"login-password\\" type=\\"password\\" name=\\"password\\" autocomplete=\\"current-password\\" value=\\"changeme\\"', server)
 
 
 if __name__ == "__main__":

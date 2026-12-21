@@ -1,0 +1,37 @@
+{
+  "retrieved_on": "2026-10-21",
+  "assets": {
+    "mistral.svg": {
+      "url": "https://mistral.ai/cms-media/api/documents/file/Mistral_Logos_2026.zip",
+      "archive_path": "Mistral_Logos_2026/Icon/Gradient/RGB/SVG/Mistral-Icon-Gradient-RGB.svg",
+      "license": "Mistral brand guidelines",
+      "terms_url": "https://mistral.ai/brand",
+      "sha256": "5aa0534fb52009c3ef9321544cd14d4b84ba34d4ee041abb3bdde9c3f2e765ca"
+    },
+    "granite.svg": {
+      "url": "https://raw.githubusercontent.com/ibm-granite/docs/3143babc6c70fbb368c7e8baec7c476e34ea9765/static/images/granite-icon.svg",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-Granite.txt",
+      "sha256": "1e0ca91a203d5619941ffacf42921a2114fbbea67996e2d5dde6e1263a20498f"
+    },
+    "gemma.svg": {
+      "url": "https://raw.githubusercontent.com/google-deepmind/gemma/9e1f74131ba9d45e5fe6ae7bb3941d9f2abb39c3/docs/images/icon.svg",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-Gemma.txt",
+      "sha256": "32f303f34d5b32db3a5bea76f850b6a0b127cd7490abb54d89679e95e0aa1ed6"
+    },
+    "foundation_sec.svg": {
+      "url": "https://raw.githubusercontent.com/cisco-foundation-ai/vulnerability-localization-benchmark/fa50b671aa0b954d73691d6ef8d592d42a2ac1e0/docs/white-logo-no-text.svg",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-Foundation-AI.txt",
+      "notice_file": "NOTICE-Foundation-AI.txt",
+      "sha256": "1ad5f502be96d597d0a4fdc8e20673681c021ad2004f600f4365c147c1f87d0b"
+    },
+    "unknown.svg": {
+      "url": "",
+      "license": "LegionSPL repository license",
+      "original": true,
+      "sha256": "b40a995f85d8c624c95f51d0bbcb47252630f28e2f4d6cf54b589229bd9c15ba"
+    }
+  }
+}

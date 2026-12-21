@@ -30,6 +30,24 @@ This runs:
 - query template safety rules
 - query policy pass/fail regression cases
 - deterministic core-TDIR enrichment logic (`tdir_case`)
+- public train/dev generated-scenario reconciliation and public SPL oracles
+- Boolean V1 contract/oracle regressions
+
+`make check` is the normal protected-eval-free development gate. It must not
+read or enumerate holdout/eval21 data, generated holdout artifacts, or their
+manifests. To verify that boundary itself, run:
+
+```bash
+make check-protected-access-trap
+```
+
+Protected evaluation remains deliberately explicit and is never part of normal
+development validation:
+
+```bash
+make holdout-baseline-replay
+make holdout-eval-live
+```
 
 Expected:
 - all stages complete without errors

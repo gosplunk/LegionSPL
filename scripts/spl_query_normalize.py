@@ -9,6 +9,26 @@ from typing import Any
 from environment_profile import load_environment_profile
 
 
+def normalize_search_prefix(query: str) -> str:
+    """Make SPL's implicit search command explicit without changing its terms."""
+    text = query.strip()
+    from query_policy import initial_query_command, FORBIDDEN_COMMANDS
+    command, leading_separator = initial_query_command(text)
+    if command in FORBIDDEN_COMMANDS:
+        return text  # An explicit command must retain its policy identity.
+    if command == 'search' and leading_separator:
+        # One recognized explicit search separator is syntax-equivalent. Never
+        # remove a generating-command separator, empty stage, or quoted pipe.
+        explicit = re.match(r"\|\s*(?i:search)\s+", text)
+        return 'search ' + text[explicit.end():]
+    explicit = re.match(r"(?i:search)\s+", text)
+    if explicit:
+        return "search " + text[explicit.end():]
+    if text and not text.startswith("|"):
+        return "search " + text
+    return text
+
+
 def _split_sourcetype_token(token: str) -> tuple[str, str]:
     """Split a raw sourcetype token into (value, trailing_structural_chars).
 
@@ -33,30 +53,47 @@ def _clean_sourcetype_token(token: str) -> str:
 
 
 def normalize_sourcetype_clauses(query: str) -> str:
-    """Quote sourcetype values and strip trailing punctuation from bare tokens."""
+    """Quote bare dataset tokens without changing literals or identities.
+
+    Quoted strings are copied as complete lexical units. In particular a
+    search term containing ``sourcetype=...`` is data, and quoted sourcetype
+    punctuation and repeated spaces are meaningful bytes.
+    """
     text = str(query or "")
-    if not text:
-        return text
+    parts = []
+    position = 0
+    while position < len(text):
+        char = text[position]
+        if char in {"\"", "'"}:
+            start, quote = position, char
+            position += 1
+            while position < len(text):
+                if text[position] == "\\":
+                    position += 2
+                elif text[position] == quote:
+                    position += 1
+                    break
+                else:
+                    position += 1
+            parts.append(text[start:position])
+            continue
+        match = re.match(r"sourcetype=([^\s|\"']+)", text[position:], re.I)
+        if match and (position == 0 or text[position-1] not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.:-"):
+            value, trailing = _split_sourcetype_token(match.group(1))
+            parts.append(f'sourcetype="{value}"{trailing}')
+            position += match.end()
+        else:
+            parts.append(char)
+            position += 1
+    return "".join(parts).strip()
 
-    def _repl_quoted(match: re.Match[str]) -> str:
-        value, trailing = _split_sourcetype_token(match.group(1))
-        return f'sourcetype="{value}"{trailing}' if value else match.group(0)
 
-    def _repl_bare(match: re.Match[str]) -> str:
-        value, trailing = _split_sourcetype_token(match.group(1))
-        return f'sourcetype="{value}"{trailing}' if value else match.group(0)
-
-    text = re.sub(r'sourcetype="([^"]+)"', _repl_quoted, text, flags=re.IGNORECASE)
-    text = re.sub(r"sourcetype=([^\s|\"]+)", _repl_bare, text, flags=re.IGNORECASE)
-    return re.sub(r"\s+", " ", text).strip()
-
-
-def _known_sourcetypes(profile: dict[str, Any] | None) -> dict[str, str]:
+def _known_sourcetypes(profile: dict[str, Any] | None) -> set[str]:
     profile = profile if isinstance(profile, dict) else load_environment_profile()
     st_to_idx = profile.get("sourcetype_to_indexes", {}) if isinstance(profile, dict) else {}
     if not isinstance(st_to_idx, dict):
-        return {}
-    return {str(k).strip().lower(): str(k).strip() for k in st_to_idx.keys() if str(k).strip()}
+        return set()
+    return {str(k).strip() for k in st_to_idx.keys() if str(k).strip()}
 
 
 HALLUCINATED_SOURCETYPE_MAP = {
@@ -66,14 +103,16 @@ HALLUCINATED_SOURCETYPE_MAP = {
 }
 
 
-def _remap_hallucinated_sourcetypes(query: str, known: dict[str, str]) -> str:
+def _remap_hallucinated_sourcetypes(query: str, known: set[str]) -> str:
     def _repl(match: re.Match[str]) -> str:
         value = _clean_sourcetype_token(match.group(1))
         mapped = HALLUCINATED_SOURCETYPE_MAP.get(value.lower())
-        if mapped and mapped.lower() in known:
-            return f'sourcetype="{known[mapped.lower()]}"'
-        if value.lower() in known:
-            return f'sourcetype="{known[value.lower()]}"'
+        matches = {name for name in known if mapped and name.casefold() == mapped.casefold()}
+        if len(matches) == 1:
+            return f'sourcetype="{next(iter(matches))}"'
+        # Inventory may contain case-distinct identities in different indexes.
+        # Cleanup must preserve observed literals; only the index-aware
+        # environment identity resolver may canonicalize their spelling.
         return match.group(0)
 
     return re.sub(r'sourcetype="([^"]+)"', _repl, query, flags=re.IGNORECASE)
@@ -112,14 +151,15 @@ def drop_invented_sourcetypes(query: str, *, profile: dict[str, Any] | None = No
     def _replace_chain(match: re.Match[str]) -> str:
         chain = match.group(0)
         members = _ST_TOKEN_RE.findall(chain)
-        known_members = [known[m.lower()] for m in members if m.lower() in known]
+        known_folded = {name.casefold() for name in known}
+        known_members = [m for m in members if m.casefold() in known_folded]
         if not known_members:
             return chain
         seen: set[str] = set()
         deduped: list[str] = []
         for value in known_members:
-            if value.lower() not in seen:
-                seen.add(value.lower())
+            if value not in seen:
+                seen.add(value)
                 deduped.append(value)
         return " OR ".join(f'sourcetype="{value}"' for value in deduped)
 
@@ -131,7 +171,7 @@ def normalize_writer_query(
     query: str,
     *,
     profile: dict[str, Any] | None = None,
-    drop_unknown_sourcetypes: bool = True,
+    drop_unknown_sourcetypes: bool = False,
 ) -> str:
     text = normalize_sourcetype_clauses(query)
     if drop_unknown_sourcetypes:

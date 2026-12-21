@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import unicodedata
 from collections.abc import Iterable, Mapping
@@ -13,6 +14,7 @@ from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MANIFEST_PATH = PROJECT_ROOT / "benchmarks" / "scenario_splits" / "manifest.json"
+PROTECTED_EVAL_ACCESS_ENV = "AGTSMITH_PROTECTED_EVAL_ACCESS"
 
 PROTECTED_TEXT_KEYS = frozenset(
     {
@@ -39,6 +41,23 @@ PROTECTED_HASH_KEYS = frozenset(
 
 class HoldoutLeakageError(ValueError):
     """Raised when protected holdout content reaches a learning asset."""
+
+
+SPECIALIZATION_HOLDOUT_V1_MARKER = "spl_specialization_holdout_v1"
+
+
+def assert_training_source_path_allowed(path: str | Path, *, asset_name: str) -> None:
+    """Reject the sealed specialization holdout before any filesystem access."""
+    raw = str(path).replace("\\", "/").casefold()
+    if SPECIALIZATION_HOLDOUT_V1_MARKER in raw:
+        raise HoldoutLeakageError(
+            f"{asset_name}:sealed_specialization_holdout_training_access_blocked"
+        )
+
+
+def protected_evaluation_access_enabled() -> bool:
+    """Return whether an explicitly authorized protected workflow is running."""
+    return os.environ.get(PROTECTED_EVAL_ACCESS_ENV) == "1"
 
 
 def normalize_protected_text(value: Any) -> str:
@@ -95,6 +114,10 @@ def _case_rows(payload: Any) -> list[dict[str, Any]]:
 def protected_material(
     manifest_path: str | Path = DEFAULT_MANIFEST_PATH,
 ) -> dict[str, set[str]]:
+    # Ordinary development must not stat, open, hash, or enumerate protected
+    # sources. Authorized protected targets set the explicit environment gate.
+    if not protected_evaluation_access_enabled():
+        return {"ids": set(), "fragments": set(), "hashes": set()}
     path = Path(manifest_path)
     manifest = load_split_manifest(path)
     splits = manifest.get("splits", {})
@@ -150,6 +173,18 @@ def holdout_leak_reasons(
         value = str(raw).strip()
         normalized_value = normalize_protected_text(value)
         scalar_values.append(normalized_value)
+        if key in {"split", "source_split", "dataset_split"} and value.casefold() in {
+            "holdout",
+            "eval21",
+            "protected",
+        }:
+            reasons.add("declared_protected_split")
+        if key in {"protected", "is_protected", "protected_eval"} and value.casefold() in {
+            "1",
+            "true",
+            "yes",
+        }:
+            reasons.add("declared_protected_record")
         if key in {"id", "case_id", "source_case_id", "benchmark_case_id"} and value in material["ids"]:
             reasons.add(f"protected_holdout_id:{value}")
         if key in PROTECTED_HASH_KEYS and value.casefold() in material["hashes"]:

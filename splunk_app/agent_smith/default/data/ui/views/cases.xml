@@ -1,0 +1,4 @@
+<dashboard hideTitle="true" hideEdit="true" hideExport="true" version="1.1" theme="dark" stylesheet="companion.css" script="companion.js">
+  <label>Cases</label>
+  <row><panel><html><main class="legion-companion" data-page="cases" aria-label="Legion Cases Cases"><p class="lc-loading">Loading companion workspace…</p><noscript>JavaScript is required for this native workspace.</noscript></main></html></panel></row>
+</dashboard>

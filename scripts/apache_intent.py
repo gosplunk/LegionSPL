@@ -29,8 +29,11 @@ _APACHE_CONTEXT = (
     "apache",
     "access_combined",
     "access log",
+    "web app",
+    "web log",
     "web access",
     "web server",
+    "website",
 )
 _NON_APACHE_CONTEXT = ("stream:http", "stream http", "osquery", "cloudtrail")
 _SUSPICIOUS_WORDS = (
@@ -40,6 +43,8 @@ _SUSPICIOUS_WORDS = (
     "weird",
     "odd",
     "strange",
+    "fishy",
+    "sketchy",
     "threat",
     "attack",
     "recon",
@@ -64,10 +69,12 @@ _LOGON_PHRASES = (
 )
 _SENSITIVE_PATH_WORDS = (
     "sensitive path",
+    "sensitive file",
     "sensitive uri",
     "sensitive endpoint",
     "admin path",
     "admin endpoint",
+    "admin url",
     "secret file",
     "configuration file",
     ".env",
@@ -134,7 +141,13 @@ def requested_apache_roles(question: str, *, include_defaults: bool = False) -> 
         ("user_agent", ("user agent", "user agents", "user-agent", "useragent", "browser agent", "bot", "bots", "crawler", "crawlers", "scanner", "scanners")),
     )
     for role, phrases in signals:
-        if any(phrase in q for phrase in phrases):
+        if any(
+            re.search(
+                rf"(?<![A-Za-z0-9_]){re.escape(phrase)}(?![A-Za-z0-9_])",
+                q,
+            )
+            for phrase in phrases
+        ):
             roles.append(role)
     if include_defaults:
         for role in ("src_ip", "status", "method"):
@@ -164,6 +177,8 @@ def classify_apache_intent(question: str) -> str:
     # vague mood word win the (more specific) suspicious-activity template.
     if any(phrase in q for phrase in _LOGON_PHRASES):
         return "apache_access_top_ips"
+    if sensitive_path and ua_hunt:
+        return "apache_suspicious_activity"
     if sensitive_path:
         return "apache_sensitive_path_probing"
     if has_404 and scanning:
@@ -306,8 +321,8 @@ def build_apache_query(intent: str, question: str = "") -> str:
         return base + " | stats dc(clientip) as client_ip_count"
     if any(phrase in q for phrase in ("how many", "total requests", "request count", "number of requests", "total hits")):
         return (
-            "search index=linux sourcetype=access_combined"
-            " | stats count as request_count"
+            _base_query(("clientip", "status", "method"))
+            + " | stats count as request_count"
         )
 
     fields = _group_fields(question, defaults=("clientip", "status", "method"))
@@ -319,7 +334,27 @@ def query_has_requested_apache_dimensions(question: str, query: str) -> tuple[bo
     """Validate requested roles in the final result-producing command."""
     if not is_apache_question(question):
         return True, "apache_dimensions_not_applicable"
-    required = requested_apache_roles(question)
+    required = list(requested_apache_roles(question))
+    q = _normalized(question)
+    if (
+        re.search(r"\b(?:[1-5]\d{2}|[1-5]xx)\b", q)
+        and not re.search(r"\b(?:by|per)\s+(?:http\s+)?status\b", q)
+    ):
+        required = [role for role in required if role != "status"]
+    if (
+        re.search(
+            r"\b(?:GET|HEAD|POST|PUT|DELETE|CONNECT|OPTIONS|TRACE|PATCH)\b",
+            question,
+            flags=re.IGNORECASE,
+        )
+        and not re.search(r"\b(?:by|per)\s+(?:http\s+)?method\b", q)
+    ):
+        required = [role for role in required if role != "method"]
+    if (
+        re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", q)
+        and not re.search(r"\b(?:by|per)\s+(?:source|src|client)\s+ip\b", q)
+    ):
+        required = [role for role in required if role != "src_ip"]
     if not required:
         return True, "apache_dimensions_not_explicit"
     query_l = str(query or "").lower()

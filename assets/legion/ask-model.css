@@ -1,0 +1,152 @@
+.mcp-page .mcp-mode-bar {
+  order: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 10px;
+  max-width: 100%;
+}
+.mcp-mode-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--aurora-border);
+  background: var(--legion-code, var(--aurora-surface));
+  border-radius: 10px;
+}
+.mcp-mode-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--aurora-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mcp-mode-switch svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.mcp-mode-switch button:hover { background: var(--aurora-elevated); }
+.mcp-mode-switch button[aria-pressed=true] {
+  --selected-mode: var(--legion-cyan, var(--aurora-focus));
+  background: color-mix(in srgb,var(--selected-mode) 12%,var(--aurora-surface));
+  border-color: color-mix(in srgb,var(--selected-mode) 60%,var(--aurora-border));
+  color: var(--selected-mode);
+}
+.mcp-mode-switch #mcp-ask-mode[aria-pressed=true] { --selected-mode: var(--legion-violet, #c1a4ff); }
+.mcp-mode-switch button:focus-visible, #mcp-attach-dialog :focus-visible {
+  outline: 2px solid var(--aurora-focus);
+  outline-offset: 2px;
+}
+.mcp-mode-switch [role=tooltip] {
+  z-index: 20;
+  position: absolute;
+  width: min(280px, 75vw);
+  bottom: calc(100% + 6px);
+  left: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--legion-field-border, var(--aurora-border));
+  border-radius: 7px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / .25);
+  background: var(--aurora-elevated);
+  color: var(--aurora-text);
+  font-size: 13px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.mcp-page .mcp-composer-bottom[data-chat-mode=ask] .mcp-control-grid,
+.mcp-page .mcp-composer-bottom[data-chat-mode=ask] .mcp-run-menu-wrap,
+.mcp-page .mcp-composer-bottom[data-chat-mode=ask] .mcp-status-row,
+.mcp-page .mcp-composer-bottom[data-chat-mode=ask] .mcp-input-hint,
+.mcp-mode-bar [hidden], #mcp-attach-dialog:not([open]) { display: none; }
+.mcp-page [data-chat-mode=ask].mcp-composer-bottom #mcp-send {
+  background: var(--legion-violet, #c1a4ff);
+  border-radius: 9px;
+  color: #15121d;
+}
+.mcp-attachment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+#mcp-pick-result {
+  max-width: min(100%, 29em);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#mcp-model-notice, .mcp-attachment-limit { color: var(--aurora-secondary); font-size: 13px; }
+#mcp-attach-dialog {
+  box-sizing: border-box;
+  width: min(640px, calc(100vw - 32px));
+  max-height: 82dvh;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--legion-field-border, var(--aurora-border));
+  border-radius: 14px;
+  box-shadow: 0 20px 70px rgb(0 0 0 / .5);
+  background: var(--aurora-surface);
+  color: var(--aurora-text);
+}
+#mcp-attach-dialog::backdrop { background: rgb(0 0 0 / .58); }
+#mcp-attach-dialog h2 { margin: 0 0 18px; font-size: 22px; }
+#mcp-attach-dialog label { display: block; margin-bottom: 5px; }
+#mcp-attach-dialog select { display: block; width: 100%; min-height: 40px; }
+.mcp-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+#mcp-confirm-attachment {
+  color: var(--aurora-text);
+  border-color: var(--legion-violet, #c1a4ff);
+}
+.mcp-preview-scroll {
+  max-width: 100%;
+  max-height: 37dvh;
+  overflow: auto;
+  margin-top: 12px;
+}
+.mcp-preview-scroll table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mcp-preview-scroll caption { padding: 6px 0 8px; text-align: start; color: var(--aurora-secondary); }
+.mcp-preview-scroll th, .mcp-preview-scroll td {
+  padding: 7px;
+  border-bottom: 1px solid var(--aurora-border);
+  text-align: start;
+  vertical-align: top;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mcp-preview-scroll thead th { background: var(--aurora-elevated); color: var(--aurora-text); }
+.mcp-model-response { min-width: 0; overflow-wrap: anywhere; }
+.mcp-model-response h2 { color: var(--legion-violet, #c1a4ff); font-size: 15px; margin: 12px 0 8px; }
+.mcp-model-response .mcp-search-draft { margin-top: 12px; }
+.mcp-search-draft.is-suggested { border-color: var(--legion-cyan, var(--aurora-focus)); }
+.mcp-sent-attachment { border-inline-start: 2px solid var(--legion-violet, #c1a4ff); padding-inline-start: 10px; }
+.mcp-sent-attachment summary { cursor: pointer; font-size: 13px; }
+@media (max-width: 600px) {
+  .mcp-page .mcp-mode-bar { gap: 6px; margin-top: 7px; }
+  .mcp-mode-switch button { min-height: 40px; }
+}
+@media (min-width: 375px) and (max-width: 600px) {
+  .mcp-mode-switch button { white-space: nowrap; padding-inline: 8px; }
+}
+@media (max-width: 374px), (max-width: 600px) and (max-height: 650px) {
+  .legion-console .mcp-page .mcp-header-copy p,
+  .legion-console .mcp-page .mcp-input-hint { display: none; }
+  .legion-console .mcp-page .mcp-header-row { gap: 6px; }
+  .legion-console .mcp-page .mcp-mode-switch button { padding-inline: 6px; }
+}

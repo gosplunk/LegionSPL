@@ -1,9 +1,15 @@
 # Technical Deep Dive
-## A.G.E.N.T. Smith
-### Autonomous Guardrail-Enforced Networked Tasker
+## Legion
+### Local AI for Splunk
+
+*Multiple models. One investigation.*
 
 ## 1. What The Project Is
-A.G.E.N.T. Smith is a bounded Splunk analyst copilot built to help an operator investigate faster, write better SPL, stay grounded in real data, and keep every step explainable, reviewable, and read-only by design. It is not a generic chatbot, and it is not yet a response automation system. The current project boundary is disciplined investigation support: take a natural-language question, turn it into a controlled investigation workflow, retrieve evidence through Splunk MCP, and return an analyst-facing result with the query, evidence, review notes, and execution context visible.
+Legion is a local AI assistant for Splunk that brings specialized models together through LangGraph. It turns natural-language questions into searches and understandable answers, combining models with complementary strengths into one coordinated investigation workflow.
+
+The name Legion reflects multiple specialized models working together through LangGraph: planning, writing SPL, reviewing queries and evidence, and explaining results form one coordinated investigation.
+
+Legion is a bounded Splunk analyst copilot built to help an operator investigate faster, write better SPL, stay grounded in real data, and keep every step explainable, reviewable, and read-only by design. It is not a generic chatbot, and it is not yet a response automation system. The current project boundary is disciplined investigation support: take a natural-language question, turn it into a controlled investigation workflow, retrieve evidence through Splunk MCP, and return an analyst-facing result with the query, evidence, review notes, and execution context visible.
 
 ## 2. Runtime Topology
 The runtime has three main roles and one optional role:
@@ -321,7 +327,7 @@ Current planned or likely next steps:
 - broader benchmark coverage and evaluation rigor
 - deeper case memory
 - stronger identity and secrets posture
-- eventual respond/recover integration later, not now
+- security-event triage and SOAR-driven response on the roadmap
 
 ## 12. Evaluation Status
 The project now has a first version of a separate LangGraph evaluation and topology-optimization harness.
@@ -355,7 +361,7 @@ So the honest answer now is:
 - no, it is not fully mature yet; it still needs broader live datasets and deeper scoring coverage
 
 ## 13. Operational Boundary
-A.G.E.N.T. Smith is currently for Detect, Triage, and Investigate. It is moving toward TDIR, but it deliberately stops short of autonomous response.
+Security-event triage and SOAR-driven response are roadmap capabilities. The current supported workflow provides guarded, read-only Splunk investigation; security review and case annotations do not establish an operational triage or automated response service.
 
 That is an intentional design boundary:
 - no autonomous response actions

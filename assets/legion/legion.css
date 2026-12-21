@@ -1,0 +1,710 @@
+/* Global slate semantic authority, derived from the approved Runtime rail.
+ * Legacy/component names below are aliases; artwork and category colors are independent. */
+:root {
+  --aurora-canvas:#0B1016;
+  --aurora-nav:#141D27;
+  --aurora-surface:#152131;
+  --aurora-elevated:#1D2C3F;
+  --aurora-overlay:#1D2C3F;
+  --aurora-input:#0B1016;
+  --aurora-code:#0C1522;
+  --aurora-border:#354B60;
+  --aurora-chrome-border:#34495C;
+  --aurora-border-quiet:#2B3D50;
+  --aurora-border-strong:#637B91;
+  --aurora-field-border:#637B91;
+  --aurora-text:#F1F7FC;
+  --aurora-secondary:#BDCCDB;
+  --aurora-muted:#9AADBF;
+  --aurora-disabled:#9AADBF;
+  --aurora-cyan:#49D9F9;
+  --aurora-focus:#49D9F9;
+  --aurora-violet:#BDA6FF;
+  --aurora-indigo:#9CA9FF;
+  --aurora-selection:color-mix(in srgb,var(--aurora-cyan) 14%,var(--aurora-surface));
+  --aurora-hover:color-mix(in srgb,var(--aurora-cyan) 8%,var(--aurora-elevated));
+  --aurora-ink:#0B1016;
+  --aurora-action-primary:#49D9F9;
+  --aurora-action-primary-hover:#8CE8FC;
+  --aurora-action-secondary:#1D2C3F;
+  --aurora-status-success:#57E3AE;
+  --aurora-status-warning:#FFD069;
+  --aurora-status-error:#FF8B9D;
+  --aurora-status-info:#79BFFF;
+  --aurora-status-running:#49D9F9;
+  --aurora-status-pending:#BDCCDB;
+  --aurora-status-disabled:#9AADBF;
+  --aurora-role-planning:#38D9CE;
+  --aurora-role-generation:#B78AFF;
+  --aurora-role-peer:#FF75CC;
+  --aurora-role-analysis:#FFB52E;
+  --aurora-scroll-track:#0E1A28;
+  --aurora-scroll-thumb:#547D99;
+  --aurora-scroll-hover:#70B4CB;
+  --aurora-scroll-active:#7AC5DE;
+  --aurora-syntax-keyword:#B5A7FF;
+  --aurora-syntax-command:#69DFF5;
+  --aurora-syntax-string:#F4CEA0;
+  --aurora-syntax-number:#92DEC1;
+  --aurora-chart-grid:#354B60;
+  --aurora-chart-axis:#9AADBF;
+  --aurora-graph-core:var(--aurora-status-info);
+  --aurora-graph-operational:var(--aurora-cyan);
+  --aurora-graph-metadata:var(--aurora-violet);
+  --aurora-graph-security:var(--aurora-status-warning);
+}
+/* Unclassed document/diagnostic links use the shared action color. */
+body.legion-console :where(a:not([class])) { color:var(--aurora-cyan); }
+/* Legion's project-owned console; no external fonts or global Splunk selectors. */
+:root {
+  color-scheme:dark;
+  --bg:var(--aurora-canvas); --bg-edge:var(--aurora-nav);
+  --card:var(--aurora-surface); --card2:var(--aurora-elevated);
+  --fg:var(--aurora-text); --muted:var(--aurora-muted);
+  --accent:var(--aurora-cyan); --link:var(--aurora-cyan);
+  --line:var(--aurora-border); --border:var(--aurora-border);
+  --ok:var(--aurora-status-success); --warn:var(--aurora-status-warning); --bad:var(--aurora-status-error);
+  --legion-blue:#438CFF; --legion-control-border:var(--aurora-field-border);
+}
+html:has(body.legion-console), body.legion-console {
+  background:var(--aurora-canvas);
+  color:var(--aurora-text);
+  font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+.legion-console .legion-brand-header {
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+  padding:0 0 16px; margin-bottom:18px; border-bottom:1px solid var(--aurora-chrome-border);
+}
+.legion-console .legion-brand-header img { width:168px; height:48px; display:block; }
+.legion-console .legion-brand-copy { color:var(--aurora-muted); font-size:12px; text-align:right; line-height:1.6; }
+.legion-console .legion-brand-copy strong { display:block; color:var(--aurora-text); font-weight:600; }
+.legion-console .card, .legion-console .login-card, .legion-console .setup-card {
+  background:var(--aurora-surface); border-color:var(--aurora-chrome-border);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+}
+.legion-console .sidebar-rail, .legion-console .runtime-rail,
+.legion-console .runtime-rail-panel { background:var(--aurora-nav); border-color:var(--aurora-chrome-border); }
+.legion-console .rail-logo { background:var(--aurora-elevated); border-color:var(--aurora-chrome-border); box-shadow:none; }
+.legion-console .login-shell { background:var(--aurora-canvas); }
+/* One reusable orb. Its local IMG is the immediate/static fallback. */
+.legion-orb { display:inline-block; position:relative; width:48px; height:48px; flex:0 0 auto; isolation:isolate; vertical-align:middle; }
+.legion-orb > img, .legion-orb > canvas { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+.legion-orb > canvas { opacity:0; }
+.legion-brand-lockup { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.legion-wordmark { font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; font-weight:500; letter-spacing:-.04em; color:var(--aurora-text); font-size:34px; line-height:1; }
+.legion-console .login-wordmark { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:4px; width:245px; max-width:100%; margin:4px auto 16px; }
+.legion-console .login-wordmark .legion-orb { width:148px; height:148px; }
+.legion-console .login-wordmark .login-orb-control { display:block; flex:0 0 auto; width:148px; height:148px; line-height:0; border-radius:50%; }
+.login-orb-control:focus-visible { outline:2px solid #49D9F9; outline-offset:5px; }
+.legion-console .login-wordmark .legion-wordmark { font-size:47px; }
+.legion-console .legion-brand-header .legion-orb img { width:100%; height:100%; }
+.legion-activity-status { display:block; margin-top:2px; color:var(--aurora-muted); font-size:11px; font-weight:400; line-height:1.3; letter-spacing:0; }
+.legion-activity-status:empty { display:none; }
+@media (max-width:600px) {
+ .legion-console .legion-brand-header .legion-orb { width:36px; height:36px; }
+ .legion-console .legion-brand-header .legion-wordmark { font-size:27px; }
+}
+.legion-console .login-title { margin-bottom:10px; }
+.legion-console .login-badge { color:var(--aurora-muted); border-color:var(--aurora-chrome-border); background:var(--aurora-elevated); }
+.legion-console .login-version { color:#49D9F9; border-color:var(--aurora-chrome-border); background:var(--aurora-elevated); }
+.legion-console :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  border-color:var(--legion-control-border); color:var(--aurora-text);
+}
+.legion-console :is(input,textarea)::placeholder { color:var(--aurora-muted); opacity:1; }
+.legion-console :is(pre,code,textarea,.spl-editor) {
+  font-family:ui-monospace,"Cascadia Code","SFMono-Regular",Consolas,monospace;
+}
+.legion-console :is(a,button,input,select,textarea,[tabindex]):focus-visible {
+  outline:2px solid #49D9F9; outline-offset:3px;
+}
+.legion-console :is(.login-btn,.btn-primary,.cfg-primary-action) {
+  color:var(--aurora-canvas); background:#49D9F9; border-color:#49D9F9;
+  box-shadow:none;
+}
+.legion-console :is(.login-btn,.btn-primary,.cfg-primary-action):hover { background:#8CE8FC; color:var(--aurora-canvas); box-shadow:none; transform:none; }
+.legion-console :is(.ok,.success) { color:#57C995; }
+.legion-console :is(.warn,.warning) { color:#F2BE63; }
+.legion-console :is(.bad,.error) { color:#F07878; }
+.legion-console .runtime-journey-dot { box-shadow:none; }
+.legion-console .runtime-journey-step.running .runtime-journey-dot { border-color:#49D9F9; }
+.legion-console .app-shell :is(.advanced-shell,.learning-drawer) {
+  left:76px; right:calc(var(--runtime-rail-width,28px) + 12px);
+}
+@media (max-width:600px) {
+  .legion-console .legion-brand-header { align-items:flex-start; gap:10px; }
+  .legion-console .legion-brand-header img { width:126px; height:36px; }
+  .legion-console .legion-brand-copy { max-width:160px; font-size:11px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .legion-console :is(.runtime-rail-pulse,.runtime-journey-dot,.login-btn) { animation:none; transition:none; }
+}
+
+/* Public auth screens have a single quiet panel; operational chrome belongs to signed-in views. */
+.legion-console .app-shell:has(.login-shell) > .runtime-rail,
+.legion-console .app-shell:has(.setup-shell) > .runtime-rail { display:none; }
+
+/* One authenticated brand/activity indicator; login retains its primary lockup. */
+.legion-console .rail-logo { width:56px; height:60px; position:relative; overflow:visible; background:transparent; border:0; }
+.legion-console .rail-logo .legion-orb { width:48px; height:48px; }
+.rail-activity-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+.rail-brand-tooltip { position:absolute; left:56px; top:8px; width:max-content; max-width:min(280px,calc(100dvw - 88px)); box-sizing:border-box; padding:10px 12px; border:1px solid var(--aurora-border-strong); border-radius:8px; background:var(--aurora-elevated); color:var(--aurora-text); box-shadow:0 6px 18px rgba(0,0,0,.3); font:500 12px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; opacity:0; visibility:hidden; z-index:1000; }
+.rail-logo[data-orb-tooltip-visible=true] .rail-brand-tooltip { opacity:1; visibility:visible; }
+.rail-logo:focus-visible { outline:2px solid #49D9F9; outline-offset:0; border-radius:10px; }
+.legion-orb .legion-orb-canvas { z-index:1; }
+.legion-orb .legion-orb-constellation { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; opacity:0; }
+.sidebar-rail .rail-item:focus-visible > .rail-tooltip, .sidebar-rail .rail-trigger:focus-visible ~ .rail-tooltip { opacity:1; visibility:visible; }
+.legion-console .rail-item-flyout:not(.open) > .rail-flyout { display:none; }
+.legion-console:has(.sidebar-rail) .shell-footer { display:none; }
+
+/* A scrollable conversation above an in-flow composer; neither covers the other. */
+body.legion-console:has(.mcp-page) .wrap { padding-top:16px; padding-bottom:16px; min-width:0; height:100dvh; min-height:0; box-sizing:border-box; overflow:hidden; }
+body.legion-console .mcp-page { height:calc(100dvh - 32px); min-height:0; max-width:1040px; width:100%; margin:auto; gap:0; }
+.mcp-page .mcp-page-header { flex-shrink:0; padding:0 4px 14px; margin:0; }
+.mcp-page .mcp-page-header h1 { font-size:20px; font-weight:600; letter-spacing:-.025em; }
+.mcp-page .mcp-page-header p { margin:6px 0 0; font-size:13px; }
+.mcp-page .mcp-layout { min-width:0; gap:0; }
+.mcp-thread { flex:1; min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain; position:relative; padding:0 8px 16px 4px; scrollbar-gutter:stable; }
+.mcp-empty { margin:22px 0; padding:18px 8px; color:var(--aurora-muted); }
+.mcp-empty h2 { color:var(--aurora-text); font-size:19px; font-weight:500; margin:0 0 8px; }
+.mcp-empty p { margin:0; font-size:14px; }
+.mcp-response { min-width:0; margin:0 0 20px; border:1px solid var(--aurora-border); border-radius:14px; padding:24px; background:linear-gradient(135deg,var(--aurora-surface),var(--aurora-surface) 55%); box-shadow:0 6px 20px rgba(0,0,0,.12); }
+.mcp-page [hidden] { display:none !important; }
+.mcp-sr-only { position:absolute !important; width:1px; height:1px; padding:0 !important; margin:-1px !important; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.mcp-question-header { border-bottom:1px solid var(--aurora-border); margin:0 0 20px; padding:0 0 16px; }
+.mcp-response .mcp-user-bubble { display:block; border:0; border-radius:0; padding:0; background:none; box-shadow:none; }
+.mcp-response .mcp-user-bubble-text { font-size:14px; font-weight:550; color:var(--aurora-secondary); white-space:pre-wrap; overflow:visible; max-width:80ch; overflow-wrap:anywhere; border-left:2px solid var(--aurora-border-strong); padding-left:12px; }
+.mcp-response .mcp-user-bubble-meta { margin-top:6px; font-size:11px; color:var(--aurora-muted); }
+.mcp-response .mcp-summary-title { font-size:14px; font-weight:650; color:var(--aurora-muted); margin:0 0 10px; }
+.mcp-response .mcp-summary-card { border:0; padding:0; margin:0; min-height:0; background:none; box-shadow:none; }
+.mcp-response .mcp-summary-copy { font-size:15px; line-height:1.75; color:var(--aurora-text); white-space:normal; overflow-wrap:anywhere; }
+.mcp-markdown :is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6) { max-width:78ch; }
+.mcp-markdown p { margin:0 0 14px; }
+.mcp-markdown > :last-child { margin-bottom:0; }
+.mcp-markdown :is(h1,h2) { font-size:19px; font-weight:600; letter-spacing:-.015em; margin:22px 0 10px; }
+.mcp-markdown :is(h3,h4,h5,h6) { color:var(--aurora-text); font-size:15px; font-weight:600; margin:18px 0 8px; }
+.mcp-markdown > :first-child { margin-top:0; }
+.mcp-markdown strong { font-weight:650; }
+.mcp-markdown :is(ul,ol) { padding-left:24px; margin:10px 0 16px; }
+.mcp-markdown li { padding-left:3px; margin:4px 0; }
+.mcp-response .mcp-markdown li { padding-left:3px; }
+.mcp-response .mcp-markdown :is(ul,ol) { padding-left:24px; margin:10px 0 16px; }
+.mcp-response .mcp-markdown li::before { content:none; }
+.mcp-response .mcp-markdown ul { list-style:disc; }
+.mcp-response .mcp-markdown ol { list-style:decimal; }
+.mcp-markdown li :is(ul,ol) { margin:4px 0; }
+.mcp-markdown code { color:var(--aurora-secondary); background:var(--aurora-elevated); border:1px solid var(--aurora-border); border-radius:4px; padding:1px 5px; font-size:.88em; }
+.mcp-markdown pre { max-width:100%; max-height:360px; overflow:auto; padding:14px 16px; margin:14px 0; border:1px solid var(--aurora-border); border-radius:8px; background:var(--aurora-surface); line-height:1.65; white-space:pre; }
+.mcp-markdown pre code { padding:0; border:0; background:none; font-size:12px; }
+.mcp-markdown blockquote { border-left:2px solid var(--aurora-border-strong); color:var(--aurora-secondary); padding-left:14px; margin:16px 0; }
+.mcp-markdown a { color:#70DEF5; text-decoration:underline; text-underline-offset:3px; }
+.mcp-response-notice:empty { display:none; }
+.mcp-response-feedback:empty { display:none; }
+.mcp-response-feedback { margin:8px 0; color:var(--aurora-muted); font-size:12px; }
+.mcp-response-notice { font-size:14px; line-height:1.6; padding:10px 12px; border-left:3px solid #F2BE63; background:var(--aurora-elevated); color:#F2BE63; overflow-wrap:anywhere; }
+.mcp-response[data-outcome=failed] .mcp-response-notice, .mcp-response[data-outcome=rejected] .mcp-response-notice, .mcp-response[data-outcome=blocked] .mcp-response-notice { border-color:#F07878; color:#F07878; }
+.mcp-evidence-section { margin-top:20px; min-width:0; }
+.mcp-response h3 { font-size:13px; font-weight:650; color:var(--aurora-muted); margin:0; }
+.mcp-response .mcp-card-head { margin-bottom:8px; gap:12px; flex-wrap:wrap; }
+.mcp-response .mcp-card-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.mcp-response .mcp-tool-btn { font-family:inherit; font-size:12px; font-weight:500; min-height:32px; padding:5px 10px; border:1px solid var(--aurora-border); border-radius:7px; background:var(--aurora-elevated); color:var(--aurora-secondary); box-shadow:none; }
+.mcp-response .mcp-tool-btn:hover { background:var(--aurora-elevated); border-color:var(--aurora-border-strong); color:var(--aurora-text); }
+.mcp-response .mcp-card-actions .btn-splunk { min-height:32px; padding:5px 10px; font-size:12px; font-weight:500; text-decoration:none; background:var(--aurora-elevated); border-color:var(--aurora-border); color:var(--aurora-secondary); box-shadow:none; }
+.mcp-response .mcp-card-actions .btn-splunk:hover { background:var(--aurora-elevated); border-color:var(--aurora-border-strong); color:var(--aurora-text); }
+.mcp-response .mcp-results-shell { border:0; background:none; overflow:visible; max-height:none; min-width:0; }
+.mcp-result-caption { margin:0 0 8px; font-size:12px; color:var(--aurora-muted); }
+.mcp-evidence-scroll { max-width:100%; overflow:auto; border:1px solid var(--aurora-border); border-radius:8px; }
+.mcp-response .mcp-results-table { min-width:100%; width:max-content; font-size:13px; }
+.mcp-response .mcp-results-table th { position:static; background:var(--aurora-elevated); padding:6px 10px; color:var(--aurora-secondary); letter-spacing:0; text-transform:none; }
+.mcp-response .mcp-results-table th button { font:inherit; font-weight:600; border:0; box-shadow:none; padding:4px; background:none; color:var(--aurora-text); text-align:left; }
+.mcp-response .mcp-results-table td { max-width:280px; padding:6px 12px; vertical-align:top; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-color:var(--aurora-border); color:var(--aurora-secondary); }
+.mcp-response .mcp-results-table:has(.mcp-multivalue) { width:100%; }
+.mcp-response .mcp-results-table td.mcp-multivalue { max-width:none; white-space:normal; overflow-wrap:anywhere; }
+.mcp-multivalue ul { margin:0; padding-inline-start:1.15em; list-style:disc; }
+.mcp-multivalue li { margin:0; white-space:pre-wrap; line-height:1.45; }
+.mcp-multivalue li + li { margin-top:.3em; }
+.mcp-multivalue .mcp-tool-btn { margin-top:.5em; }
+.mcp-response .mcp-results-table tbody tr:hover, .mcp-response .mcp-results-table tbody tr:focus-within { background:var(--aurora-elevated); }
+.mcp-response .mcp-results-table .mcp-numeric { text-align:right; font-variant-numeric:tabular-nums; }
+.mcp-response .mcp-results-table th.mcp-numeric button { width:100%; text-align:right; }
+.mcp-response .mcp-results-table .mcp-inspect-column { width:38px; max-width:38px; padding:2px 6px; text-align:center; }
+.mcp-response .mcp-inspect-button { width:32px; height:32px; display:inline-grid; place-items:center; padding:0; border-color:transparent; background:transparent; color:var(--aurora-muted); }
+.mcp-response .mcp-inspect-button:hover, .mcp-response .mcp-inspect-button:focus-visible { border-color:var(--aurora-border-strong); color:#49D9F9; background:var(--aurora-elevated); }
+.mcp-results-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; font-size:12px; color:var(--aurora-muted); }
+.mcp-response-spl,.mcp-response-details { margin-top:18px; border-top:1px solid var(--aurora-border); padding-top:12px; }
+.mcp-response summary { cursor:pointer; font-size:13px; color:var(--aurora-text); line-height:1.5; }
+.mcp-response-spl > summary,.mcp-response-details > summary { display:list-item; }
+.mcp-response-spl > summary span+span,.mcp-response-details > summary span { margin-left:10px; color:var(--aurora-muted); font-size:12px; }
+.mcp-response-spl > .mcp-card-actions { margin:12px 0; }
+.mcp-response-spl .mcp-spl-time-row { margin:10px 0; }
+.mcp-response .mcp-spl-shell { margin:0; }
+.mcp-response-footer { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; margin-top:14px; padding-top:12px; color:var(--aurora-muted); font-size:12px; }
+.mcp-response-footer .mcp-metric { border:0; background:none; padding:0; font:inherit; }
+.mcp-response-footer .mcp-answer-time { margin-left:auto; color:var(--aurora-muted); font-size:11px; }
+.mcp-response-footer span:empty { display:none; }
+.mcp-response-context { display:flex; flex-wrap:wrap; gap:8px 16px; color:var(--aurora-muted); font-size:12px; margin-top:12px; }
+.mcp-response-details .mcp-metrics { margin:14px 0; }
+.mcp-response-details .mcp-planning { margin-top:16px; }
+.mcp-response-details pre,.mcp-row-inspector pre { max-height:380px; max-width:100%; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--aurora-muted); font-size:12px; }
+.mcp-row-inspector { margin-top:12px; }
+.mcp-page .mcp-composer-bottom { position:relative; display:flex; flex-direction:column; margin:0 8px 0 4px; padding:14px; background:var(--aurora-surface); border-radius:14px; border:1px solid var(--aurora-border); box-shadow:0 6px 20px rgba(0,0,0,.15); }
+.mcp-page .mcp-prompt { min-height:68px; max-height:140px; width:100%; resize:vertical; }
+.legion-console #mcp-question { font-family:inherit; font-size:14px; line-height:1.55; background:var(--aurora-surface); border-color:var(--aurora-border); border-radius:9px; padding:12px; }
+.mcp-page .mcp-ask-row { min-width:0; }
+.mcp-page .mcp-run-actions { align-self:flex-end; }
+.mcp-page .mcp-run-btn { min-height:42px; box-shadow:none; border-radius:8px; }
+.mcp-page .mcp-control-grid { order:2; gap:10px 24px; margin-top:12px; }
+.mcp-page .mcp-segment-shell { display:flex; align-items:center; gap:8px; }
+.mcp-page .mcp-segment-label { font-size:11px; letter-spacing:0; text-transform:none; margin:0; color:var(--aurora-muted); }
+.mcp-page .mcp-segment { background:var(--aurora-surface); border:1px solid var(--aurora-border); padding:3px; border-radius:8px; }
+.mcp-page .mcp-segment-btn { font-family:inherit; font-size:12px; border-radius:5px; padding:6px 10px; min-height:30px; color:var(--aurora-muted); box-shadow:none; }
+.mcp-page .mcp-segment-btn-title { font-size:12px; }
+.legion-console .mcp-page .mcp-segment-btn[aria-pressed=true] { color:#B5EDF9; background:var(--aurora-elevated); border-color:var(--aurora-border); box-shadow:none; }
+.legion-console .mcp-page .mcp-segment-btn[aria-pressed=true]::before { background:#49D9F9; }
+.mcp-page .mcp-input-hint { order:3; margin:8px 0 0; font-size:11px; color:var(--aurora-muted); }
+.mcp-page .mcp-status-row { display:none; }
+.mcp-current-activity { min-height:66px; padding:12px 0; }
+.mcp-activity-heading { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:14px; color:var(--aurora-secondary); }
+.mcp-activity-marker { width:6px; height:6px; border-radius:50%; background:#49D9F9; flex:0 0 auto; }
+#mcp-elapsed { color:var(--aurora-muted); font-size:12px; font-variant-numeric:tabular-nums; min-width:65px; }
+#mcp-cancel-run { margin-left:auto; }
+.mcp-stage-history { display:flex; flex-wrap:wrap; gap:6px 16px; list-style:none; margin:12px 0 0; padding:0; font-size:11px; color:var(--aurora-muted); }
+.mcp-stage-history li+li::before { content:'›'; margin-right:10px; color:var(--aurora-muted); }
+.mcp-stage-history [aria-current=step] { color:#B5EDF9; }
+.mcp-stage-trace { color:var(--aurora-muted); font-size:12px; padding-left:20px; }
+.mcp-page :is(.mcp-progress-pct,.mcp-progress-track,.mcp-run-strip,.mcp-tab-run-progress), .mcp-page #mcp-progress-pct { display:none !important; }
+.mcp-layout:not(.is-running) .mcp-status-row { display:none; }
+.mcp-response button:disabled { opacity:.5; cursor:default; }
+@media(max-width:600px) {
+ body.legion-console:has(.mcp-page) .wrap { padding:12px 10px 8px; }
+ body.legion-console .mcp-page { height:calc(100dvh - 20px); }
+ .mcp-page .mcp-page-header { padding:0 4px 10px; }
+ .mcp-page .mcp-page-header h1 { font-size:19px; }
+ .mcp-page .mcp-page-header p { font-size:12px; }
+ .mcp-response { padding:14px; border-radius:10px; }
+ .mcp-thread { padding-right:2px; scrollbar-gutter:auto; }
+ .mcp-page .mcp-ask-row { flex-direction:column; gap:8px; align-items:stretch; }
+ .mcp-page .mcp-run-actions { align-self:flex-end; }
+ .mcp-page .mcp-composer-bottom { margin:0; padding:10px; border-radius:10px; }
+ .mcp-page .mcp-control-grid { flex-direction:row; gap:8px; flex-wrap:wrap; align-items:flex-start; }
+ .mcp-page .mcp-segment-shell { flex-wrap:wrap; gap:4px; }
+ .mcp-page .mcp-segment-label { font-size:10px; margin-bottom:4px; }
+ .mcp-page .mcp-segment-btn { padding:6px 8px; font-size:10px; }
+ .mcp-page .mcp-segment-btn-title { font-size:10px; }
+ .mcp-page .mcp-prompt { min-height:56px; max-height:100px; }
+ .mcp-response-spl > summary span+span { display:block; margin-left:0; }
+ .mcp-response .mcp-card-head { align-items:flex-start; }
+ .mcp-response .mcp-tool-btn { min-height:36px; }
+}
+@media(pointer:coarse) { .mcp-response .mcp-inspect-button { width:44px; height:44px; } .mcp-response .mcp-results-table .mcp-inspect-column { width:48px; max-width:48px; } }
+@media(prefers-reduced-motion:reduce) { .mcp-page *, .mcp-page *::before, .mcp-page *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+@media(max-height:500px) {
+ .mcp-page .mcp-page-header p, .mcp-page .mcp-input-hint { display:none; }
+ .mcp-page .mcp-page-header { padding-bottom:8px; }
+ .mcp-page .mcp-prompt { min-height:44px; max-height:68px; }
+ .mcp-page .mcp-composer-bottom { padding:10px; }
+ .mcp-page .mcp-control-grid { margin-top:8px; }
+ body:has(.mcp-page) .sidebar-rail :is(.rail-item,.rail-item-flyout,.rail-trigger) { height:32px; }
+ body:has(.mcp-page) .sidebar-rail .rail-footer { gap:4px; padding:6px 0; }
+}
+@media(min-width:600px) and (max-height:500px) {
+ .mcp-page .mcp-ask-row { grid-template-columns:minmax(0,1fr) auto; }
+ .mcp-page .mcp-control-grid { flex-direction:row; align-items:center; gap:10px 16px; }
+ .mcp-page .mcp-segment-btn { padding:5px 8px; }
+ .mcp-page .mcp-segment-btn-title { font-size:11px; }
+}
+
+/* Foreground activity halo: one rail orb, no change to its internal renderer. */
+.legion-orb[data-orb-mode="activity"][data-orb-mounted="true"]::before {
+ content:""; position:absolute; inset:4px; border-radius:50%; z-index:-1; pointer-events:none;
+ opacity:0; box-shadow:0 0 7px 2px rgba(73,217,249,.32),0 0 14px 4px rgba(67,140,255,.22);
+ transition:opacity 1.05s ease-out,box-shadow 1.05s ease-out;
+}
+.legion-orb[data-orb-mode="activity"][data-orb-mounted="true"][data-orb-state="working"]::before {
+ opacity:1; animation:legion-work-halo 6s ease-in-out infinite;
+}
+.legion-orb[data-orb-paused="true"]::before { animation-play-state:paused !important; }
+@keyframes legion-work-halo {
+ 0%,100% { box-shadow:0 0 6px 1px rgba(73,217,249,.28),0 0 12px 3px rgba(67,140,255,.18); }
+ 50% { box-shadow:0 0 9px 2px rgba(73,217,249,.46),0 0 17px 4px rgba(67,140,255,.30); }
+}
+@media (prefers-reduced-motion:reduce) {
+ .legion-orb[data-orb-mode="activity"][data-orb-mounted="true"]::before { animation:none !important; transition:none; }
+}
+
+/* Shared component aliases, including standalone login, setup and HTTP errors. */
+:root {
+ --legion-scroll-track:var(--aurora-scroll-track); --legion-scroll-thumb:var(--aurora-scroll-thumb);
+ --legion-scroll-hover:var(--aurora-scroll-hover); --legion-scroll-active:var(--aurora-scroll-active);
+}
+body.legion-console {
+ --legion-canvas:var(--aurora-canvas); --legion-surface:var(--aurora-surface); --legion-elevated:var(--aurora-elevated);
+ --legion-code:var(--aurora-code); --legion-border:var(--aurora-border); --legion-border-quiet:var(--aurora-border-quiet);
+ --legion-text:var(--aurora-text); --legion-secondary:var(--aurora-secondary); --legion-muted:var(--aurora-muted);
+ --legion-cyan:var(--aurora-cyan); --legion-violet:var(--aurora-violet); --legion-indigo:var(--aurora-indigo);
+ --legion-question:var(--aurora-selection); --legion-answer:var(--aurora-surface); --legion-results:var(--aurora-elevated);
+ --legion-header-start:var(--aurora-elevated); --legion-header-end:var(--aurora-surface);
+ --legion-selection:var(--aurora-selection); --legion-hover:var(--aurora-hover); --legion-field-border:var(--aurora-field-border);
+ --legion-code-gutter:var(--aurora-input); --legion-code-inline:var(--aurora-elevated);
+ --legion-syntax-keyword:var(--aurora-syntax-keyword); --legion-syntax-command:var(--aurora-syntax-command);
+ --legion-syntax-string:var(--aurora-syntax-string); --legion-syntax-number:var(--aurora-syntax-number);
+ --legion-scroll-track:var(--aurora-scroll-track); --legion-scroll-thumb:var(--aurora-scroll-thumb);
+ --legion-scroll-hover:var(--aurora-scroll-hover); --legion-scroll-active:var(--aurora-scroll-active);
+ --legion-radius:12px; --legion-radius-small:8px;
+ --legion-depth:0 10px 30px rgba(0,0,0,.24),inset 0 1px 0 rgba(213,236,255,.035);
+ --fg:var(--legion-text); --muted:var(--legion-muted); --card:var(--legion-surface);
+ --card2:var(--legion-elevated); --border:var(--legion-border); --line:var(--legion-border);
+ color:var(--legion-text);
+ background:radial-gradient(ellipse at 55% 0%,var(--aurora-elevated) 0%,var(--aurora-canvas) 68%);
+ --bg:var(--aurora-canvas); --bg-edge:var(--aurora-nav); --accent:var(--aurora-cyan); --link:var(--aurora-cyan); --ok:var(--aurora-status-success); --warn:var(--aurora-status-warning); --bad:var(--aurora-status-error); --legion-control-border:var(--aurora-field-border);
+}
+.legion-console:has(.sidebar-rail) :is(.card,.rail-flyout,.advanced-shell,.learning-drawer) {
+ background:linear-gradient(155deg,var(--legion-elevated),var(--legion-surface));
+ border-color:var(--legion-border); border-radius:var(--legion-radius); box-shadow:var(--legion-depth);
+}
+.legion-console .sidebar-rail :is(.rail-item,.rail-trigger) { color:var(--legion-muted); }
+/* Rail controls are navigation, not raised action buttons. These scoped
+ * resets beat both template button rules (including hover) without changing
+ * ordinary controls. Only the parent rail item paints a hover/open surface. */
+.legion-console .sidebar-rail .rail-trigger,
+.legion-console .sidebar-rail .rail-trigger:is(:hover,:focus,:focus-visible,:active),
+.legion-console .sidebar-rail .rail-item-flyout.open > .rail-trigger {
+ margin:0; padding:0; border:0; border-radius:0; background:transparent;
+ box-shadow:none; transform:none; filter:none; font:inherit; letter-spacing:normal;
+ transition:color .14s ease; box-sizing:border-box;
+}
+.legion-console .sidebar-rail .rail-trigger:focus-visible {
+ outline:2px solid var(--legion-cyan); outline-offset:-6px; border-radius:10px;
+}
+.legion-console .sidebar-rail .rail-item:is(:hover,:focus-within),
+.legion-console .sidebar-rail .rail-item-flyout.open {
+ color:var(--legion-text); background:var(--legion-hover);
+}
+.legion-console .sidebar-rail .rail-trigger:is(:hover,:focus-visible) { color:var(--legion-text); }
+@media (prefers-reduced-motion:reduce) {
+ .legion-console .sidebar-rail :is(.rail-item,.rail-trigger) { transition:none !important; }
+}
+.legion-console .sidebar-rail .rail-item.active { color:var(--legion-cyan); background:linear-gradient(140deg,var(--legion-selection),var(--legion-surface)); box-shadow:inset 0 1px 0 rgba(73,217,249,.1); }
+.legion-console .mcp-page { max-width:1080px; }
+.legion-console .mcp-page-header h1 { color:var(--legion-text); font-weight:650; }
+.legion-console .mcp-page-header p { color:var(--legion-muted); }
+.legion-console .mcp-empty { padding:24px 12px; }
+.legion-console .mcp-empty h2 { font-weight:550; color:var(--legion-text); }
+.legion-console .mcp-response {
+ padding:24px; border-color:var(--legion-border-quiet); border-radius:16px;
+ background:linear-gradient(150deg,var(--legion-answer) 0%,var(--legion-surface) 52%,var(--legion-surface) 100%);
+ box-shadow:var(--legion-depth);
+}
+.legion-console .mcp-question-header { padding:0 0 18px; margin-bottom:22px; border-color:var(--legion-border-quiet); }
+.legion-console .mcp-response .mcp-user-bubble-text {
+ color:var(--legion-secondary); border-color:var(--legion-cyan); font-weight:550; line-height:1.6;
+}
+.legion-console .mcp-response .mcp-summary-copy { color:var(--legion-text); font-size:16px; line-height:1.78; }
+.legion-console .mcp-markdown :is(h1,h2) { font-size:20px; letter-spacing:-.025em; }
+.legion-console .mcp-markdown :is(h3,h4,h5,h6) { color:var(--legion-text); font-size:16px; }
+.legion-console .mcp-markdown code { background:var(--legion-code-inline); color:var(--legion-cyan); border-color:var(--legion-border); }
+.legion-console .mcp-markdown blockquote { color:var(--legion-secondary); border-color:var(--legion-cyan); }
+.legion-console .mcp-response .mcp-evidence-section {
+ margin-top:24px; border:1px solid var(--legion-border-quiet); border-radius:var(--legion-radius);
+ padding:14px; background:linear-gradient(180deg,var(--legion-results),var(--legion-surface));
+}
+.legion-console .mcp-response .mcp-card-head { margin-bottom:10px; }
+.legion-console .mcp-response h3 { color:var(--legion-secondary); font-weight:650; letter-spacing:.005em; }
+.legion-console .mcp-response .mcp-card-head h3 { color:var(--legion-text); font-size:13px; }
+.legion-console .mcp-result-caption { color:var(--legion-muted); margin-bottom:10px; }
+.legion-console .mcp-evidence-scroll {
+ /* Keep the absolute screen-reader column heading inside its own scroller. */
+ position:relative;
+ background:var(--legion-code); border-color:var(--legion-border); border-radius:var(--legion-radius-small);
+ max-height:min(440px,55dvh); overscroll-behavior:contain; scrollbar-gutter:stable;
+}
+.legion-console .mcp-evidence-scroll:has(.mcp-single-multivalue-row) { max-height:none; }
+.legion-console .mcp-response .mcp-results-table th { background:var(--legion-elevated); padding:5px 10px; color:var(--legion-text); }
+.legion-console .mcp-response .mcp-results-table th button { color:var(--legion-text); font-size:12px; }
+.legion-console .mcp-response .mcp-results-table td { padding:5px 12px; color:var(--legion-secondary); border-color:var(--legion-border-quiet); }
+.legion-console .mcp-response .mcp-results-table tbody tr:nth-child(even) { background:color-mix(in srgb,var(--aurora-elevated) 22%,transparent); }
+.legion-console .mcp-response .mcp-results-table tbody tr:is(:hover,:focus-within) { background:var(--legion-hover); }
+.legion-console .mcp-response :is(.mcp-tool-btn,.btn-splunk),
+.legion-console .legion-viewer-button {
+ font-family:inherit; font-size:12px; font-weight:550; min-height:34px; padding:6px 11px;
+ box-sizing:border-box; line-height:1.4; border:1px solid var(--aurora-border-strong); border-radius:var(--legion-radius-small); color:var(--legion-secondary);
+ background:linear-gradient(180deg,var(--aurora-elevated),var(--aurora-elevated)); box-shadow:inset 0 1px 0 rgba(220,239,255,.04);
+ transition:background-color .15s,border-color .15s,color .15s; cursor:pointer;
+}
+.legion-console .mcp-response :is(.mcp-tool-btn,.btn-splunk):hover,
+.legion-console .legion-viewer-button:hover { color:var(--legion-text); background:var(--legion-hover); border-color:var(--legion-field-border); }
+.legion-console .mcp-response .mcp-inspect-button { display:inline-grid; width:32px; height:32px; min-height:32px; padding:0; background:none; border-color:transparent; box-shadow:none; }
+.legion-console .mcp-response .mcp-card-actions .btn-splunk { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; box-sizing:border-box; line-height:1.4; }
+.legion-console .mcp-response .mcp-results-table th button { background:none; border:0; box-shadow:none; padding:4px; min-height:30px; }
+.legion-console .mcp-response .mcp-inspect-button:is(:hover,:focus-visible) { background:var(--legion-selection); color:var(--legion-cyan); border-color:var(--legion-cyan); }
+.legion-console .mcp-response button:disabled,.legion-console .legion-viewer-button:disabled { opacity:.45; cursor:not-allowed; }
+.legion-console .mcp-response :is(.mcp-response-spl,.mcp-response-details,.mcp-diagnostics,.mcp-transcript-shell,.mcp-planning-hints-shell) {
+ margin-top:14px; padding:0; border:1px solid var(--legion-border-quiet); border-radius:var(--legion-radius-small);
+ background:color-mix(in srgb,var(--aurora-surface) 38%,transparent); overflow:visible;
+}
+.legion-console .mcp-response :is(.mcp-response-details,.mcp-response-spl)[open] {
+ background:linear-gradient(150deg,color-mix(in srgb,var(--aurora-elevated) 65%,transparent),color-mix(in srgb,var(--aurora-surface) 45%,transparent)); border-color:var(--aurora-border);
+}
+.legion-console .mcp-response details > summary {
+ display:flex; align-items:center; gap:12px; min-height:46px; box-sizing:border-box; padding:12px 14px;
+ list-style:none; border-radius:var(--legion-radius-small); color:var(--legion-secondary);
+ font-family:inherit; font-size:13px; font-weight:550; line-height:1.5; cursor:pointer; position:relative;
+}
+.legion-console .mcp-response details > summary::-webkit-details-marker { display:none; }
+.legion-console .mcp-response details > summary::marker { content:''; }
+.legion-console .mcp-response details > summary::before {
+ content:''; width:7px; height:7px; flex:0 0 7px; border-right:1.5px solid currentColor;
+ border-bottom:1.5px solid currentColor; transform:rotate(-45deg); margin-right:2px;
+}
+.legion-console .mcp-response details > summary::after { content:none; }
+.legion-console .mcp-response details[open] > summary {
+ color:var(--legion-text); background:linear-gradient(90deg,rgba(38,92,119,.3),color-mix(in srgb,var(--aurora-elevated) 8%,transparent));
+ box-shadow:inset 2px 0 0 var(--legion-cyan); border-radius:7px 7px 0 0;
+}
+.legion-console .mcp-response details[open] > summary::before { transform:rotate(45deg); color:var(--legion-cyan); }
+.legion-console .mcp-response details > summary:hover { background-color:rgba(57,92,124,.2); color:var(--legion-text); }
+.legion-console .mcp-response details > summary:focus-visible { outline:2px solid var(--legion-cyan); outline-offset:2px; }
+.legion-console .mcp-response-spl > summary span+span,.legion-console .mcp-response-details > summary span { color:var(--legion-muted); margin:0; font-size:12px; }
+.legion-console .mcp-response-spl > :not(summary),.legion-console .mcp-response-details > :not(summary) { margin:12px 14px; }
+.legion-console .mcp-response :is(.mcp-diagnostics,.mcp-transcript-shell,.mcp-planning-hints-shell) > :not(summary) { margin:10px 12px 12px; }
+.legion-console .mcp-response .mcp-metric { color:var(--legion-secondary); background:var(--legion-elevated); border-color:var(--legion-border); font-size:11px; }
+.legion-console .mcp-response-footer { padding-top:12px; margin-top:12px; color:var(--legion-muted); }
+.legion-console .mcp-response-footer > :first-child { color:var(--legion-secondary); font-weight:550; }
+.legion-console .mcp-response-context,.legion-console .mcp-results-controls { color:var(--legion-muted); }
+.legion-console .mcp-current-activity { background:color-mix(in srgb,var(--aurora-elevated) 45%,transparent); border-radius:var(--legion-radius-small); padding:14px; margin-bottom:16px; }
+.legion-console .mcp-activity-heading { color:var(--legion-text); }
+.legion-console .mcp-stage-history [aria-current=step] { color:var(--legion-cyan); }
+.legion-console .mcp-page .mcp-composer-bottom {
+ background:linear-gradient(135deg,var(--legion-elevated),var(--legion-surface) 75%); border-color:var(--legion-border); border-radius:14px;
+ box-shadow:0 -4px 22px rgba(0,0,0,.16),inset 0 1px 0 rgba(212,238,255,.06);
+}
+.legion-console #mcp-question { background:var(--legion-code); border-color:var(--legion-field-border); color:var(--legion-text); }
+.legion-console #mcp-question:focus { border-color:var(--legion-cyan); }
+.legion-console .mcp-page .mcp-segment { background:var(--legion-code); border-color:var(--legion-border); }
+.legion-console .mcp-page .mcp-segment-btn[aria-pressed=true] { background:linear-gradient(180deg,var(--legion-selection),var(--legion-results)); border-color:var(--legion-cyan); color:var(--legion-text); }
+.legion-console .mcp-page .mcp-run-btn { background:linear-gradient(150deg,#69E3FA,#38B9ED 55%,#438CFF); color:var(--aurora-ink); border:1px solid var(--aurora-focus); font-weight:650; }
+.legion-console .mcp-page .mcp-run-btn:not(:disabled):hover { background:linear-gradient(150deg,#9CEEFF,#63CEFA 55%,#639FFF); box-shadow:0 3px 10px rgba(25,145,205,.16); }
+.legion-console .mcp-page .mcp-run-btn:disabled { opacity:.48; cursor:not-allowed; }
+
+/* Aurora: a compact violet-to-cyan header and distinct reading surfaces. */
+.legion-console:has(.sidebar-rail) .sidebar-rail {
+ background:linear-gradient(180deg,var(--legion-surface),var(--legion-canvas)); border-color:var(--legion-border-quiet);
+}
+.legion-console .mcp-page .mcp-page-header {
+ position:relative; margin:0 4px 16px; padding:12px 18px 14px; border:1px solid var(--legion-border-quiet);
+ border-radius:var(--legion-radius); background:linear-gradient(110deg,var(--legion-header-start),var(--legion-header-end));
+ box-shadow:inset 0 1px 0 rgba(189,204,219,.055);
+}
+.legion-console .mcp-page-header::after {
+ content:''; position:absolute; left:18px; right:18px; bottom:-1px; height:1px;
+ background:linear-gradient(90deg,var(--legion-cyan),var(--legion-border),transparent); opacity:.65;
+}
+.legion-console .mcp-page-header h1 { margin:0; font-size:20px; line-height:1.4; }
+.legion-console .mcp-page-header p { margin:4px 0 0; font-size:12px; }
+.legion-console .mcp-question-header {
+ padding:14px 16px; margin:0 0 22px; border:1px solid var(--legion-border); border-radius:var(--legion-radius-small);
+ background:linear-gradient(110deg,var(--legion-question),var(--legion-answer));
+ box-shadow:inset 3px 0 0 var(--legion-cyan);
+}
+.legion-console .mcp-question-header .mcp-user-bubble { margin:0; }
+.legion-console .mcp-response .mcp-user-bubble-text { border:0; padding:0; color:var(--legion-text); font-size:14px; }
+.legion-console .mcp-answer-section { padding:0 4px; }
+.legion-console .mcp-response .mcp-summary-copy { line-height:1.75; }
+.legion-console .mcp-markdown strong { color:var(--legion-text); font-weight:650; }
+.legion-console .mcp-response .mcp-evidence-section {
+ border-top-color:var(--legion-border); box-shadow:inset 0 1px 0 rgba(137,198,255,.045);
+}
+.legion-console .mcp-response .mcp-card-head h3 { font-size:14px; }
+.legion-console .mcp-response .mcp-results-table td.mcp-numeric { color:var(--legion-cyan); }
+.legion-console .mcp-response .mcp-results-table td.mcp-inspect-column { padding:2px 6px; }
+.legion-console .mcp-response .mcp-card-head h3 > span { margin-left:7px; color:var(--legion-cyan); font-size:12px; line-height:1.4; }
+.legion-console .mcp-response .mcp-response-spl { background:var(--legion-code); }
+.legion-console .mcp-response details[open] > summary {
+ background:linear-gradient(110deg,var(--legion-header-start),var(--legion-header-end));
+}
+.legion-console .mcp-response .mcp-response-details > summary { color:var(--legion-secondary); }
+.legion-console .mcp-response-footer { padding:12px 4px 0; }
+.legion-console .mcp-response-footer > :first-child { color:var(--legion-secondary); }
+.legion-console .mcp-spl-section { position:relative; margin-top:18px; min-width:0; }
+.legion-console .mcp-spl-section:has(> details[hidden]) { display:none; }
+.legion-console .mcp-spl-section > .mcp-response-spl { margin-top:0; }
+.legion-console .mcp-spl-section > details > summary { min-height:50px; box-sizing:border-box; }
+.legion-console .mcp-spl-section:has(.mcp-spl-heading-actions > :not([hidden])) > details > summary { min-height:60px; padding-right:240px; }
+.legion-console .mcp-spl-section:has(.mcp-spl-link-note:not([hidden])) > details > summary { min-height:90px; }
+.legion-console .mcp-spl-heading-actions {
+ position:absolute; top:10px; right:12px; max-width:225px; display:flex; align-items:center; gap:8px; z-index:1;
+}
+.legion-console .mcp-response .mcp-spl-heading-actions .mcp-spl-external {
+ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:38px; padding:7px 13px;
+ border:1px solid var(--legion-cyan); border-radius:var(--legion-radius-small); color:var(--aurora-ink);
+ background:var(--legion-cyan); font:600 12px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+ text-decoration:none; box-shadow:0 2px 8px rgba(10,141,188,.12);
+}
+.legion-console .mcp-response .mcp-spl-heading-actions .mcp-spl-external:hover { background:#99EAFC; border-color:var(--aurora-focus); }
+.legion-console .mcp-spl-external svg { width:14px; height:14px; flex:none; }
+.legion-console .mcp-spl-link-note { margin:0; color:var(--legion-muted); font-size:11px; line-height:1.45; }
+.legion-console .mcp-current-activity { border:1px solid var(--legion-border); background:linear-gradient(110deg,var(--legion-answer),var(--legion-results)); }
+/* Runtime retains its component presentation and inherits the global semantic aliases. */
+.legion-console:has(.sidebar-rail) .runtime-rail-panel {
+ background:linear-gradient(155deg,var(--legion-elevated),var(--legion-surface));
+ border-color:var(--legion-border); border-radius:var(--legion-radius); box-shadow:var(--legion-depth);
+}
+/* Keep the existing accessible narrow-screen availability feedback. */
+.legion-console .runtime-rail .runtime-rail-tab[aria-disabled=true] { cursor:default; opacity:.7; }
+@media (min-width:1280px) {
+ .legion-console .app-shell.runtime-rail-expanded { --runtime-rail-width:248px; }
+ .legion-console .runtime-rail[data-expanded=true] .runtime-rail-panel { display:block; }
+}
+@media (max-width:640px) {
+ .legion-console .mcp-page .mcp-page-header { padding:10px 12px; margin:0 0 12px; }
+ .legion-console .mcp-page-header h1 { font-size:18px; }
+ .legion-console .mcp-question-header { padding:12px; margin-bottom:18px; }
+ .legion-console .mcp-spl-section:has(.mcp-spl-heading-actions > :not([hidden])) > details > summary { min-height:106px; padding-right:12px; align-items:flex-start; }
+ .legion-console .mcp-spl-section:has(.mcp-spl-link-note:not([hidden])) > details > summary { min-height:140px; }
+ .legion-console .mcp-spl-heading-actions { top:55px; left:12px; right:12px; max-width:none; }
+}
+
+/* Each technical payload owns its scrolling; disclosures and shells never do. */
+.legion-console .mcp-page .mcp-response .mcp-spl-shell {
+ min-height:0; max-height:none; overflow:visible; flex:none; border:0; background:none;
+}
+.legion-console .legion-technical-region { min-width:0; max-width:100%; border:1px solid var(--legion-border); border-radius:var(--legion-radius-small); background:var(--legion-code); overflow:hidden; }
+.legion-console .legion-technical-region:has(> .legion-technical-source:empty) { display:none; }
+.legion-console .legion-technical-toolbar {
+ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 10px;
+ border-bottom:1px solid var(--legion-border-quiet); background:linear-gradient(110deg,var(--legion-results),var(--aurora-elevated)); min-height:36px;
+}
+.legion-console .legion-technical-caption { color:var(--legion-muted); font:12px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }
+.legion-console .legion-technical-toolbar .legion-viewer-button { min-height:30px; padding:4px 9px; font-size:11px; }
+.legion-console .mcp-page .mcp-response :is(#mcp-spl,#mcp-json,#mcp-chat,#mcp-stage-trace,.legion-technical-source) {
+ margin:0; padding:14px; min-height:0; height:auto; flex:none; width:auto; max-width:100%; box-sizing:border-box;
+ max-height:min(320px,45dvh); overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable;
+ border:0; border-radius:0; background:var(--legion-code); color:var(--legion-secondary); line-height:1.65;
+ font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; word-break:normal;
+}
+.legion-console .mcp-page .mcp-response :is(#mcp-json,[data-mcp-id=mcp-json]) { max-height:min(256px,40dvh); }
+.legion-console .mcp-page .mcp-response :is(#mcp-chat,[data-mcp-id=mcp-chat]) { max-height:min(224px,35dvh); }
+.legion-console .mcp-page .mcp-response :is(#mcp-stage-trace,[data-mcp-id=mcp-stage-trace]) { max-height:min(176px,35dvh); padding:14px 14px 14px 34px; white-space:normal; }
+.legion-console .mcp-page .mcp-response .mcp-stage-trace li { margin:0 0 12px; white-space:pre-wrap; }
+.legion-console .mcp-page .mcp-response .mcp-row-inspector pre { max-height:min(224px,35dvh); }
+.legion-console .legion-technical-source:focus-visible { outline-offset:-3px; }
+.legion-console .mcp-page .mcp-response :is(#mcp-spl,[data-mcp-id=mcp-spl]) { display:grid; grid-template-columns:max-content minmax(0,1fr); padding:0; gap:0; white-space:pre; overflow-wrap:normal; }
+.legion-console .mcp-spl-lines { position:static; display:flex; flex-direction:column; width:auto; min-width:36px; padding:14px 10px; border-color:var(--legion-border-quiet); background:var(--legion-code-gutter); color:var(--legion-muted); font:inherit; line-height:inherit; }
+.legion-console .mcp-spl-lines > span { display:block; }
+.legion-console .mcp-spl-code { min-width:max-content; padding:14px; font:inherit; line-height:inherit; white-space:pre; background:none; color:var(--legion-text); }
+.legion-console .mcp-spl-pre .spl-kw { color:var(--legion-syntax-keyword); }
+.legion-console .mcp-spl-pre :is(.spl-cmd,.spl-op) { color:var(--legion-syntax-command); }
+.legion-console .mcp-spl-pre .spl-str { color:var(--legion-syntax-string); }
+.legion-console .mcp-spl-pre .spl-num { color:var(--legion-syntax-number); }
+.legion-console .mcp-spl-pre .spl-cmt { color:var(--legion-muted); }
+.legion-console .mcp-spl-pre .spl-field { color:var(--legion-violet); }
+
+/* One full-view dialog, with a single scrollable text payload and fixed controls. */
+.legion-console .legion-technical-dialog {
+ width:min(1100px,calc(100dvw - 48px)); height:min(720px,calc(100dvh - 48px)); max-width:calc(100dvw - 24px); max-height:calc(100dvh - 24px);
+ padding:0; margin:auto; border:1px solid var(--aurora-border-strong); border-radius:14px; box-sizing:border-box;
+ background:var(--legion-surface); color:var(--legion-text); box-shadow:0 24px 80px rgba(0,0,0,.55); overflow:hidden;
+}
+.legion-console .legion-technical-dialog[open] { display:grid; grid-template-rows:auto auto minmax(0,1fr); }
+.legion-console .legion-technical-dialog::backdrop { background:color-mix(in srgb,var(--aurora-input) 76%,transparent); }
+.legion-console.legion-technical-viewer-open { overflow:hidden; }
+.legion-console .legion-technical-dialog-header {
+ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 22px;
+ background:linear-gradient(120deg,var(--legion-header-start),var(--legion-header-end)); border-bottom:1px solid var(--legion-border);
+}
+.legion-console .legion-viewer-eyebrow { color:var(--legion-muted); font-size:11px; letter-spacing:.06em; }
+.legion-console .legion-technical-dialog h2 { font-size:18px; line-height:1.4; margin:4px 0 0; font-weight:600; color:var(--legion-text); }
+.legion-console .legion-viewer-actions { display:flex; flex-wrap:wrap; gap:8px; flex-shrink:0; }
+.legion-console .legion-viewer-button[aria-pressed=true] { background:var(--legion-selection); color:var(--legion-text); border-color:var(--legion-cyan); }
+.legion-console .legion-technical-viewer-status { padding:10px 22px; font-size:12px; color:var(--legion-muted); }
+.legion-console #legion-technical-content {
+ min-height:0; margin:0; padding:20px 22px; background:var(--legion-code); color:var(--legion-secondary);
+ overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; font-size:13px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.legion-console #legion-technical-content[data-wrap=false] { white-space:pre; overflow-wrap:normal; }
+.legion-console #legion-technical-content:focus-visible { outline-offset:-3px; }
+
+/* Native scrollbars throughout the console; never hidden or hairline thin. */
+html:has(body.legion-console),body.legion-console,.legion-console * {
+ scrollbar-color:var(--legion-scroll-thumb) var(--legion-scroll-track) !important; scrollbar-width:auto !important;
+}
+.legion-console :is(pre,textarea,.mcp-thread,.mcp-evidence-scroll,.advanced-shell,.learning-drawer,.runtime-rail-panel) { scrollbar-gutter:stable; }
+@supports selector(::-webkit-scrollbar) {
+ html:has(body.legion-console),body.legion-console,.legion-console * { scrollbar-color:auto !important; }
+ html:has(body.legion-console)::-webkit-scrollbar,body.legion-console::-webkit-scrollbar,.legion-console *::-webkit-scrollbar { display:block !important; width:11px !important; height:11px !important; }
+ html:has(body.legion-console)::-webkit-scrollbar-track,body.legion-console::-webkit-scrollbar-track,.legion-console *::-webkit-scrollbar-track { background:var(--legion-scroll-track); border-radius:8px; }
+ html:has(body.legion-console)::-webkit-scrollbar-thumb,body.legion-console::-webkit-scrollbar-thumb,.legion-console *::-webkit-scrollbar-thumb { background:var(--legion-scroll-thumb); border:2px solid var(--legion-scroll-track); border-radius:8px; min-height:28px; min-width:28px; }
+ html:has(body.legion-console)::-webkit-scrollbar-thumb:hover,body.legion-console::-webkit-scrollbar-thumb:hover,.legion-console *::-webkit-scrollbar-thumb:hover { background:var(--legion-scroll-hover); }
+ html:has(body.legion-console)::-webkit-scrollbar-thumb:active,body.legion-console::-webkit-scrollbar-thumb:active,.legion-console *::-webkit-scrollbar-thumb:active { background:var(--legion-scroll-active); }
+ html:has(body.legion-console)::-webkit-scrollbar-corner,body.legion-console::-webkit-scrollbar-corner,.legion-console *::-webkit-scrollbar-corner { background:var(--legion-scroll-track); }
+}
+@media(max-width:600px) {
+ .legion-console .mcp-response { padding:14px; border-radius:12px; }
+ .legion-console .mcp-response .mcp-summary-copy { font-size:15px; line-height:1.75; }
+ .legion-console .mcp-response .mcp-evidence-section { padding:10px; }
+ /* Give long values the full row width. The header buttons still sort the result set. */
+ .mcp-results-table:has(.mcp-multivalue) thead tr { display:flex; flex-wrap:wrap; }
+ .mcp-results-table:has(.mcp-multivalue) thead .mcp-inspect-column { display:none; }
+ .mcp-results-table:has(.mcp-multivalue) :is(thead,tbody) { display:block; }
+ .mcp-results-table:has(.mcp-multivalue) tbody tr { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
+ /* One record needs only its field labels. Keep its column headers available to assistive tech. */
+ .mcp-results-table.mcp-single-multivalue-row thead {
+   position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+ }
+ .mcp-response .mcp-results-table:has(.mcp-multivalue) td {
+   max-width:none; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left;
+ }
+ .mcp-results-table:has(.mcp-multivalue) td[data-column]::before {
+   content:attr(data-column) / ""; display:block; font-size:12px; font-weight:600; color:var(--legion-muted);
+ }
+ .mcp-results-table:has(.mcp-multivalue) td.mcp-multivalue { grid-column:1 / -1; }
+ .legion-console .mcp-response details > summary { flex-wrap:wrap; gap:8px; padding:12px; }
+ .legion-console .mcp-response-details > summary span { flex-basis:100%; padding-left:19px; }
+ .legion-console .mcp-response-spl > :not(summary),.legion-console .mcp-response-details > :not(summary) { margin:10px; }
+ .legion-console .legion-technical-dialog { width:calc(100dvw - 20px); height:calc(100dvh - 20px); border-radius:10px; }
+ .legion-console .legion-technical-dialog-header { align-items:flex-start; flex-direction:column; gap:12px; padding:14px; }
+ .legion-console .legion-technical-viewer-status { padding:10px 14px; }
+ .legion-console #legion-technical-content { padding:14px; font-size:12px; }
+}
+/* Keep a useful conversation pane at short heights and increased zoom. */
+@media (max-height:500px) {
+ .legion-console .mcp-page .mcp-page-header { margin-bottom:8px; padding:4px 12px; }
+ .legion-console .mcp-page-header h1 { font-size:18px; line-height:1.3; }
+}
+@media(pointer:coarse) {
+ .legion-console .mcp-response .mcp-inspect-button { width:44px; height:44px; }
+ .legion-console .legion-viewer-button { min-height:44px; }
+ .legion-console .legion-technical-toolbar .legion-viewer-button { min-height:36px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .legion-console .legion-viewer-button,.legion-console .mcp-response details > summary { transition:none; }
+}
+@media(forced-colors:active) {
+ html:has(body.legion-console),body.legion-console,.legion-console * { scrollbar-color:auto !important; scrollbar-width:auto !important; }
+ html:has(body.legion-console)::-webkit-scrollbar-track,body.legion-console::-webkit-scrollbar-track,.legion-console *::-webkit-scrollbar-track { background:Canvas; }
+ html:has(body.legion-console)::-webkit-scrollbar-thumb,body.legion-console::-webkit-scrollbar-thumb,.legion-console *::-webkit-scrollbar-thumb { background:ButtonText; border-color:Canvas; }
+ .legion-console .mcp-response details[open] > summary { border-bottom:1px solid ButtonText; box-shadow:none; }
+ .legion-console .legion-viewer-button[aria-pressed=true],.legion-console .mcp-page .mcp-segment-btn[aria-pressed=true] { border:2px solid Highlight; }
+ .legion-console .legion-technical-dialog::backdrop { background:Canvas; opacity:.8; }
+}
+
+/* Verified intrinsic-size defects; desktop structure remains unchanged. */
+.legion-console .docs-sidebar,.legion-console .docs-main{min-width:0;max-width:100%}
+.legion-console .docs-sidebar :is(.doc-link,.doc-link-title,.doc-link-meta,.doc-group){overflow-wrap:anywhere;min-width:0;box-sizing:border-box;max-width:100%}
+.legion-console .app-main .infops-hero>div,.legion-console .app-main .infops-title>div{min-width:0;max-width:100%}
+.legion-console .case-tree-node .pill{color:var(--aurora-secondary);background:var(--aurora-elevated);border-color:var(--aurora-border)}
+.legion-console .splrepo-source-filter{font:inherit;font-size:12px;padding:7px 10px;color:var(--aurora-secondary);background:var(--aurora-input);border:1px solid var(--aurora-border-strong);border-radius:8px;cursor:pointer}
+.legion-console .splrepo-source-filter.active{color:var(--aurora-text);background:var(--aurora-selection);border-color:var(--aurora-focus)}
+.legion-console .splrepo-source-filter:focus-visible{outline:2px solid var(--aurora-focus);outline-offset:3px}
+.legion-console .app-main .card:has(img[src*=favicon]){min-width:0;box-sizing:border-box}
+.legion-console .app-main .card img[src*=favicon]{max-width:100%;height:auto}
+
+@media(max-width:560px){
+ .legion-console .infops-title{flex-direction:column;align-items:flex-start;gap:10px}
+ .legion-console .infops-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .legion-console .infops-metric{min-width:0;overflow-wrap:anywhere}
+}
+
+/* BaseHTTP HTML error pages share the application palette; JSON errors keep their contracts. */
+.legion-http-error { max-width:640px; margin:12vh auto; padding:28px; border:1px solid var(--aurora-border); border-radius:12px; background:var(--aurora-surface); }
+.legion-http-error p { color:var(--aurora-secondary); line-height:1.6; }
+@media(max-width:700px) { .legion-http-error { margin:10vh 18px; padding:22px; } }

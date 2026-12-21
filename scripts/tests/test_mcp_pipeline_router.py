@@ -17,6 +17,26 @@ import mcp_pipeline_router as mpr
 
 
 class McpPipelineRouterTests(unittest.TestCase):
+    def test_manual_deterministic_falls_back_for_ineligible_security_question(self) -> None:
+        pipeline, meta = mpr.resolve_pipeline_route(
+            "Show the top users generating failed logins.",
+            "deterministic",
+            use_edge_llm=False,
+        )
+        self.assertEqual(pipeline, "assisted")
+        self.assertEqual(meta["router_method"], "manual_deterministic_ineligible_fallback")
+        self.assertFalse(meta["eligibility"]["eligible"])
+
+    def test_manual_deterministic_remains_available_for_strict_inventory(self) -> None:
+        pipeline, meta = mpr.resolve_pipeline_route(
+            "What indexes do I have access to?",
+            "deterministic",
+            use_edge_llm=False,
+        )
+        self.assertEqual(pipeline, "deterministic")
+        self.assertEqual(meta["router_method"], "manual_deterministic")
+        self.assertTrue(meta["eligibility"]["eligible"])
+
     def test_hard_veto_time_window_from_edge(self) -> None:
         router = {
             "route": "deterministic_mcp",

@@ -1,0 +1,18 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('assets/legion/training.js','utf8');
+const code=source.slice(source.indexOf('function chartSegments('),source.indexOf('function consoleText('));
+const ctx={E:x=>String(x),date:x=>String(x)};vm.createContext(ctx);vm.runInContext(code,ctx);
+const seg=(xs,opts={})=>ctx.chartSegments(xs,'v',opts).map(g=>g.length).join(',');
+assert.equal(seg([{at:0,v:1},{at:999,v:2}]),'2');
+assert.equal(seg([{at:0,v:1},{at:10,v:null},{at:20,v:2}]),'1,1');
+assert.equal(seg([{at:0,v:1},{at:19,v:2},{at:50,v:3}],{telemetry:true}),'2,1');
+assert.equal(seg([{at:0,v:1},{at:10,v:2,attempt:2}]),'1,1');
+assert.equal(seg([{at:0,v:1},{at:10,v:2}],{attempts:[{attempt:1,started_at:0},{attempt:2,started_at:8}]}),'1,1');
+assert.equal(seg([{at:0,v:1},{at:10,v:2}],{events:[{at:5,state:'disconnected'}]}),'1,1');
+assert.equal(seg([{at:0,v:1},{at:10,v:2,gap_before:true}]),'1,1');
+assert.match(ctx.sampleChart([],'v','Empty','X'),/Waiting for first sample/);
+const single=ctx.sampleChart([{at:0,v:0}],'v','Single','X');assert.equal((single.match(/<circle/g)||[]).length,1);assert(!single.includes('class="sample-line"'));
+const loss=ctx.sampleChart([{at:1,v:2.9365236461162567,step:1,elapsed_seconds:39},{at:100,v:1.8,step:2}],'v','Mean microbatch loss','Loss');assert.match(loss,/sample-line/);assert.match(loss,/2.9365236461162567/);assert.match(loss,/Optimizer update 1/);assert.match(loss,/trainer elapsed 39/);
+const area=ctx.sampleChart([{at:0,v:2},{at:10,v:3},{at:20,v:null},{at:30,v:4},{at:40,v:5}],'v','Memory','GiB','#ac94ee',{telemetry:true,area:true});assert.equal((area.match(/class="sample-area"/g)||[]).length,2);assert.equal((area.match(/class="sample-line"/g)||[]).length,2);
+const utilization=ctx.sampleChart([{at:0,utilization_percent:15},{at:10,utilization_percent:27}],'utilization_percent','GPU utilization','%');assert.match(utilization,/>100.0<\/text>/);
+console.log('12 chart continuity/rendering cases passed');

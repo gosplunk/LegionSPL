@@ -36,7 +36,7 @@ flowchart LR
 
 ## Oracle corpus
 
-Committed cases live in [`benchmarks/internal_spl_oracles.json`](../../benchmarks/internal_spl_oracles.json).
+Committed cases live in [`benchmarks/internal_spl_oracles.json`](https://github.com/gosplunk/LegionSPL/blob/main/benchmarks/internal_spl_oracles.json).
 
 Each case includes:
 

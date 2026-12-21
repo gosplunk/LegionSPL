@@ -1,6 +1,6 @@
-# A.G.E.N.T. Smith — Agent Orchestration
+# Legion — Agent Orchestration
 
-This fork extends [gosplunk/agtsmith](https://github.com/gosplunk/agtsmith) with a native Splunk app wrapper. Use the specialist roles below when work spans multiple areas.
+This fork extends [gosplunk/agtsmith](https://github.com/gosplunk/LegionSPL) with a native Splunk app wrapper. Use the specialist roles below when work spans multiple areas.
 
 ## Specialist Roles
 

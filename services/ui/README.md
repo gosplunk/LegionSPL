@@ -1,4 +1,4 @@
-# agtsmith UI Service
+# Legion UI Service
 
 HTTP API and embedded analyst UI. Today: `scripts/web_ui_server.py` (monolith).
 

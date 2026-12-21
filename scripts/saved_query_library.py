@@ -8,6 +8,7 @@ import unicodedata
 from typing import Any
 
 from holdout_firewall import HoldoutLeakageError, filter_holdout_records
+from retrieval_eligibility import inference_record_eligible
 from local_learning import (
     _candidate,
     _compile_spl_optimization_repository,
@@ -76,6 +77,8 @@ def learning_record_text_fields(row: dict[str, Any]) -> tuple[str, str]:
 
 
 def learning_record_to_index_doc(row: dict[str, Any]) -> dict[str, Any] | None:
+    if not inference_record_eligible(row):
+        return None
     question, query = learning_record_text_fields(row)
     if not question or not query:
         return None
@@ -238,6 +241,8 @@ def _empty_shortcut() -> dict[str, Any]:
 
 
 def _shortcut_from_record(record: dict[str, Any], *, score: float, mode: str, reason: str) -> dict[str, Any]:
+    if not inference_record_eligible(record):
+        return _empty_shortcut()
     _question, query = learning_record_text_fields(record)
     return {
         "mode": mode,
@@ -258,7 +263,7 @@ def resolve_forced_saved_query(record_id: str) -> dict[str, Any]:
 
 
 def _eligible_shortcut_records() -> list[dict[str, Any]]:
-    rows = approved_learning_records()
+    rows = [row for row in approved_learning_records() if inference_record_eligible(row)]
     if saved_query_include_optimization_assets():
         return [row for row in rows if str(row.get("kind", "")).strip() == "spl_pattern_asset"]
     return [

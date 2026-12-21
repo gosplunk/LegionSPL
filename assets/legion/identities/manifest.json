@@ -1,0 +1,1078 @@
+{
+  "schema_version": 1,
+  "retrieved_on": "2026-10-23",
+  "policy": "Reviewed local identification assets only. Logos do not imply endorsement, installed models, compatible execution, or hardware support.",
+  "assets": {
+    "hardware.gpu": {
+      "association": "Discrete GPU",
+      "classification": "original",
+      "source_url": "",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/hardware/gpu.svg",
+      "sha256": "6383aee1dcd9c58732faa8db39ad1ca0fb234fd011f92abee7d0cf52a4b1c52d",
+      "dimensions": [
+        112.0,
+        92.0
+      ],
+      "byte_size": 493,
+      "license_usage": "Original LegionSPL artwork; repository license",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Compose with separate device count, manufacturer, host locality, memory type, evidence-source and execution-mode text badges. Never a detection or support claim."
+    },
+    "hardware.cpu": {
+      "association": "CPU inference",
+      "classification": "original",
+      "source_url": "",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/hardware/cpu.svg",
+      "sha256": "f849c44ffd5b90844748eb0ecd82a8f141ab54a650d288f5db3ce24ded281baf",
+      "dimensions": [
+        112.0,
+        92.0
+      ],
+      "byte_size": 485,
+      "license_usage": "Original LegionSPL artwork; repository license",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Compose with separate device count, manufacturer, host locality, memory type, evidence-source and execution-mode text badges. Never a detection or support claim."
+    },
+    "hardware.integrated": {
+      "association": "Integrated graphics",
+      "classification": "original",
+      "source_url": "",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/hardware/integrated.svg",
+      "sha256": "1a60a6f900f472e0f827b5bf30de56818d60b7ca9160c8433196cd8b6eb8ba40",
+      "dimensions": [
+        112.0,
+        92.0
+      ],
+      "byte_size": 506,
+      "license_usage": "Original LegionSPL artwork; repository license",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Compose with separate device count, manufacturer, host locality, memory type, evidence-source and execution-mode text badges. Never a detection or support claim."
+    },
+    "hardware.unified": {
+      "association": "Unified memory architecture",
+      "classification": "original",
+      "source_url": "",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/hardware/unified.svg",
+      "sha256": "748adaeaae73273214906b26d94e29e50f27d9f53ef7241a3cc9b4ce63bd6eb1",
+      "dimensions": [
+        112.0,
+        92.0
+      ],
+      "byte_size": 562,
+      "license_usage": "Original LegionSPL artwork; repository license",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Compose with separate device count, manufacturer, host locality, memory type, evidence-source and execution-mode text badges. Never a detection or support claim."
+    },
+    "hardware.memory": {
+      "association": "Shared system memory",
+      "classification": "original",
+      "source_url": "",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/hardware/memory.svg",
+      "sha256": "d0e7e5d13fdbfd23772a828f7f9db6e9fde0ac79574d7a92c1091de2249006c6",
+      "dimensions": [
+        112.0,
+        92.0
+      ],
+      "byte_size": 560,
+      "license_usage": "Original LegionSPL artwork; repository license",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Compose with separate device count, manufacturer, host locality, memory type, evidence-source and execution-mode text badges. Never a detection or support claim."
+    },
+    "hardware.npu": {
+      "association": "NPU accelerator; runtime support must be established",
+      "classification": "original",
+      "source_url": "",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/hardware/npu.svg",
+      "sha256": "aa08e5d7b8dcc565ae6548cda3b42545a5615668d6bd5c3831a1aa244f413cde",
+      "dimensions": [
+        112.0,
+        92.0
+      ],
+      "byte_size": 596,
+      "license_usage": "Original LegionSPL artwork; repository license",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Compose with separate device count, manufacturer, host locality, memory type, evidence-source and execution-mode text badges. Never a detection or support claim."
+    },
+    "hardware.host": {
+      "association": "Inference host",
+      "classification": "original",
+      "source_url": "",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/hardware/host.svg",
+      "sha256": "47c11ba87083be3d5ab712779859d4fa3088769862899ced66e846a7c4193f3d",
+      "dimensions": [
+        112.0,
+        92.0
+      ],
+      "byte_size": 500,
+      "license_usage": "Original LegionSPL artwork; repository license",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Compose with separate device count, manufacturer, host locality, memory type, evidence-source and execution-mode text badges. Never a detection or support claim."
+    },
+    "hardware.endpoints": {
+      "association": "Independent inference endpoints",
+      "classification": "original",
+      "source_url": "",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/hardware/endpoints.svg",
+      "sha256": "61e121f23fc0bdf6dcbcbdfb6c3d3da822d918092c191321cd697331e0f632d3",
+      "dimensions": [
+        112.0,
+        92.0
+      ],
+      "byte_size": 545,
+      "license_usage": "Original LegionSPL artwork; repository license",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Compose with separate device count, manufacturer, host locality, memory type, evidence-source and execution-mode text badges. Never a detection or support claim."
+    },
+    "hardware.hybrid": {
+      "association": "CPU and GPU offload; no automatic memory pooling",
+      "classification": "original",
+      "source_url": "",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/hardware/hybrid.svg",
+      "sha256": "8a9df8a280ec731b3bfe1d8286e8bf3c8332a0264b2b6613bc67acb6dfc9e069",
+      "dimensions": [
+        112.0,
+        92.0
+      ],
+      "byte_size": 595,
+      "license_usage": "Original LegionSPL artwork; repository license",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Compose with separate device count, manufacturer, host locality, memory type, evidence-source and execution-mode text badges. Never a detection or support claim."
+    },
+    "hardware.unknown": {
+      "association": "Unknown or manually described hardware",
+      "classification": "original",
+      "source_url": "",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/hardware/unknown.svg",
+      "sha256": "6ecf08898971560a5622bce4fc457733683a7751b601aa41818d0fb9bfa63547",
+      "dimensions": [
+        112.0,
+        92.0
+      ],
+      "byte_size": 417,
+      "license_usage": "Original LegionSPL artwork; repository license",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Compose with separate device count, manufacturer, host locality, memory type, evidence-source and execution-mode text badges. Never a detection or support claim."
+    },
+    "provider.openai_compatible": {
+      "association": "Other OpenAI-compatible connection",
+      "classification": "original",
+      "source_url": "",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/providers/compatible.svg",
+      "sha256": "2e968c56af165e818bc0e86a2264a8952fe2476f4139376290ae71098fc41f3e",
+      "dimensions": [
+        64.0,
+        64.0
+      ],
+      "byte_size": 380,
+      "license_usage": "Original LegionSPL artwork; repository license",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Neutral endpoint icon. Use the configured connection name; does not assert any vendor or endpoint compatibility."
+    },
+    "provider.ollama": {
+      "association": "ollama",
+      "classification": "official-provider",
+      "source_url": "https://raw.githubusercontent.com/ollama/ollama/f580b5484a58c8370c35d669555bf887783a3f68/docs/ollama-logo.svg",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/providers/ollama.svg",
+      "sha256": "8c4b926b5b8ea1c3f8bddaf15c9f7f5e8cf8fa3ae65a651ff64d45ab9da224c3",
+      "dimensions": [
+        17.0,
+        25.0
+      ],
+      "byte_size": 6916,
+      "license_usage": "MIT; retained assets/legion/identities/licenses/ollama-LICENSE.txt",
+      "terms_url": "https://github.com/ollama/ollama/blob/f580b5484a58c8370c35d669555bf887783a3f68/LICENSE",
+      "presentation_surface": "light",
+      "notes": "Project artwork for customary source identification. No endorsement or general trademark permission claimed. Passive CSS converted to equivalent presentation attributes where required; paths and brand colors unchanged.",
+      "upstream_sha256": "397a6ee071cce1496edd8a86dd1c91ce005712ec161690e411b3dc7f151181f5",
+      "license_file": "assets/legion/identities/licenses/ollama-LICENSE.txt"
+    },
+    "provider.vllm": {
+      "association": "vllm",
+      "classification": "official-provider",
+      "source_url": "https://raw.githubusercontent.com/vllm-project/vllm/fc84883989269c6d7cfd1281b1c35af584ad95d8/docs/assets/logos/vllm-logo-only-light.png",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/providers/vllm.png",
+      "sha256": "9135010db4ef942650e6877b97fddb771039540b6c2d0419281904de42d12e70",
+      "dimensions": [
+        1203,
+        1203
+      ],
+      "byte_size": 54209,
+      "license_usage": "Apache-2.0; retained assets/legion/identities/licenses/vllm-LICENSE.txt",
+      "terms_url": "https://github.com/vllm-project/vllm/blob/fc84883989269c6d7cfd1281b1c35af584ad95d8/LICENSE",
+      "presentation_surface": "light",
+      "notes": "Project artwork for customary source identification. No endorsement or general trademark permission claimed. Passive CSS converted to equivalent presentation attributes where required; paths and brand colors unchanged.",
+      "upstream_sha256": "9135010db4ef942650e6877b97fddb771039540b6c2d0419281904de42d12e70",
+      "license_file": "assets/legion/identities/licenses/vllm-LICENSE.txt"
+    },
+    "provider.llama_cpp": {
+      "association": "llama_cpp",
+      "classification": "official-provider",
+      "source_url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/9febe63d5a379f8568bae7116a5b2ba844a4a4a6/media/llama1-logo.svg",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/providers/llama_cpp.svg",
+      "sha256": "bd38a3e91f38655ed1c597562238271dc3afda16bbc00f8bae9049585a81ba9f",
+      "dimensions": [
+        1500.0,
+        500.0
+      ],
+      "byte_size": 2067,
+      "license_usage": "MIT; retained assets/legion/identities/licenses/llama_cpp-LICENSE.txt",
+      "terms_url": "https://github.com/ggml-org/llama.cpp/blob/9febe63d5a379f8568bae7116a5b2ba844a4a4a6/LICENSE",
+      "presentation_surface": "dark",
+      "notes": "Project artwork for customary source identification. No endorsement or general trademark permission claimed. Passive CSS converted to equivalent presentation attributes where required; paths and brand colors unchanged.",
+      "upstream_sha256": "259a107b24c5810acc1f25b5a37727c96bf46f8e3a877b8da3300c2958b1f6b9",
+      "license_file": "assets/legion/identities/licenses/llama_cpp-LICENSE.txt"
+    },
+    "provider.localai": {
+      "association": "localai",
+      "classification": "official-provider",
+      "source_url": "https://raw.githubusercontent.com/mudler/LocalAI/7f7b10fba9d7445e5ea8a7202e4e3af2325fce65/docs/assets/images/logos/logo.svg",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/providers/localai.svg",
+      "sha256": "6582967f7ddc5df53033abc72bd6e0933c1bdf253a27388786d115a59aff9290",
+      "dimensions": [
+        1024.0,
+        1024.0
+      ],
+      "byte_size": 110166,
+      "license_usage": "MIT; retained assets/legion/identities/licenses/localai-LICENSE.txt",
+      "terms_url": "https://github.com/mudler/LocalAI/blob/7f7b10fba9d7445e5ea8a7202e4e3af2325fce65/LICENSE",
+      "presentation_surface": "dark",
+      "notes": "Project artwork for customary source identification. No endorsement or general trademark permission claimed. Passive CSS converted to equivalent presentation attributes where required; paths and brand colors unchanged.",
+      "upstream_sha256": "1349c022f30a58836e9b09591031f25bf4ff6bb8627bb50691a46a1c8a512c39",
+      "license_file": "assets/legion/identities/licenses/localai-LICENSE.txt"
+    },
+    "provider.lm_studio": {
+      "association": "LM Studio",
+      "classification": "official-provider",
+      "source_url": "https://lmstudio.ai/assets/marketing/brand/download/logos/lm-studio-icon-color.svg",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/providers/lm_studio.svg",
+      "sha256": "38a8b1771de81925ae4550f999ce8ddd0ccadf97281142a4c2dc8889f61e08b9",
+      "dimensions": [
+        512.0,
+        512.0
+      ],
+      "byte_size": 2114,
+      "license_usage": "LM Studio brand guidelines: identifying product use permitted; preserve artwork, colors, clear space and no endorsement. Permission may be withdrawn.",
+      "terms_url": "https://lmstudio.ai/brand",
+      "presentation_surface": "dark",
+      "notes": "Official standalone app icon offered on the official brand page; no reconstruction of the wordmark. Passive color CSS converted to presentation attributes.",
+      "upstream_sha256": "18950f44a1ba87eb6de782ed6c7691de21c1bfebf0000c7c896240aed104ffef"
+    },
+    "model.mistral": {
+      "association": "Mistral AI / Ministral",
+      "classification": "official-family",
+      "source_url": "https://mistral.ai/cms-media/api/documents/file/Mistral_Logos_2026.zip",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/models/mistral.svg",
+      "sha256": "5aa0534fb52009c3ef9321544cd14d4b84ba34d4ee041abb3bdde9c3f2e765ca",
+      "dimensions": [
+        162.0,
+        162.0
+      ],
+      "byte_size": 712,
+      "license_usage": "Mistral brand guidelines",
+      "terms_url": "https://mistral.ai/brand",
+      "presentation_surface": "dark",
+      "notes": "Previously reviewed local artwork; retained license and attribution details in docs/model-library-logo-sources.md. Neutral fallback is not an official publisher logo."
+    },
+    "model.granite": {
+      "association": "IBM Granite",
+      "classification": "official-family",
+      "source_url": "https://raw.githubusercontent.com/ibm-granite/docs/3143babc6c70fbb368c7e8baec7c476e34ea9765/static/images/granite-icon.svg",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/models/granite.svg",
+      "sha256": "1e0ca91a203d5619941ffacf42921a2114fbbea67996e2d5dde6e1263a20498f",
+      "dimensions": [
+        97.0,
+        103.0
+      ],
+      "byte_size": 1272,
+      "license_usage": "Apache-2.0",
+      "terms_url": "",
+      "presentation_surface": "light",
+      "notes": "Previously reviewed local artwork; retained license and attribution details in docs/model-library-logo-sources.md. Neutral fallback is not an official publisher logo.",
+      "license_file": "assets/legion/models/LICENSE-Granite.txt"
+    },
+    "model.gemma": {
+      "association": "Google Gemma",
+      "classification": "official-family",
+      "source_url": "https://raw.githubusercontent.com/google-deepmind/gemma/9e1f74131ba9d45e5fe6ae7bb3941d9f2abb39c3/docs/images/icon.svg",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/models/gemma.svg",
+      "sha256": "32f303f34d5b32db3a5bea76f850b6a0b127cd7490abb54d89679e95e0aa1ed6",
+      "dimensions": [
+        129.0,
+        129.0
+      ],
+      "byte_size": 3318,
+      "license_usage": "Apache-2.0",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Previously reviewed local artwork; retained license and attribution details in docs/model-library-logo-sources.md. Neutral fallback is not an official publisher logo.",
+      "license_file": "assets/legion/models/LICENSE-Gemma.txt"
+    },
+    "model.foundation_sec": {
+      "association": "Cisco Foundation AI",
+      "classification": "official-publisher",
+      "source_url": "https://raw.githubusercontent.com/cisco-foundation-ai/vulnerability-localization-benchmark/fa50b671aa0b954d73691d6ef8d592d42a2ac1e0/docs/white-logo-no-text.svg",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/models/foundation_sec.svg",
+      "sha256": "1ad5f502be96d597d0a4fdc8e20673681c021ad2004f600f4365c147c1f87d0b",
+      "dimensions": [
+        82.968,
+        82.968
+      ],
+      "byte_size": 339,
+      "license_usage": "Apache-2.0",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Previously reviewed local artwork; retained license and attribution details in docs/model-library-logo-sources.md. Neutral fallback is not an official publisher logo.",
+      "license_file": "assets/legion/models/LICENSE-Foundation-AI.txt",
+      "notice_file": "assets/legion/models/NOTICE-Foundation-AI.txt"
+    },
+    "model.unknown": {
+      "association": "Unknown, custom, or unavailable licensed identity",
+      "classification": "original-fallback",
+      "source_url": "",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/models/unknown.svg",
+      "sha256": "b40a995f85d8c624c95f51d0bbcb47252630f28e2f4d6cf54b589229bd9c15ba",
+      "dimensions": [
+        64.0,
+        64.0
+      ],
+      "byte_size": 375,
+      "license_usage": "LegionSPL repository license",
+      "terms_url": "",
+      "presentation_surface": "dark",
+      "notes": "Previously reviewed local artwork; retained license and attribution details in docs/model-library-logo-sources.md. Neutral fallback is not an official publisher logo."
+    },
+    "model.sentence_transformers": {
+      "association": "Sentence Transformers project / publisher identity",
+      "classification": "official-publisher",
+      "source_url": "https://raw.githubusercontent.com/UKPLab/sentence-transformers/b83a7f57c677f09c64596e5b80b0a53c7fd78035/docs/img/logo.svg",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/models/sentence_transformers.svg",
+      "sha256": "90adfc8e0bec842befb681518a954d9bd224fb9b11c9624672cec4d561a4df43",
+      "upstream_sha256": "922501543020a1c61f5be86dafe2ec76d1f9624e7a9c4ce2ea3c86bc2fa75737",
+      "dimensions": [
+        511.819,
+        511.819
+      ],
+      "byte_size": 8614,
+      "license_usage": "Apache-2.0 project artwork; retained assets/legion/identities/licenses/sentence_transformers-LICENSE.txt; customary identification only, no endorsement or trademark license.",
+      "terms_url": "https://github.com/UKPLab/sentence-transformers/blob/b83a7f57c677f09c64596e5b80b0a53c7fd78035/LICENSE",
+      "presentation_surface": "light",
+      "notes": "Official project documentation logo. Removed obsolete enable-background SVG attribute; paths, colors and proportions unchanged. It identifies the publishing project, not Microsoft or the upstream MiniLM base-model publisher.",
+      "license_file": "assets/legion/identities/licenses/sentence_transformers-LICENSE.txt"
+    },
+    "model.ornith": {
+      "association": "Ornith model family / project",
+      "classification": "official-family",
+      "source_url": "https://raw.githubusercontent.com/ornith-ai/Ornith-1/7ad11eb9ea871255fcf78006077a12a9843cf57a/assets/ornith_logo.png",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/models/ornith.png",
+      "sha256": "6ee567a9b00f5e380341d3165b115b024bd22d0e93f7474001700de46a47a228",
+      "upstream_sha256": "458ee0d85baea4d1fc0b099245f243b21006f696921f896a5b59980a6eadef6a",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 69279,
+      "license_usage": "MIT documentation artwork; retained ornith-LICENSE.txt. No endorsement or general trademark rights claimed.",
+      "terms_url": "https://github.com/ornith-ai/Ornith-1/blob/7ad11eb9ea871255fcf78006077a12a9843cf57a/LICENSE",
+      "presentation_surface": "dark",
+      "notes": "Square mascot crop (0,0,1046,1046) from the official MIT-licensed documentation lockup, proportionally downsampled to 256×256. Original illustration and colors; no tracing or generated artwork. Source lockup includes this same mascot and wordmark.",
+      "license_file": "assets/legion/identities/licenses/ornith-LICENSE.txt"
+    },
+    "model.liquid": {
+      "association": "Liquid AI publisher / LFM",
+      "classification": "official-publisher",
+      "source_url": "https://raw.githubusercontent.com/Liquid4All/docs/177982c2af74d7711bed400e4a1995d963b535ac/favicon.svg",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/models/liquid.svg",
+      "sha256": "04a2c4e46b11ed2187ac682e2386e9ef54ff5a9461f9ae90e38d9adb6088c8d9",
+      "upstream_sha256": "04a2c4e46b11ed2187ac682e2386e9ef54ff5a9461f9ae90e38d9adb6088c8d9",
+      "dimensions": [
+        40.0,
+        40.0
+      ],
+      "byte_size": 869,
+      "license_usage": "CC-BY-SA-4.0 documentation artwork; attribution Liquid AI / Liquid4All; retained liquid-LICENSE.txt; unchanged artwork, no endorsement.",
+      "terms_url": "https://github.com/Liquid4All/docs/blob/177982c2af74d7711bed400e4a1995d963b535ac/LICENSE",
+      "presentation_surface": "light",
+      "notes": "Official documentation favicon; original black glyph on white backing. The documentation license is independent of the LFM weight license.",
+      "license_file": "assets/legion/identities/licenses/liquid-LICENSE.txt"
+    },
+    "model.openai": {
+      "association": "OpenAI publisher / gpt-oss",
+      "classification": "official-publisher",
+      "source_url": "https://cdn.openai.com/brand/openai-logos.zip",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/models/openai.svg",
+      "sha256": "01d158767c4eec0e47bd617e67759c33da0accd1438be1a8d29dfdb99ce87285",
+      "upstream_sha256": "01d158767c4eec0e47bd617e67759c33da0accd1438be1a8d29dfdb99ce87285",
+      "dimensions": [
+        716.0,
+        716.0
+      ],
+      "byte_size": 2415,
+      "license_usage": "Conditional OpenAI brand-guideline permission; identify actual OpenAI model, acknowledge ownership, preserve artwork/clear space, no endorsement; revocable. Not an open artwork license.",
+      "terms_url": "https://openai.com/brand/",
+      "presentation_surface": "dark",
+      "notes": "Official OpenAI-logos/SVGs/OAI_OpenAI-Blossom_White.svg. Publisher identity only for verified gpt-oss identifiers; never used for Llama or generic compatible endpoints. Original colors, dimensions and prescribed internal clear space unchanged.",
+      "archive_path": "OpenAI-logos/SVGs/OAI_OpenAI-Blossom_White.svg",
+      "archive_sha256": "c54e85ab5884228f89f0230dd8effa8d588cad78166fe954135f4afa553222db"
+    },
+    "model.deepseek": {
+      "association": "DeepSeek publisher",
+      "classification": "official-publisher",
+      "source_url": "https://raw.githubusercontent.com/deepseek-ai/awesome-deepseek-integration/94a834802fd1489db4ced41f3a23c669cb8644b1/docs/_logo%20svg/ICON.svg",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/models/deepseek.svg",
+      "sha256": "50b542e875f87967e00f944faca338957c84403cadb062660f3dbd1ae98bef78",
+      "upstream_sha256": "b15083e3cbb398bd35619b758c43adc0a632efccc7e2d69f2481a860862910fe",
+      "dimensions": [
+        71.69,
+        52.76
+      ],
+      "byte_size": 1950,
+      "license_usage": "Official brand guidelines permit developers actually integrating/distributing DeepSeek models/APIs; unchanged accurate artwork, no false affiliation, revocable. Not a weight-license grant.",
+      "terms_url": "https://github.com/deepseek-ai/awesome-deepseek-integration/blob/94a834802fd1489db4ced41f3a23c669cb8644b1/docs/_logo%20svg/guidelines.md",
+      "presentation_surface": "dark",
+      "notes": "Applies to the supported configured DeepSeek model integration, not merely catalog presence. Passive CSS class fill converted to the same presentation attribute; editor data-name removed; paths/colors/proportions unchanged."
+    },
+    "model.huggingface": {
+      "association": "Hugging Face publisher / SmolLM",
+      "classification": "official-publisher",
+      "source_url": "https://huggingface.co/datasets/huggingface/brand-assets/resolve/233827f481bf0f0f413795f1f3cd1b131f77e55a/hf-logo.svg",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/models/huggingface.svg",
+      "sha256": "942cad1ccda905ac5a659dfd2d78b344fccfb84a8a3ac3721e08f488205638a0",
+      "upstream_sha256": "942cad1ccda905ac5a659dfd2d78b344fccfb84a8a3ac3721e08f488205638a0",
+      "dimensions": [
+        256.0,
+        256.0
+      ],
+      "byte_size": 35286,
+      "license_usage": "Official brand page offers assets for project use; retain original colors/proportions, publisher attribution, no endorsement. No blanket model-weight or artwork-license claim.",
+      "terms_url": "https://huggingface.co/brand",
+      "presentation_surface": "dark",
+      "notes": "Official color icon. Identifies Hugging Face as SmolLM publisher; never assigned to arbitrary repositories merely hosted on the Hub."
+    },
+    "model.tii": {
+      "association": "Technology Innovation Institute publisher / Falcon",
+      "classification": "official-publisher",
+      "source_url": "https://webfiles.tii.ae/static/tii-logo-dark.svg",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/models/tii.svg",
+      "sha256": "9b55f9986e38caf456d29c7b11e37c6c950aed7ebfb0e59b50a75d56bd50d9c1",
+      "upstream_sha256": "87d8fc46a5f84b4d8ac65e83e8529b7d8898ed49ba4fdc431dd326753cca8256",
+      "dimensions": [
+        583.22,
+        338.81
+      ],
+      "byte_size": 7179,
+      "license_usage": "Official public MediaKit publisher identification under TII brand guidelines; preserve full mark, colors, clear space and 40px online minimum. Not an open-art license or partnership claim.",
+      "terms_url": "https://www.tii.ae/mediakit",
+      "presentation_surface": "light",
+      "notes": "Full official publisher lockup; no unlicensed Falcon-H1 repository image substituted. Guidelines https://webfiles.tii.ae/2023-04/TII_BrandGuidelines_V1-2023.pdf. Passive CSS fill converted equivalently; editor data-name removed. Minimum 40px width maintained in product containers."
+    },
+    "model.nomic": {
+      "association": "Nomic AI publisher / nomic-embed-text",
+      "classification": "official-publisher",
+      "source_url": "https://raw.githubusercontent.com/nomic-ai/gpt4all/b666d16db5aeab8b91aaf7963adcee9c643734d7/gpt4all-bindings/python/docs/assets/nomic.png",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/models/nomic.png",
+      "sha256": "ae36701de24767d0ccae6ce084550b0f9fa3113f5c0eafe22ae551333c01724b",
+      "upstream_sha256": "ae36701de24767d0ccae6ce084550b0f9fa3113f5c0eafe22ae551333c01724b",
+      "dimensions": [
+        1270,
+        898
+      ],
+      "byte_size": 25814,
+      "license_usage": "MIT documentation artwork, copyright Nomic Inc; retained nomic-LICENSE.txt; customary publisher identification, no endorsement.",
+      "terms_url": "https://github.com/nomic-ai/gpt4all/blob/b666d16db5aeab8b91aaf7963adcee9c643734d7/LICENSE.txt",
+      "presentation_surface": "light",
+      "notes": "Official Nomic wordmark from project documentation. Full source proportions/clear space and pixels retained; dark artwork uses a light neutral container.",
+      "license_file": "assets/legion/identities/licenses/nomic-LICENSE.txt"
+    },
+    "model.bigcode": {
+      "association": "BigCode project / publisher of StarCoder2",
+      "classification": "official-publisher",
+      "source_url": "https://raw.githubusercontent.com/bigcode-project/bigcode-website/d228cdc83d108f3f9ea30e3f727e60a1e1cc6a6a/static/flow.png",
+      "retrieved_on": "2026-10-21",
+      "local_path": "assets/legion/identities/models/bigcode.png",
+      "sha256": "12108e84e306236452a0765955f996ac595f405a6a8347760d676a7483181671",
+      "upstream_sha256": "12108e84e306236452a0765955f996ac595f405a6a8347760d676a7483181671",
+      "dimensions": [
+        308,
+        309
+      ],
+      "byte_size": 55202,
+      "license_usage": "MIT official website artwork; retained bigcode-LICENSE.txt including inherited theme attribution; customary project identification, no endorsement.",
+      "terms_url": "https://github.com/bigcode-project/bigcode-website/blob/d228cdc83d108f3f9ea30e3f727e60a1e1cc6a6a/LICENSE",
+      "presentation_surface": "dark",
+      "notes": "Official website header identifies this image as BigCode logo. Full unchanged image; does not claim that an arbitrary code-model artifact is BigCode-published.",
+      "license_file": "assets/legion/identities/licenses/bigcode-LICENSE.txt"
+    },
+    "model.minimax": {
+      "association": "MiniMax publisher",
+      "classification": "official-publisher",
+      "source_url": "https://filecdn.minimax.chat/public/brand-vi/20260914/MiniMax_Logo_Asset.zip",
+      "retrieved_on": "2026-10-22",
+      "local_path": "assets/legion/identities/models/minimax.png",
+      "sha256": "246b3f98841aad839cd11e256b84a3c52e5c51784937dbb9e44afa01cc1ac2a4",
+      "dimensions": [
+        1600,
+        1600
+      ],
+      "byte_size": 35752,
+      "license_usage": "Conditional company-identification use under official MiniMax brand guidelines; not an open artwork license. Preserve complete unmodified mark, proportions, spacing and contrast. Permission limited, non-exclusive, non-transferable; no sublicense or endorsement. Retain minimax-USAGE.txt; downstream users must review their own application against the original terms.",
+      "terms_url": "https://www.minimax.cn/brand-vi",
+      "presentation_surface": "dark",
+      "attribution": "MiniMax logo and wordmark are owned by MiniMax and its respective rights holders. LegionSPL is not endorsed by MiniMax.",
+      "usage_status": "conditional_identification",
+      "source_archive_entry": "MiniMax_Logo_Asset/png/Vertical/White_White.png",
+      "source_archive_sha256": "c089a20fd690214bb0a7f474bebe5bcb1a0c7c4300369dcaad9b19eb5d0d6777",
+      "upstream_sha256": "246b3f98841aad839cd11e256b84a3c52e5c51784937dbb9e44afa01cc1ac2a4",
+      "notes": "Official complete vertical white lockup, byte-identical to supplied PNG. No crop, redraw, recolor, or resampling. The brand-specific external-identification offer is distinct from model/code licenses. Export retains terms and does not grant or sublicense trademark rights.",
+      "notice_file": "assets/legion/identities/licenses/minimax-USAGE.txt"
+    },
+    "model.custom_qwen": {
+      "association": "Qwen family — unofficial user-approved AI reinterpretation",
+      "family_id": "qwen",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "6d31f6160ce72153bf0d5975316ba3be1e23c185b0277aa5b0ce7d4cb357e9b2",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-reinterpretations-20261022-manifest.json",
+      "approval_asset_name": "qwen.png",
+      "source_url": "assets/model-logo-reinterpretations-20261022/qwen.png",
+      "retrieved_on": "2026-10-22",
+      "local_path": "assets/legion/identities/models/qwen.png",
+      "sha256": "6d31f6160ce72153bf0d5975316ba3be1e23c185b0277aa5b0ce7d4cb357e9b2",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 49626,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-reinterpretations-20261022-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved transparent 256×256 RGBA PNG bytes; no editing, cropping, resampling, recoloring or background insertion. Bound only to this explicit model family; never hardware or publisher-wide inference.",
+      "identity_scope": "family"
+    },
+    "model.custom_llama": {
+      "association": "Meta publisher artwork — unofficial user-approved AI reinterpretation",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "316329daa1f089214b438f85ffefe87450932c229bb03cd47a4187dd6ea36570",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-reinterpretations-20261022-manifest.json",
+      "approval_asset_name": "meta-llama.png",
+      "source_url": "assets/model-logo-reinterpretations-20261022/meta-llama.png",
+      "retrieved_on": "2026-10-22",
+      "local_path": "assets/legion/identities/models/meta-llama.png",
+      "sha256": "316329daa1f089214b438f85ffefe87450932c229bb03cd47a4187dd6ea36570",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 29964,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-reinterpretations-20261022-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved transparent 256×256 RGBA PNG bytes; no editing, cropping, resampling, recoloring or background insertion. Bound only to this explicit model family; never hardware or publisher-wide inference.",
+      "identity_scope": "publisher",
+      "publisher_id": "meta",
+      "scope_approval_note": "The user explicitly extended this approved image to Meta publisher identification, including distinct Llama and Muse Glimmer families, on2026-10-22."
+    },
+    "model.custom_nemotron": {
+      "association": "NVIDIA / Nemotron family — unofficial user-approved AI reinterpretation",
+      "family_id": "nemotron",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "0317b3b640c226ed4e29d55785481f6352b180b887571d776940a45c52b8d1f3",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-reinterpretations-20261022-manifest.json",
+      "approval_asset_name": "nvidia-nemotron.png",
+      "source_url": "assets/model-logo-reinterpretations-20261022/nvidia-nemotron.png",
+      "retrieved_on": "2026-10-22",
+      "local_path": "assets/legion/identities/models/nvidia-nemotron.png",
+      "sha256": "0317b3b640c226ed4e29d55785481f6352b180b887571d776940a45c52b8d1f3",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 44028,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-reinterpretations-20261022-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved transparent 256×256 RGBA PNG bytes; no editing, cropping, resampling, recoloring or background insertion. Bound only to this explicit model family; never hardware or publisher-wide inference.",
+      "identity_scope": "family"
+    },
+    "model.custom_phi": {
+      "association": "Microsoft / Phi family — unofficial user-approved AI reinterpretation",
+      "family_id": "phi",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "2a1dec60ce0bbc320008d5c1f1b88629270cf796ea97dbf35dabe3381884440d",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-reinterpretations-20261022-manifest.json",
+      "approval_asset_name": "microsoft-phi.png",
+      "source_url": "assets/model-logo-reinterpretations-20261022/microsoft-phi.png",
+      "retrieved_on": "2026-10-22",
+      "local_path": "assets/legion/identities/models/microsoft-phi.png",
+      "sha256": "2a1dec60ce0bbc320008d5c1f1b88629270cf796ea97dbf35dabe3381884440d",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 31925,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-reinterpretations-20261022-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved transparent 256×256 RGBA PNG bytes; no editing, cropping, resampling, recoloring or background insertion. Bound only to this explicit model family; never hardware or publisher-wide inference.",
+      "identity_scope": "family"
+    },
+    "model.custom_command": {
+      "association": "Cohere publisher / parent-company artwork — unofficial user-approved AI reinterpretation",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "c742ae5c3055a3ae681134f09f7d9c7867739fd14e8936d4a6a36e1eabd682f1",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-reinterpretations-20261022-manifest.json",
+      "approval_asset_name": "cohere-command.png",
+      "source_url": "assets/model-logo-reinterpretations-20261022/cohere-command.png",
+      "retrieved_on": "2026-10-22",
+      "local_path": "assets/legion/identities/models/cohere-command.png",
+      "sha256": "c742ae5c3055a3ae681134f09f7d9c7867739fd14e8936d4a6a36e1eabd682f1",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 36212,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-reinterpretations-20261022-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved transparent 256×256 RGBA PNG bytes; no editing, cropping, resampling, recoloring or background insertion. Bound only to this explicit model family; never hardware or publisher-wide inference.",
+      "identity_scope": "publisher",
+      "publisher_id": "cohere",
+      "scope_approval_note": "The user explicitly permits confirmed Cohere families to share this publisher image. Cohere Labs remains a distinct publisher with Cohere as its parent; only explicitly reviewed consumers opt in."
+    },
+    "model.custom_arctic": {
+      "association": "Snowflake / Arctic family — unofficial user-approved AI reinterpretation",
+      "family_id": "arctic",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "40e6fb6eadf456fa1530320e319297eab1a808760b8e53301900182d0d5c45dc",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-reinterpretations-20261022-manifest.json",
+      "approval_asset_name": "snowflake-arctic.png",
+      "source_url": "assets/model-logo-reinterpretations-20261022/snowflake-arctic.png",
+      "retrieved_on": "2026-10-22",
+      "local_path": "assets/legion/identities/models/snowflake-arctic.png",
+      "sha256": "40e6fb6eadf456fa1530320e319297eab1a808760b8e53301900182d0d5c45dc",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 53517,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-reinterpretations-20261022-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved transparent 256×256 RGBA PNG bytes; no editing, cropping, resampling, recoloring or background insertion. Bound only to this explicit model family; never hardware or publisher-wide inference.",
+      "identity_scope": "family"
+    },
+    "model.custom_openai": {
+      "association": "OpenAI publisher artwork — unofficial user-approved AI reinterpretation",
+      "identity_scope": "publisher",
+      "publisher_id": "openai",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "b96f772a475c991abecc6709ca1e0b279ec326fa6b539a55bf0941d2a19a7b47",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-additional-20261022-manifest.json",
+      "approval_asset_name": "openai.png",
+      "source_url": "assets/model-logo-reinterpretations-20261022/additional/openai.png",
+      "retrieved_on": "2026-10-22",
+      "local_path": "assets/legion/identities/models/openai.png",
+      "sha256": "b96f772a475c991abecc6709ca1e0b279ec326fa6b539a55bf0941d2a19a7b47",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 49295,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-additional-20261022-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved RGBA PNG bytes; no recoloring, cropping, tracing or normalization. Catalog recognition does not imply endpoint support, installation, assignment or model qualification. Visible source edge speckling is retained unchanged."
+    },
+    "model.custom_claude": {
+      "association": "Claude family artwork — unofficial user-approved AI reinterpretation",
+      "identity_scope": "family",
+      "family_id": "claude",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "250ccb97637c991ad00463a107da0315b4bf44475005cfd027c0706df3283c29",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-additional-20261022-manifest.json",
+      "approval_asset_name": "claude.png",
+      "source_url": "assets/model-logo-reinterpretations-20261022/additional/claude.png",
+      "retrieved_on": "2026-10-22",
+      "local_path": "assets/legion/identities/models/claude.png",
+      "sha256": "250ccb97637c991ad00463a107da0315b4bf44475005cfd027c0706df3283c29",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 40719,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-additional-20261022-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved RGBA PNG bytes; no recoloring, cropping, tracing or normalization. Catalog recognition does not imply endpoint support, installation, assignment or model qualification. Visible source edge speckling is retained unchanged."
+    },
+    "model.custom_grok": {
+      "association": "Grok family artwork — unofficial user-approved AI reinterpretation",
+      "identity_scope": "family",
+      "family_id": "grok",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "f5b336544f009e6d4c5ce7deb6050a355f155d6fbab67c5ffc5ca320d0092406",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-additional-20261022-manifest.json",
+      "approval_asset_name": "grok.png",
+      "source_url": "assets/model-logo-reinterpretations-20261022/additional/grok.png",
+      "retrieved_on": "2026-10-22",
+      "local_path": "assets/legion/identities/models/grok.png",
+      "sha256": "f5b336544f009e6d4c5ce7deb6050a355f155d6fbab67c5ffc5ca320d0092406",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 32916,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-additional-20261022-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved RGBA PNG bytes; no recoloring, cropping, tracing or normalization. Catalog recognition does not imply endpoint support, installation, assignment or model qualification. Visible source edge speckling is retained unchanged."
+    },
+    "model.custom_gemini": {
+      "association": "Gemini family artwork — unofficial user-approved AI reinterpretation",
+      "identity_scope": "family",
+      "family_id": "gemini",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "4a0f174f8c33408b30ab70836ecfd9703c8424837962d885361ee9c70ba7573b",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-additional-20261022-manifest.json",
+      "approval_asset_name": "gemini.png",
+      "source_url": "assets/model-logo-reinterpretations-20261022/additional/gemini.png",
+      "retrieved_on": "2026-10-22",
+      "local_path": "assets/legion/identities/models/gemini.png",
+      "sha256": "4a0f174f8c33408b30ab70836ecfd9703c8424837962d885361ee9c70ba7573b",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 15156,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-additional-20261022-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved RGBA PNG bytes; no recoloring, cropping, tracing or normalization. Catalog recognition does not imply endpoint support, installation, assignment or model qualification. Visible source edge speckling is retained unchanged."
+    },
+    "model.custom_kimi": {
+      "association": "Kimi family artwork — unofficial user-approved AI reinterpretation",
+      "identity_scope": "family",
+      "family_id": "kimi",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "a9c50432eed93f24a216eca832db82e83c8d5bb83a4f348dbe418a15ade21598",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-additional-20261022-manifest.json",
+      "approval_asset_name": "kimi.png",
+      "source_url": "assets/model-logo-reinterpretations-20261022/additional/kimi.png",
+      "retrieved_on": "2026-10-22",
+      "local_path": "assets/legion/identities/models/kimi.png",
+      "sha256": "a9c50432eed93f24a216eca832db82e83c8d5bb83a4f348dbe418a15ade21598",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 22472,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-additional-20261022-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved RGBA PNG bytes; no recoloring, cropping, tracing or normalization. Catalog recognition does not imply endpoint support, installation, assignment or model qualification. Visible source edge speckling is retained unchanged."
+    },
+    "model.custom_neural_chat": {
+      "association": "Intel / NeuralChat family — unofficial user-approved AI reinterpretation",
+      "family_id": "neural_chat",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "5da8d1c7acafd343a1138f131ebf6ceb3fa1ef7f0a296e754892b4986e048c32",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-gaps-20261023-manifest.json",
+      "approval_asset_name": "intel-neuralchat.png",
+      "source_url": "assets/model-logo-gaps-20261023/intel-neuralchat.png",
+      "retrieved_on": "2026-10-23",
+      "local_path": "assets/legion/identities/models/intel-neuralchat.png",
+      "sha256": "5da8d1c7acafd343a1138f131ebf6ceb3fa1ef7f0a296e754892b4986e048c32",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 24055,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-gaps-20261023-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved transparent 256×256 RGBA PNG bytes; no editing, cropping, resampling, recoloring or background insertion. Bound only to this explicit model family; never hardware or publisher-wide inference. Source edge flecks/eroded pixels are retained unchanged.",
+      "identity_scope": "family"
+    },
+    "model.custom_zamba": {
+      "association": "Zyphra / Zamba family — unofficial user-approved AI reinterpretation",
+      "family_id": "zamba",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "2a963aebc6abacc860083acec5afc8452ebad71b490730bf5fbf7ca2453778c1",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-gaps-20261023-manifest.json",
+      "approval_asset_name": "zyphra-zamba.png",
+      "source_url": "assets/model-logo-gaps-20261023/zyphra-zamba.png",
+      "retrieved_on": "2026-10-23",
+      "local_path": "assets/legion/identities/models/zyphra-zamba.png",
+      "sha256": "2a963aebc6abacc860083acec5afc8452ebad71b490730bf5fbf7ca2453778c1",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 33296,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-gaps-20261023-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved transparent 256×256 RGBA PNG bytes; no editing, cropping, resampling, recoloring or background insertion. Bound only to this explicit model family; never hardware or publisher-wide inference. Source edge flecks/eroded pixels are retained unchanged.",
+      "identity_scope": "family"
+    },
+    "model.custom_laguna": {
+      "association": "Poolside / Laguna family — unofficial user-approved AI reinterpretation",
+      "family_id": "laguna",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "5604996d2cdbb24d047e33320c211094e838c161c7de4e8c74241e51a0097d1d",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-gaps-20261023-manifest.json",
+      "approval_asset_name": "poolside-laguna.png",
+      "source_url": "assets/model-logo-gaps-20261023/poolside-laguna.png",
+      "retrieved_on": "2026-10-23",
+      "local_path": "assets/legion/identities/models/poolside-laguna.png",
+      "sha256": "5604996d2cdbb24d047e33320c211094e838c161c7de4e8c74241e51a0097d1d",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 19284,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-gaps-20261023-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved transparent 256×256 RGBA PNG bytes; no editing, cropping, resampling, recoloring or background insertion. Bound only to this explicit model family; never hardware or publisher-wide inference. Source edge flecks/eroded pixels are retained unchanged.",
+      "identity_scope": "family"
+    },
+    "model.custom_granite": {
+      "association": "IBM / Granite family — unofficial user-approved AI reinterpretation",
+      "family_id": "granite",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "1e706a09107c65443ff50625ec2dc259e49a6904d89282b9ca554e2cb318a045",
+      "approval_manifest_file": "assets/legion/identities/licenses/model-logo-gaps-20261023-manifest.json",
+      "approval_asset_name": "ibm-granite.png",
+      "source_url": "assets/model-logo-gaps-20261023/ibm-granite.png",
+      "retrieved_on": "2026-10-23",
+      "local_path": "assets/legion/identities/models/ibm-granite.png",
+      "sha256": "1e706a09107c65443ff50625ec2dc259e49a6904d89282b9ca554e2cb318a045",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 24078,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/model-logo-gaps-20261023-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved transparent 256×256 RGBA PNG bytes; no editing, cropping, resampling, recoloring or background insertion. Bound only to this explicit model family; never hardware or publisher-wide inference. Source edge flecks/eroded pixels are retained unchanged.",
+      "identity_scope": "family"
+    },
+    "model.custom_gemma": {
+      "association": "Google DeepMind / Gemma family — unofficial user-approved AI reinterpretation",
+      "family_id": "gemma",
+      "classification": "user-approved-ai-reinterpretation",
+      "is_official": false,
+      "approved_by": "user",
+      "approved_source_sha256": "437d85dc83a422d80324a97c44281db6d500a4a27989d77b05248bbf6e54a88c",
+      "approval_manifest_file": "assets/legion/identities/licenses/gemma-20261023-manifest.json",
+      "approval_asset_name": "gemma.png",
+      "source_url": "assets/model-logo-gaps-20261023/gemma.png",
+      "retrieved_on": "2026-10-23",
+      "local_path": "assets/legion/identities/models/gemma.png",
+      "sha256": "437d85dc83a422d80324a97c44281db6d500a4a27989d77b05248bbf6e54a88c",
+      "dimensions": [
+        256,
+        256
+      ],
+      "byte_size": 30749,
+      "license_usage": "User-supplied and approved for LegionSPL identification. Unofficial AI-generated reinterpretation, not official publisher artwork. No publisher permission, trademark license or open-art license is asserted. Original graphical-use permission gaps remain documented separately.",
+      "terms_url": "",
+      "notice_file": "assets/legion/identities/licenses/gemma-20261023-README.md",
+      "presentation_surface": "transparent",
+      "attribution": "Unofficial AI-generated reinterpretation supplied and approved by the user. Not sponsored or endorsed by the corresponding model publisher.",
+      "notes": "Exact approved transparent 256×256 RGBA PNG bytes; no editing, cropping, resampling, recoloring or background insertion. Bound only to this explicit model family; never hardware or publisher-wide inference. Source edge flecks/eroded pixels are retained unchanged.",
+      "identity_scope": "family"
+    },
+    "model.legionspl": {
+      "association": "LegionSPL",
+      "classification": "official-family",
+      "family_id": "legionspl",
+      "local_path": "assets/legion/identities/models/legionspl-model-orb.webp",
+      "retrieved_on": "2026-12-07",
+      "presentation_surface": "dark",
+      "sha256": "df489dbad0096f523d56e0578796b373ed06b49ce2cceb6405228f2274145253",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "byte_size": 129070,
+      "license_usage": "LegionSPL constellation artwork supplied by the owner for bundling in LegionSPL.",
+      "source_url": "https://github.com/gosplunk/LegionSPL",
+      "notice_file": "assets/legion/identities/licenses/models-20261207-NOTICE.md"
+    },
+    "model.inkling": {
+      "association": "Inkling",
+      "classification": "original-family",
+      "family_id": "inkling",
+      "local_path": "assets/legion/identities/models/inkling.svg",
+      "retrieved_on": "2026-12-07",
+      "presentation_surface": "dark",
+      "sha256": "f81e6ad2158ff37a03ee990c48578aa417534261c60227b7fab7a7b95f8927ea",
+      "dimensions": [
+        64.0,
+        64.0
+      ],
+      "byte_size": 316,
+      "license_usage": "Original LegionSPL pictogram under the repository license.",
+      "source_url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+      "notice_file": "assets/legion/identities/licenses/models-20261207-NOTICE.md"
+    },
+    "model.laya": {
+      "association": "Laya",
+      "classification": "official-family",
+      "family_id": "laya",
+      "local_path": "assets/legion/identities/models/laya.png",
+      "retrieved_on": "2026-12-07",
+      "presentation_surface": "light",
+      "sha256": "bb04c3ec2afbf455d81f73512e79fce1bc910444e3258335e66305d3ab969367",
+      "dimensions": [
+        512,
+        512
+      ],
+      "byte_size": 17962,
+      "license_usage": "Apache-2.0 repository artwork. Used to identify the Laya model family.",
+      "source_url": "https://huggingface.co/convaiinnovations/laya/blob/c5d7873/assets/logo-mark.png",
+      "terms_url": "https://www.apache.org/licenses/LICENSE-2.0",
+      "license_file": "assets/legion/identities/licenses/laya-APACHE-2.0.txt",
+      "notice_file": "assets/legion/identities/licenses/models-20261207-NOTICE.md"
+    },
+    "model.lily": {
+      "association": "Lily Cybersecurity",
+      "classification": "original-family",
+      "family_id": "lily",
+      "local_path": "assets/legion/identities/models/lily.svg",
+      "retrieved_on": "2026-12-07",
+      "presentation_surface": "dark",
+      "sha256": "46c4949ab53df53a04c84547d7909f34be567eaf91b66e1027288e37c2af8ebb",
+      "dimensions": [
+        64.0,
+        64.0
+      ],
+      "byte_size": 373,
+      "license_usage": "Original LegionSPL pictogram under the repository license.",
+      "source_url": "https://huggingface.co/segolilylabs/Lily-Cybersecurity-7B-v0.2-GGUF",
+      "notice_file": "assets/legion/identities/licenses/models-20261207-NOTICE.md"
+    }
+  },
+  "fallback_policy": {
+    "asset_key": "model.unknown",
+    "reason": "No reviewed applicable family or publisher artwork with suitable reuse terms. An upstream model-weight license or organization avatar is not treated as a logo license."
+  },
+  "reviewed_fallback_decisions": [
+    {
+      "association": "Meta Llama",
+      "source_url": "https://www.meta.com/brand/resources/meta/company-brand/",
+      "reason": "Official company logo permission is not recorded; existing neutral fallback retained."
+    },
+    {
+      "association": "DeepSeek",
+      "source_url": "https://github.com/deepseek-ai/awesome-deepseek-integration/blob/main/docs/_logo%20svg/guidelines.md",
+      "reason": "Official brand terms restrict use to actual model/API integration. A catalog-only import is not proof of such integration, so neutral fallback is retained."
+    },
+    {
+      "association": "Qwen",
+      "source_url": "https://github.com/QwenLM/Qwen3",
+      "reason": "Official project references externally hosted logo artwork, while README license language expressly discusses model weights. No separate reusable logo grant was established in this review; neutral fallback retained."
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+
+# Preserve upstream wheel metadata CRLF and unified-patch context bytes.
+splunk_app/agent_smith/bin/vendor/** whitespace=cr-at-eol,-blank-at-eof
+integrations/legion_companion/*.patch whitespace=-blank-at-eol

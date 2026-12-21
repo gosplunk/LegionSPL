@@ -1,9 +1,15 @@
 # Executive White Paper
-## A.G.E.N.T. Smith
-### Autonomous Guardrail-Enforced Networked Tasker
+## Legion
+### Local AI for Splunk
+
+*Multiple models. One investigation.*
 
 ## 1. Executive Summary
-A.G.E.N.T. Smith (Autonomous Guardrail-Enforced Networked Tasker) is a minimum viable agentic SOC analyst augment designed to help analysts ask plain-English questions, retrieve security-relevant data from Splunk through MCP tools, and receive structured, evidence-first answers. The platform is intentionally constrained to read-only analysis flows while it is hardened toward broader operational use.
+Legion is a local AI assistant for Splunk that brings specialized models together through LangGraph. It turns natural-language questions into searches and understandable answers, combining models with complementary strengths into one coordinated investigation workflow.
+
+The name Legion reflects multiple specialized models working together through LangGraph: planning, writing SPL, reviewing queries and evidence, and explaining results form one coordinated investigation.
+
+Security-event triage and SOAR-driven response are roadmap capabilities. The current supported workflow provides guarded, read-only Splunk investigation; security review and case annotations do not establish an operational triage or automated response service.
 
 The current system combines deterministic safety controls with a two-model workflow, and it can optionally add a small edge-hosted helper model for low-cost routing:
 - a planner interprets analyst intent and search strategy,
@@ -102,7 +108,7 @@ This project already demonstrates a compelling pattern for SOC augmentation:
 - explicit evidence outputs,
 - measurable and auditable behavior.
 
-For a security leadership audience, the message is clear: A.G.E.N.T. Smith is a credible, controlled foundation for an AI-enabled SOC analyst experience, with a pragmatic path from lab proof-of-value to governed pilot.
+For a security leadership audience, the message is clear: Legion is a credible, controlled foundation for an AI-enabled SOC analyst experience, with a pragmatic path from lab proof-of-value to governed pilot.
 
 ## Lab-Only Notice
 All credentials, tokens, internal addresses, and examples in this project are lab-only, temporary, and not production-safe.

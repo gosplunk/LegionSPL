@@ -81,7 +81,7 @@ class InvestigationProgressTests(unittest.TestCase):
 
     def test_active_model_roles_only_mark_model_backed_stages(self) -> None:
         self.assertEqual(NODE_ACTIVE_ROLE["field_bind"], "grounding")
-        for node in ("field_discovery", "field_strategy", "domain_knowledge", "semantic_gate"):
+        for node in ("field_discovery", "field_strategy", "discovery_step", "domain_knowledge", "semantic_gate"):
             self.assertEqual(NODE_ACTIVE_ROLE[node], "", msg=node)
 
 
@@ -97,6 +97,7 @@ class InvestigationProgressTests(unittest.TestCase):
                 "Field Strategy",
                 "Domain Knowledge",
                 "SPL Writer",
+                "Regex Extraction",
                 "SPL Validate",
                 "Security Review",
                 "Peer Review 1",
@@ -315,9 +316,55 @@ class InvestigationProgressTests(unittest.TestCase):
             "operational",
         )
 
+    def test_inventory_fallback_does_not_override_event_evidence_analysis(self) -> None:
+        cases = [
+            ('Show application events with status>=500 in index=service_fixture '
+             'sourcetype=application_records in the last hour and explain response times.', 'operational'),
+            ('Show failed authentication activity in the last hour and explain its security significance.', 'security'),
+            ('Show authentication failures in the last 60 minutes.', 'security'),
+            ('Return process execution records in index=fixture over the last hour.', 'operational'),
+            ('Show Windows security events in index=fixture over the last hour.', 'security'),
+            ('Show up to 20 PowerShell process creation records in index=fixture.', 'security'),
+            ('In the historical fixture dataset, show up to 20 PowerShell process creation records.', 'security'),
+            ('Show up to 20 application records in index=fixture.', 'operational'),
+            ('Show up to 20 process creation records in index=fixture and explain their security significance.', 'security'),
+        ]
+        for question, expected in cases:
+            with self.subTest(question=question):
+                self.assertFalse(is_inventory_question(question))
+                self.assertEqual(classify_review_profile(question, template_intent='top_indexes',
+                                                        planner_intent='unknown'), expected)
+
+    def test_genuine_inventory_and_known_template_profiles_are_preserved(self) -> None:
+        for question in ['Which indexes have data in the last hour?',
+                         'Show indexes with events in the last hour.',
+                         'Show sourcetype counts for index main.',
+                         'Show event counts by index in the last hour.']:
+            with self.subTest(question=question):
+                self.assertEqual(classify_review_profile(question, template_intent='top_indexes'), 'metadata')
+        for question in ('Show up to 20 indexes containing PowerShell records.',
+                         'In the historical fixture dataset, show up to 20 indexes with security records.'):
+            self.assertTrue(is_inventory_question(question))
+            self.assertEqual(classify_review_profile(question,template_intent='top_indexes',
+                planner_intent='windows_process_activity'), 'metadata')
+        self.assertEqual(classify_review_profile('Show application events in index=fixture.',
+                                                template_intent='failed_login_activity'), 'security')
+
     def test_is_security_question_detects_failed_login(self) -> None:
         self.assertTrue(is_security_question("Show failed login activity in the last 24 hours"))
         self.assertFalse(is_security_question("Which indexes have data in the last hour?"))
+
+    def test_complete_record_contract_outranks_metadata_without_reclassifying_inventory(self) -> None:
+        from analyst_requirements import build_analyst_requirement_contract
+        question='Show up to 20 PowerShell process creation in index=fixture in the last hour.'
+        contract=build_analyst_requirement_contract(question).to_dict()
+        self.assertTrue(contract['population_authority']['native_event_population_complete'])
+        self.assertEqual(classify_review_profile(question,template_intent='top_indexes',
+            planner_intent='top_indexes',requirement_contract=contract),'security')
+        inventory='Show up to 20 indexes containing PowerShell process creation records.'
+        for supplied in (contract,build_analyst_requirement_contract(inventory).to_dict()):
+            self.assertEqual(classify_review_profile(inventory,template_intent='top_indexes',
+                planner_intent='top_indexes',requirement_contract=supplied),'metadata')
 
     def test_skipped_nodes_for_profile(self) -> None:
         self.assertEqual(skipped_nodes_for_profile("security"), ["spl_validate"])
@@ -600,6 +647,7 @@ class InvestigationProgressTests(unittest.TestCase):
                         {"stage": "planner", "duration_ms": 160000},
                         {"stage": "field_bind", "duration_ms": 35},
                     ],
+                    "output": {"supported": True},
                 },
             )
 

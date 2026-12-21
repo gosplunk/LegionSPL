@@ -51,11 +51,15 @@ from runtime_config import (
     DEFAULT_MODEL_FINAL_SUMMARY,
     DEFAULT_MODEL_QUERY_REPAIR,
     get_model_assignment,
+    investigation_model as _runtime_model,
+    investigation_model_assignments,
 )
+from ollama_client import call_ollama_json, extract_json_object
 
 
 class AgentState(TypedDict, total=False):
     question: str
+    analyst_requirement_contract: dict
     max_steps: int
     session_id: str
     session_context: dict
@@ -99,45 +103,14 @@ AGENTIC_CONTINUE_CONFIDENCE_THRESHOLD = float(os.getenv("OLLAMA_AGENTIC_CONTINUE
 
 
 def _extract_json_object(text: str) -> dict[str, Any]:
-    if not text:
-        raise ValueError("empty_model_text")
-    cleaned = text.strip()
-    if cleaned.startswith("```"):
-        cleaned = re.sub(r"^```[a-zA-Z]*\s*", "", cleaned)
-        cleaned = re.sub(r"\s*```$", "", cleaned)
-    try:
-        obj = json.loads(cleaned)
-        if isinstance(obj, dict):
-            return obj
-    except Exception:
-        pass
-    decoder = json.JSONDecoder()
-    for match in re.finditer(r"\{", cleaned):
-        start = match.start()
-        try:
-            obj, _end = decoder.raw_decode(cleaned[start:])
-        except Exception:
-            continue
-        if isinstance(obj, dict):
-            return obj
-    raise ValueError("json_object_not_found")
+    return extract_json_object(text)
 
 
-def _call_ollama_json(*, model: str, system_prompt: str, user_payload: dict[str, Any], timeout: float = 180.0) -> dict[str, Any]:
-    prompt = (
-        f"{system_prompt}\n\n"
-        "Return strict JSON only. No prose.\n\n"
-        f"INPUT:\n{json.dumps(user_payload, indent=2)}"
+def _call_ollama_json(*, model: str, system_prompt: str, user_payload: dict[str, Any], timeout: float = 180.0, call_role: str = "agentic_review") -> dict[str, Any]:
+    return call_ollama_json(
+        model=model, system_prompt=system_prompt, user_payload=user_payload,
+        timeout=timeout, call_role=call_role,
     )
-    payload = {"model": model, "prompt": prompt, "stream": False, "think": False}
-    with httpx.Client(timeout=timeout) as client:
-        resp = client.post(f"{OLLAMA_HOST}/api/generate", json=payload)
-        resp.raise_for_status()
-        body = resp.json()
-    raw = str(body.get("response") or "").strip()
-    parsed = _extract_json_object(raw)
-    parsed["_raw_text_preview"] = raw[:1200]
-    return parsed
 
 
 def _validate_metadata_args(args: dict[str, Any]) -> tuple[bool, str]:
@@ -559,7 +532,7 @@ def initial_action_from_question(question: str) -> tuple[str, dict[str, Any], st
             question=question,
             failed_query_args=query_args,
             failure_reason=env_reason,
-            model=AGENTIC_QUERY_REPAIR_MODEL,
+            model=_runtime_model("OLLAMA_MODEL_QUERY_REPAIR", AGENTIC_QUERY_REPAIR_MODEL),
         )
         if repair.get("ok", False):
             repaired_args = repair.get("args", {})
@@ -576,7 +549,9 @@ def _followup_question_is_routable(question: str) -> tuple[bool, str]:
     return True, reason
 
 
-def execute_tool_action(tool: str, args: dict[str, Any], question: str) -> dict[str, Any]:
+def execute_tool_action(
+    tool: str, args: dict[str, Any], question: str, *, requirement_contract: Any = None,
+) -> dict[str, Any]:
     started = time.monotonic()
     if tool == "splunk_get_indexes":
         data = run_splunk_get_indexes()
@@ -586,6 +561,11 @@ def execute_tool_action(tool: str, args: dict[str, Any], question: str) -> dict[
         data = run_splunk_get_metadata(args)
     elif tool == "splunk_run_query":
         if args:
+            from analyst_execution_gate import require_analyst_query_authorized
+
+            require_analyst_query_authorized(
+                question, args, requirement_contract=requirement_contract,
+            )
             data = run_splunk_query_args(
                 args,
                 intent="agentic_pivot",
@@ -667,7 +647,7 @@ def propose_next_action(
                             question=question,
                             failed_query_args=query_args,
                             failure_reason=env_reason,
-                            model=AGENTIC_QUERY_REPAIR_MODEL,
+                            model=_runtime_model("OLLAMA_MODEL_QUERY_REPAIR", AGENTIC_QUERY_REPAIR_MODEL),
                         )
                         if repair.get("ok", False):
                             repaired_args = repair.get("args", {})
@@ -706,7 +686,7 @@ def propose_next_action(
                             question=question,
                             failed_query_args=query_args,
                             failure_reason=env_reason,
-                            model=AGENTIC_QUERY_REPAIR_MODEL,
+                            model=_runtime_model("OLLAMA_MODEL_QUERY_REPAIR", AGENTIC_QUERY_REPAIR_MODEL),
                         )
                         if repair.get("ok", False):
                             repaired_args = repair.get("args", {})
@@ -798,7 +778,10 @@ def execute_step_node(state: AgentState) -> AgentState:
     if not isinstance(args, dict):
         args = {}
 
-    result = execute_tool_action(tool, args, state["question"])
+    result = execute_tool_action(
+        tool, args, state["question"],
+        requirement_contract=state.get("analyst_requirement_contract"),
+    )
     rows = result.get("structured", {}).get("results", [])
     total_rows = result.get("structured", {}).get("total_rows")
     reason = str(state.get("next_reason", ""))
@@ -877,7 +860,8 @@ def evidence_review_node(state: AgentState) -> AgentState:
     review: dict[str, Any]
     try:
         review = _call_ollama_json(
-            model=AGENTIC_EVIDENCE_REVIEWER_MODEL,
+            model=_runtime_model("OLLAMA_MODEL_EVIDENCE_REVIEWER", AGENTIC_EVIDENCE_REVIEWER_MODEL),
+            call_role="evidence_reviewer",
             system_prompt=system,
             user_payload=payload,
         )
@@ -932,7 +916,8 @@ def continuation_review_node(state: AgentState) -> AgentState:
     review: dict[str, Any]
     try:
         review = _call_ollama_json(
-            model=AGENTIC_CONTINUATION_REVIEWER_MODEL,
+            model=_runtime_model("OLLAMA_MODEL_AGENTIC_CONTINUATION_REVIEWER", AGENTIC_CONTINUATION_REVIEWER_MODEL),
+            call_role="agentic_continuation_reviewer",
             system_prompt=system,
             user_payload=payload,
             timeout=AGENTIC_CONTINUATION_REVIEW_TIMEOUT_SEC,
@@ -1006,14 +991,15 @@ def summarize_node(state: AgentState) -> AgentState:
 
     try:
         summary_prompt = f"Agentic investigation context:\n{trajectory_text}\n\nUser question:\n{question_for_summary}"
-        summary = summarize_with_ollama_model(
-            summary_prompt,
-            last_result,
-            model=AGENTIC_SUMMARY_MODEL,
-            think=False,
+        summary_response = _call_ollama_json(
+            model=_runtime_model("OLLAMA_MODEL_FINAL_SUMMARY", AGENTIC_SUMMARY_MODEL),
+            system_prompt='Return JSON with one "summary" string. Summarize only the supplied executed evidence in concise analyst bullets; state uncertainty and missing evidence.',
+            user_payload={"investigation": summary_prompt, "last_result": last_result},
+            call_role="final_summary",
         )
-        if not summary.strip():
-            summary = summarize_with_ollama(summary_prompt, last_result)
+        summary = summary_response.get("summary")
+        if not isinstance(summary, str) or not summary.strip():
+            raise ValueError("summary_missing_final_text")
         summary = _clean_summary_text(summary)
         ok, quality_reason = _is_summary_quality_ok(summary)
         if not ok:
@@ -1085,6 +1071,46 @@ def _run_agentic_single_pass(
     session_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     run_started = time.monotonic()
+    from analyst_requirements import (
+        _unsupported_requirement_failures,
+        build_analyst_requirement_contract,
+    )
+
+    requirement_contract = build_analyst_requirement_contract(question)
+    requirement_payload = requirement_contract.to_dict()
+    unsupported = _unsupported_requirement_failures(requirement_contract)
+    if unsupported:
+        time_interpretation = requirement_payload.get("time", {})
+        specific_reason = str(
+            time_interpretation.get("reason", "unsupported_time_expression")
+        ).strip()
+        guardrail_reason = (
+            f"{unsupported[0]}: {specific_reason}. The time phrase was "
+            "recognized, but no query ran. Use a precise duration, ISO date "
+            "range, named month with four-digit year, or 'previous calendar week'."
+        )
+        return {
+            "question": question,
+            "pipeline": "agentic_loop",
+            "supported": False,
+            "validation_ok": False,
+            "validation_reason": unsupported[0],
+            "guardrail_reason": guardrail_reason,
+            "max_steps": max_steps,
+            "steps_executed": 0,
+            "done": True,
+            "done_reason": unsupported[0],
+            "trajectory": [],
+            "summary": f"Guardrail blocked request: {guardrail_reason}",
+            "last_result": {},
+            "selected_spl_details": [],
+            "spl_results_preview": [],
+            "analyst_requirement_contract": requirement_payload,
+            "time_interpretation": time_interpretation,
+            "node_timings_ms": {
+                "pipeline_total": int((time.monotonic() - run_started) * 1000)
+            },
+        }
     app = build_graph()
     session_id = str(session_id).strip()
     if isinstance(session_context, dict):
@@ -1094,6 +1120,7 @@ def _run_agentic_single_pass(
 
     invoke_state: AgentState = {
         "question": question,
+        "analyst_requirement_contract": requirement_payload,
         "max_steps": max_steps,
         "session_id": session_id,
         "session_context": effective_session_context,
@@ -1120,6 +1147,8 @@ def _run_agentic_single_pass(
         "summary_error": result.get("last_result", {}).get("summary_error"),
         "summary_quality_reason": result.get("last_result", {}).get("summary_quality_reason"),
         "last_result": result.get("last_result", {}),
+        "analyst_requirement_contract": requirement_payload,
+        "time_interpretation": requirement_payload.get("time", {}),
     }
     trajectory = output.get("trajectory", [])
     if not isinstance(trajectory, list):
@@ -1184,12 +1213,12 @@ def _run_agentic_single_pass(
         },
         {
             "stage": "evidence_reviewer",
-            "model": AGENTIC_EVIDENCE_REVIEWER_MODEL,
+            "model": _runtime_model("OLLAMA_MODEL_EVIDENCE_REVIEWER", AGENTIC_EVIDENCE_REVIEWER_MODEL),
             "responsibility": "evidence-based quality review of executed rows and findings",
         },
         {
             "stage": "continuation_reviewer",
-            "model": AGENTIC_CONTINUATION_REVIEWER_MODEL,
+            "model": _runtime_model("OLLAMA_MODEL_AGENTIC_CONTINUATION_REVIEWER", AGENTIC_CONTINUATION_REVIEWER_MODEL),
             "responsibility": "decides whether investigation should continue and proposes the highest-value next pivot",
         },
         {
@@ -1199,7 +1228,7 @@ def _run_agentic_single_pass(
         },
         {
             "stage": "summary",
-            "model": AGENTIC_SUMMARY_MODEL,
+            "model": _runtime_model("OLLAMA_MODEL_FINAL_SUMMARY", AGENTIC_SUMMARY_MODEL),
             "responsibility": "analyst-facing narrative generation",
         },
     ]
@@ -1250,7 +1279,7 @@ def _run_agentic_single_pass(
             or 0
         )
     output["evidence_reviewer"] = {
-        "model": AGENTIC_EVIDENCE_REVIEWER_MODEL,
+        "model": _runtime_model("OLLAMA_MODEL_EVIDENCE_REVIEWER", AGENTIC_EVIDENCE_REVIEWER_MODEL),
         "output": evidence_review_output if isinstance(evidence_review_output, dict) else {},
     }
     output["evidence_reviewer_output"] = evidence_review_output if isinstance(evidence_review_output, dict) else {}
@@ -1261,7 +1290,7 @@ def _run_agentic_single_pass(
     if not isinstance(continuation_review_duration_ms, int):
         continuation_review_duration_ms = int(continuation_review_duration_ms or 0)
     output["continuation_reviewer"] = {
-        "model": AGENTIC_CONTINUATION_REVIEWER_MODEL,
+        "model": _runtime_model("OLLAMA_MODEL_AGENTIC_CONTINUATION_REVIEWER", AGENTIC_CONTINUATION_REVIEWER_MODEL),
         "output": continuation_review_output,
     }
     output["continuation_reviewer_output"] = continuation_review_output
@@ -1324,6 +1353,7 @@ def _run_agentic_single_pass(
     return output
 
 
+@investigation_model_assignments()
 def run_agentic_investigation(
     question: str,
     *,
@@ -1342,11 +1372,6 @@ def run_agentic_investigation(
         root_question=root_question,
     )
     session_context = load_session_context(session_id) if session_id else {}
-    graph_case_state = bootstrap_graph_case_state(
-        question=active_question,
-        session_id=session_id,
-        root_question=root_question,
-    )
 
     if approved_deeper_investigation:
         if not isinstance(continuation_state, dict):
@@ -1368,6 +1393,12 @@ def run_agentic_investigation(
         active_question = root_question
         if active_question and active_question not in case_state["asked_questions"]:
             case_state["asked_questions"].append(active_question)
+
+    graph_case_state = bootstrap_graph_case_state(
+        question=active_question,
+        session_id=session_id,
+        root_question=root_question,
+    )
 
     primary_output = _run_agentic_single_pass(
         active_question,

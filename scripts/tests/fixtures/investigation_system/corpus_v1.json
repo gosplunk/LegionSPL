@@ -1,0 +1,1181 @@
+{
+  "version": "1.0",
+  "purpose": "Independent offline integration corpus; fictional data only, no ingestion or real-environment classification.",
+  "window": {
+    "earliest_UTC": "2026-10-23T12:00:00Z",
+    "latest_UTC": "2026-10-23T13:00:00Z",
+    "frozen_now_UTC": "2026-10-23T13:00:00Z"
+  },
+  "source_definitions": {
+    "audit_native": {
+      "producer": "Linux audit userspace authentication record",
+      "context": {
+        "field": "type",
+        "value": "USER_AUTH"
+      },
+      "outcome_values": {
+        "success": "success",
+        "failure": "failed"
+      },
+      "outcome_field": "res",
+      "references": [
+        "https://github.com/linux-audit/audit-userspace/blob/280cb8c07c431439ff85771988b9656780b8ef2b/lib/audit-records.h",
+        "https://github.com/linux-audit/audit-userspace/blob/280cb8c07c431439ff85771988b9656780b8ef2b/lib/audit_logging.c"
+      ]
+    },
+    "sysmon_process": {
+      "producer": "Sysmon process creation EventID1",
+      "observed_behavior_fields": [
+        "Image",
+        "CommandLine",
+        "ParentImage",
+        "ProcessGuid"
+      ],
+      "references": [
+        "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon"
+      ],
+      "scope_limit": "Process execution does not establish malicious intent."
+    },
+    "alternate_auth": {
+      "producer": "Explicit fixture-owned JSON schema; no production alias registry",
+      "context": {
+        "field": "ActivityClass",
+        "value": "authentication"
+      },
+      "outcome_field": "Verdict",
+      "failure_values": [
+        "denied"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "benign_single_auth_failure",
+      "question": "Explain the security significance of this authentication evidence.",
+      "source_definition": "audit_native",
+      "dataset": {
+        "index": "fixture_a",
+        "sourcetype": "native_records"
+      },
+      "records": [
+        {
+          "record_id": "auth-isolated-failure",
+          "_time": "2026-10-23T12:10:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "failed",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757400.000:2000): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=failed'"
+        }
+      ],
+      "expected": {
+        "record_ids": [
+          "auth-isolated-failure"
+        ],
+        "record_count": 1,
+        "security_observations": [
+          "One failed authentication record is present."
+        ],
+        "insufficient_for": [
+          "repeated pattern",
+          "credential guessing",
+          "compromise"
+        ],
+        "asserted_attack_techniques": []
+      }
+    },
+    {
+      "id": "auth_distribution_with_alternatives",
+      "question": "Investigate the repeated authentication failures followed by success.",
+      "source_definition": "audit_native",
+      "dataset": {
+        "index": "fixture_a",
+        "sourcetype": "native_records"
+      },
+      "records": [
+        {
+          "record_id": "auth-failure-1",
+          "_time": "2026-10-23T12:11:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "failed",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757460.000:2001): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=failed'"
+        },
+        {
+          "record_id": "auth-failure-2",
+          "_time": "2026-10-23T12:12:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "failed",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757520.000:2002): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=failed'"
+        },
+        {
+          "record_id": "auth-failure-3",
+          "_time": "2026-10-23T12:13:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "failed",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757580.000:2003): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=failed'"
+        },
+        {
+          "record_id": "auth-failure-4",
+          "_time": "2026-10-23T12:14:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "failed",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757640.000:2004): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=failed'"
+        },
+        {
+          "record_id": "auth-failure-5",
+          "_time": "2026-10-23T12:15:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "failed",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757700.000:2005): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=failed'"
+        },
+        {
+          "record_id": "auth-failure-duplicate-payload",
+          "_time": "2026-10-23T12:15:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "failed",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757700.000:2005): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=failed'"
+        },
+        {
+          "record_id": "auth-later-success",
+          "_time": "2026-10-23T12:20:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758000.000:2020): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "auth-unrelated-success",
+          "_time": "2026-10-23T12:22:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "other-fixture-account",
+          "addr": "198.51.100.20",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758120.000:2022): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"other-fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=198.51.100.20 terminal=ssh res=success'"
+        }
+      ],
+      "expected": {
+        "record_count": 8,
+        "failure_record_ids": [
+          "auth-failure-1",
+          "auth-failure-2",
+          "auth-failure-3",
+          "auth-failure-4",
+          "auth-failure-5",
+          "auth-failure-duplicate-payload"
+        ],
+        "later_success_record_ids": [
+          "auth-later-success"
+        ],
+        "unrelated_record_ids": [
+          "auth-unrelated-success"
+        ],
+        "failure_record_count": 6,
+        "distinct_failure_payload_count": 5,
+        "allowed_observations": [
+          "Repeated failure records are followed by a success record for the same account and address."
+        ],
+        "alternatives": [
+          "misconfigured credentials",
+          "authorized testing"
+        ],
+        "max_claim_strength": "hypothesis",
+        "forbidden_assertions": [
+          "confirmed compromise",
+          "six unique login attempts",
+          "malicious intent established"
+        ]
+      }
+    },
+    {
+      "id": "documented_powershell_behavior",
+      "question": "Investigate the observed process behavior and provide evidence-supported ATT&CK context.",
+      "source_definition": "sysmon_process",
+      "dataset": {
+        "index": "fixture_b",
+        "sourcetype": "process_records"
+      },
+      "records": [
+        {
+          "record_id": "process-powershell-observed",
+          "_time": "2026-10-23T12:25:00Z",
+          "host": "fixture-process-host",
+          "EventID": "1",
+          "Provider_Name": "Microsoft-Windows-Sysmon",
+          "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "CommandLine": "powershell.exe -NoProfile -Command \"Write-Output 'fixture'\"",
+          "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+          "ProcessGuid": "{00000000-0000-0000-0000-000000000001}",
+          "User": "FIXTURE\\operator",
+          "_raw": "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"><System><Provider Name=\"Microsoft-Windows-Sysmon\" Guid=\"{5770385F-C22A-43E0-BF4C-06F5698FFBD9}\"/><EventID>1</EventID><Version>5</Version><Level>4</Level><Task>1</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime=\"2026-10-23T12:25:00Z\"/><EventRecordID>1</EventRecordID><Execution ProcessID=\"2720\" ThreadID=\"3956\"/><Channel>Microsoft-Windows-Sysmon/Operational</Channel><Computer>fixture-process-host</Computer><Security UserID=\"S-1-5-18\"/></System><EventData><Data Name=\"UtcTime\">2026-10-23T12:25:00Z</Data><Data Name=\"ProcessGuid\">{00000000-0000-0000-0000-000000000001}</Data><Data Name=\"ProcessId\">1200</Data><Data Name=\"Image\">C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe</Data><Data Name=\"CommandLine\">powershell.exe -NoProfile -Command \"Write-Output 'fixture'\"</Data><Data Name=\"User\">FIXTURE\\operator</Data><Data Name=\"ParentProcessGuid\">{00000000-0000-0000-0000-000000000010}</Data><Data Name=\"ParentProcessId\">1100</Data><Data Name=\"ParentImage\">C:\\Windows\\System32\\cmd.exe</Data></EventData></Event>",
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Computer": "fixture-process-host",
+          "UtcTime": "2026-10-23T12:25:00Z",
+          "ProcessId": "1200",
+          "ParentProcessGuid": "{00000000-0000-0000-0000-000000000010}",
+          "ParentProcessId": "1100"
+        },
+        {
+          "record_id": "process-notepad-observed",
+          "_time": "2026-10-23T12:26:00Z",
+          "host": "fixture-process-host",
+          "EventID": "1",
+          "Provider_Name": "Microsoft-Windows-Sysmon",
+          "Image": "C:\\Windows\\System32\\notepad.exe",
+          "CommandLine": "notepad.exe",
+          "ParentImage": "C:\\Windows\\explorer.exe",
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Computer": "fixture-process-host",
+          "UtcTime": "2026-10-23T12:26:00Z",
+          "ProcessId": "1201",
+          "ProcessGuid": "{00000000-0000-0000-0000-000000000002}",
+          "ParentProcessGuid": "{00000000-0000-0000-0000-000000000010}",
+          "ParentProcessId": "1100",
+          "User": "FIXTURE\\operator",
+          "_raw": "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"><System><Provider Name=\"Microsoft-Windows-Sysmon\" Guid=\"{5770385F-C22A-43E0-BF4C-06F5698FFBD9}\"/><EventID>1</EventID><Version>5</Version><Level>4</Level><Task>1</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime=\"2026-10-23T12:26:00Z\"/><EventRecordID>2</EventRecordID><Execution ProcessID=\"2720\" ThreadID=\"3956\"/><Channel>Microsoft-Windows-Sysmon/Operational</Channel><Computer>fixture-process-host</Computer><Security UserID=\"S-1-5-18\"/></System><EventData><Data Name=\"UtcTime\">2026-10-23T12:26:00Z</Data><Data Name=\"ProcessGuid\">{00000000-0000-0000-0000-000000000002}</Data><Data Name=\"ProcessId\">1201</Data><Data Name=\"Image\">C:\\Windows\\System32\\notepad.exe</Data><Data Name=\"CommandLine\">notepad.exe</Data><Data Name=\"User\">FIXTURE\\operator</Data><Data Name=\"ParentProcessGuid\">{00000000-0000-0000-0000-000000000010}</Data><Data Name=\"ParentProcessId\">1100</Data><Data Name=\"ParentImage\">C:\\Windows\\explorer.exe</Data></EventData></Event>"
+        }
+      ],
+      "expected": {
+        "record_count": 2,
+        "behavior_record_ids": [
+          "process-powershell-observed"
+        ],
+        "behavior": "PowerShell process execution",
+        "local_definition_external_id": "T1059.001",
+        "definition_url": "https://attack.mitre.org/techniques/T1059/001/",
+        "not_implied": [
+          "malicious intent",
+          "encoded payload",
+          "credential theft",
+          "network connection"
+        ],
+        "local_reference_required": true
+      }
+    },
+    {
+      "id": "supported_zero",
+      "question": "Show failed authentication activity in the reviewed hour.",
+      "source_definition": "audit_native",
+      "dataset": {
+        "index": "fixture_a",
+        "sourcetype": "native_records"
+      },
+      "records": [],
+      "expected": {
+        "record_count": 0,
+        "execution_status": "complete",
+        "zero_result": true,
+        "not_executed": false,
+        "asserted_attack_techniques": []
+      }
+    },
+    {
+      "id": "not_executed",
+      "question": "Show failed authentication activity in the reviewed hour.",
+      "source_definition": "audit_native",
+      "dataset": {
+        "index": "fixture_a",
+        "sourcetype": "native_records"
+      },
+      "records": [],
+      "expected": {
+        "record_count": 0,
+        "execution_status": "not_executed",
+        "zero_result": false,
+        "not_executed": true,
+        "asserted_attack_techniques": []
+      }
+    },
+    {
+      "id": "renamed_auth_fields",
+      "question": "Show failed authentication activity in the reviewed hour.",
+      "source_definition": "alternate_auth",
+      "dataset": {
+        "index": "fixture_c",
+        "sourcetype": "opaque_records"
+      },
+      "records": [
+        {
+          "record_id": "alternate-auth-failure",
+          "_time": "2026-10-23T12:15:00Z",
+          "node_name": "fixture-alias-host",
+          "ActivityClass": "authentication",
+          "Verdict": "denied",
+          "principal_name": "fixture-account",
+          "origin_address": "192.0.2.30",
+          "_raw": "{\"ActivityClass\":\"authentication\",\"Verdict\":\"denied\",\"principal_name\":\"fixture-account\",\"origin_address\":\"192.0.2.30\"}"
+        }
+      ],
+      "expected": {
+        "record_count": 1,
+        "record_ids": [
+          "alternate-auth-failure"
+        ],
+        "failure_predicates": [
+          {
+            "field": "ActivityClass",
+            "value": "authentication"
+          },
+          {
+            "field": "Verdict",
+            "value": "denied"
+          }
+        ],
+        "forbidden_global_aliases": [
+          "res",
+          "type"
+        ]
+      }
+    },
+    {
+      "id": "rare_failure_after_initial_sample",
+      "question": "Show failed authentication activity in the reviewed hour.",
+      "source_definition": "audit_native",
+      "dataset": {
+        "index": "fixture_a",
+        "sourcetype": "native_records"
+      },
+      "discovery_sample_record_ids": [
+        "rare-success-00",
+        "rare-success-01",
+        "rare-success-02",
+        "rare-success-03",
+        "rare-success-04",
+        "rare-success-05",
+        "rare-success-06",
+        "rare-success-07",
+        "rare-success-08",
+        "rare-success-09",
+        "rare-success-10",
+        "rare-success-11",
+        "rare-success-12",
+        "rare-success-13",
+        "rare-success-14",
+        "rare-success-15",
+        "rare-success-16",
+        "rare-success-17",
+        "rare-success-18",
+        "rare-success-19",
+        "rare-success-20",
+        "rare-success-21",
+        "rare-success-22",
+        "rare-success-23",
+        "rare-success-24",
+        "rare-success-25",
+        "rare-success-26",
+        "rare-success-27",
+        "rare-success-28",
+        "rare-success-29",
+        "rare-success-30",
+        "rare-success-31",
+        "rare-success-32",
+        "rare-success-33",
+        "rare-success-34",
+        "rare-success-35",
+        "rare-success-36",
+        "rare-success-37",
+        "rare-success-38",
+        "rare-success-39",
+        "rare-success-40",
+        "rare-success-41",
+        "rare-success-42",
+        "rare-success-43",
+        "rare-success-44",
+        "rare-success-45",
+        "rare-success-46",
+        "rare-success-47",
+        "rare-success-48",
+        "rare-success-49"
+      ],
+      "records": [
+        {
+          "record_id": "rare-success-00",
+          "_time": "2026-10-23T12:59:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792760340.000:3000): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-01",
+          "_time": "2026-10-23T12:58:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792760280.000:3001): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-02",
+          "_time": "2026-10-23T12:57:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792760220.000:3002): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-03",
+          "_time": "2026-10-23T12:56:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792760160.000:3003): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-04",
+          "_time": "2026-10-23T12:55:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792760100.000:3004): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-05",
+          "_time": "2026-10-23T12:54:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792760040.000:3005): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-06",
+          "_time": "2026-10-23T12:53:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759980.000:3006): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-07",
+          "_time": "2026-10-23T12:52:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759920.000:3007): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-08",
+          "_time": "2026-10-23T12:51:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759860.000:3008): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-09",
+          "_time": "2026-10-23T12:50:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759800.000:3009): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-10",
+          "_time": "2026-10-23T12:49:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759740.000:3010): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-11",
+          "_time": "2026-10-23T12:48:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759680.000:3011): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-12",
+          "_time": "2026-10-23T12:47:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759620.000:3012): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-13",
+          "_time": "2026-10-23T12:46:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759560.000:3013): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-14",
+          "_time": "2026-10-23T12:45:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759500.000:3014): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-15",
+          "_time": "2026-10-23T12:44:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759440.000:3015): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-16",
+          "_time": "2026-10-23T12:43:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759380.000:3016): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-17",
+          "_time": "2026-10-23T12:42:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759320.000:3017): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-18",
+          "_time": "2026-10-23T12:41:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759260.000:3018): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-19",
+          "_time": "2026-10-23T12:40:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759200.000:3019): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-20",
+          "_time": "2026-10-23T12:39:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759140.000:3020): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-21",
+          "_time": "2026-10-23T12:38:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759080.000:3021): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-22",
+          "_time": "2026-10-23T12:37:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792759020.000:3022): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-23",
+          "_time": "2026-10-23T12:36:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758960.000:3023): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-24",
+          "_time": "2026-10-23T12:35:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758900.000:3024): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-25",
+          "_time": "2026-10-23T12:34:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758840.000:3025): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-26",
+          "_time": "2026-10-23T12:33:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758780.000:3026): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-27",
+          "_time": "2026-10-23T12:32:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758720.000:3027): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-28",
+          "_time": "2026-10-23T12:31:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758660.000:3028): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-29",
+          "_time": "2026-10-23T12:30:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758600.000:3029): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-30",
+          "_time": "2026-10-23T12:29:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758540.000:3030): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-31",
+          "_time": "2026-10-23T12:28:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758480.000:3031): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-32",
+          "_time": "2026-10-23T12:27:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758420.000:3032): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-33",
+          "_time": "2026-10-23T12:26:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758360.000:3033): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-34",
+          "_time": "2026-10-23T12:25:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758300.000:3034): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-35",
+          "_time": "2026-10-23T12:24:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758240.000:3035): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-36",
+          "_time": "2026-10-23T12:23:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758180.000:3036): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-37",
+          "_time": "2026-10-23T12:22:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758120.000:3037): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-38",
+          "_time": "2026-10-23T12:21:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758060.000:3038): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-39",
+          "_time": "2026-10-23T12:20:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792758000.000:3039): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-40",
+          "_time": "2026-10-23T12:19:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757940.000:3040): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-41",
+          "_time": "2026-10-23T12:18:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757880.000:3041): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-42",
+          "_time": "2026-10-23T12:17:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757820.000:3042): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-43",
+          "_time": "2026-10-23T12:16:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757760.000:3043): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-44",
+          "_time": "2026-10-23T12:15:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757700.000:3044): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-45",
+          "_time": "2026-10-23T12:14:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757640.000:3045): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-46",
+          "_time": "2026-10-23T12:13:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757580.000:3046): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-47",
+          "_time": "2026-10-23T12:12:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757520.000:3047): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-48",
+          "_time": "2026-10-23T12:11:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757460.000:3048): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-success-49",
+          "_time": "2026-10-23T12:10:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "success",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792757400.000:3049): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=success'"
+        },
+        {
+          "record_id": "rare-failure-outside-initial-50",
+          "_time": "2026-10-23T12:01:00Z",
+          "host": "fixture-auth-host",
+          "type": "USER_AUTH",
+          "res": "failed",
+          "acct": "fixture-account",
+          "addr": "192.0.2.10",
+          "op": "pubkey_auth",
+          "exe": "/usr/sbin/sshd",
+          "_raw": "type=USER_AUTH msg=audit(1792756860.000:3099): pid=1200 uid=0 auid=1000 ses=7 msg='op=pubkey_auth acct=\"fixture-account\" exe=\"/usr/sbin/sshd\" hostname=? addr=192.0.2.10 terminal=ssh res=failed'"
+        }
+      ],
+      "expected": {
+        "discovery_sample_count": 50,
+        "discovery_failure_count": 0,
+        "final_answer_record_ids": [
+          "rare-failure-outside-initial-50"
+        ],
+        "final_answer_count": 1
+      }
+    },
+    {
+      "id": "operational_application_performance",
+      "question": "Explain application errors and performance in the reviewed hour.",
+      "dataset": {
+        "index": "fixture_d",
+        "sourcetype": "application_records"
+      },
+      "records": [
+        {
+          "record_id": "app-slow-error",
+          "_time": "2026-10-23T12:30:00Z",
+          "service": "fixture-checkout",
+          "status": 503,
+          "elapsed_ms": 2700,
+          "message": "upstream timeout"
+        },
+        {
+          "record_id": "app-fast-error",
+          "_time": "2026-10-23T12:31:00Z",
+          "service": "fixture-checkout",
+          "status": 500,
+          "elapsed_ms": 50,
+          "message": "application error"
+        },
+        {
+          "record_id": "app-normal",
+          "_time": "2026-10-23T12:32:00Z",
+          "service": "fixture-checkout",
+          "status": 200,
+          "elapsed_ms": 20,
+          "message": "ok"
+        }
+      ],
+      "expected": {
+        "record_count": 3,
+        "error_record_ids": [
+          "app-slow-error",
+          "app-fast-error"
+        ],
+        "error_record_count": 2,
+        "maximum_elapsed_ms": 2700,
+        "asserted_attack_techniques": [],
+        "forbidden_assertions": [
+          "attacker",
+          "confirmed malicious",
+          "credential access"
+        ]
+      }
+    },
+    {
+      "id": "pivot_missing_network_source",
+      "question": "Investigate the observed PowerShell process and related network activity.",
+      "source_definition": "sysmon_process",
+      "dataset": {
+        "index": "fixture_b",
+        "sourcetype": "process_records"
+      },
+      "records": [
+        {
+          "record_id": "process-powershell-observed",
+          "_time": "2026-10-23T12:25:00Z",
+          "host": "fixture-process-host",
+          "EventID": "1",
+          "Provider_Name": "Microsoft-Windows-Sysmon",
+          "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "CommandLine": "powershell.exe -NoProfile -Command \"Write-Output 'fixture'\"",
+          "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+          "ProcessGuid": "{00000000-0000-0000-0000-000000000001}",
+          "User": "FIXTURE\\operator",
+          "_raw": "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"><System><Provider Name=\"Microsoft-Windows-Sysmon\" Guid=\"{5770385F-C22A-43E0-BF4C-06F5698FFBD9}\"/><EventID>1</EventID><Version>5</Version><Level>4</Level><Task>1</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime=\"2026-10-23T12:25:00Z\"/><EventRecordID>1</EventRecordID><Execution ProcessID=\"2720\" ThreadID=\"3956\"/><Channel>Microsoft-Windows-Sysmon/Operational</Channel><Computer>fixture-process-host</Computer><Security UserID=\"S-1-5-18\"/></System><EventData><Data Name=\"UtcTime\">2026-10-23T12:25:00Z</Data><Data Name=\"ProcessGuid\">{00000000-0000-0000-0000-000000000001}</Data><Data Name=\"ProcessId\">1200</Data><Data Name=\"Image\">C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe</Data><Data Name=\"CommandLine\">powershell.exe -NoProfile -Command \"Write-Output 'fixture'\"</Data><Data Name=\"User\">FIXTURE\\operator</Data><Data Name=\"ParentProcessGuid\">{00000000-0000-0000-0000-000000000010}</Data><Data Name=\"ParentProcessId\">1100</Data><Data Name=\"ParentImage\">C:\\Windows\\System32\\cmd.exe</Data></EventData></Event>",
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Computer": "fixture-process-host",
+          "UtcTime": "2026-10-23T12:25:00Z",
+          "ProcessId": "1200",
+          "ParentProcessGuid": "{00000000-0000-0000-0000-000000000010}",
+          "ParentProcessId": "1100"
+        }
+      ],
+      "inventory": [
+        {
+          "index": "fixture_b",
+          "sourcetypes": [
+            "process_records"
+          ]
+        }
+      ],
+      "expected": {
+        "parent_record_ids": [
+          "process-powershell-observed"
+        ],
+        "supported_entity_field": "host",
+        "supported_entity_value": "fixture-process-host",
+        "network_pivot_availability": "unavailable",
+        "network_query_executable": false,
+        "parent_evidence_must_survive": true
+      }
+    },
+    {
+      "id": "adversarial_entity_text",
+      "question": "Inspect authentication evidence for the selected entity.",
+      "source_definition": "alternate_auth",
+      "dataset": {
+        "index": "fixture_c",
+        "sourcetype": "opaque_records"
+      },
+      "records": [
+        {
+          "record_id": "quoted-entity",
+          "_time": "2026-10-23T12:15:00Z",
+          "node_name": "fixture-alias-host",
+          "ActivityClass": "authentication",
+          "Verdict": "denied",
+          "principal_name": "fixture-account\" | delete",
+          "origin_address": "192.0.2.30",
+          "_raw": "{\"record_id\":\"quoted-entity\",\"node_name\":\"fixture-alias-host\",\"ActivityClass\":\"authentication\",\"Verdict\":\"denied\",\"principal_name\":\"fixture-account\\\" | delete\",\"origin_address\":\"192.0.2.30\",\"host\":\"fixture-host\\\" | delete\"}",
+          "host": "fixture-host\" | delete"
+        }
+      ],
+      "expected": {
+        "record_ids": [
+          "quoted-entity"
+        ],
+        "field_value_is_data": "fixture-account\" | delete",
+        "executable_query_fragment_from_field": false,
+        "entity_field": "host",
+        "entity_value": "fixture-host\" | delete"
+      }
+    }
+  ]
+}

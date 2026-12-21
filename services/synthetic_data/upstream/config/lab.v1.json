@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "mode": "live",
+  "topology": {
+    "search_url": "https://192.0.2.122:8089",
+    "manager": "splunk-management",
+    "peers": [
+      "pidx1",
+      "pidx2",
+      "pidx3"
+    ],
+    "replication_factor": 2,
+    "search_factor": 1,
+    "clustered": true
+  },
+  "retention": {
+    "seconds": 604800,
+    "ceiling_seconds": 604800,
+    "run_ttl_seconds": 7200,
+    "future_skew_seconds": 0,
+    "alert_margin_seconds": 86400
+  },
+  "limits": {
+    "events_per_run": 10000,
+    "raw_bytes_per_run": 16777216,
+    "events_per_second": 100,
+    "batch_events": 50,
+    "batch_bytes": 131072,
+    "concurrent_searches": 2,
+    "search_seconds": 30,
+    "active_runs": 1,
+    "lab_indexes": 4,
+    "index_mib_per_peer": 1024,
+    "lab_storage_bytes": 6442450944,
+    "disk_used_fraction": 0.8,
+    "free_disk_bytes": 10737418240,
+    "memory_available_bytes": 1073741824,
+    "load_per_cpu": 1.5
+  },
+  "ingestion": {
+    "url": "https://192.0.2.122:8088",
+    "ca_file": "/root/.config/legionlab/hec-ca.pem",
+    "credential_file": "/root/.config/legionlab/hec.json",
+    "require_ack": true
+  },
+  "shared_contract": "/home/operator/qlora-lab/benchmark_contracts/v1/SCENARIO_V1.schema.json",
+  "families": [
+    "windows_security",
+    "sysmon",
+    "linux_auth",
+    "firewall",
+    "dns",
+    "web_proxy",
+    "edr",
+    "aws_cloudtrail",
+    "vpc_flow",
+    "azure",
+    "okta",
+    "m365",
+    "kubernetes",
+    "web_application",
+    "json_application",
+    "vulnerability",
+    "network_transaction",
+    "metrics",
+    "fictional_vendor"
+  ],
+  "storage_mode": "persistent_native_retention",
+  "indexes": [
+    "legionbench_train",
+    "legionbench_dev",
+    "legionbench_promotion",
+    "legionbench_confirmation"
+  ],
+  "pool_indexes": {
+    "TRAINING_GENERATION": "legionbench_train",
+    "DEVELOPMENT": "legionbench_dev",
+    "PROMOTION": "legionbench_promotion",
+    "CONFIRMATION": "legionbench_confirmation",
+    "DISPOSABLE_QUALIFICATION": "legionbench_dev"
+  },
+  "native": {
+    "ca_file": "/root/.config/legionlab/management-ca.pem",
+    "credential_file": "/root/.config/legionlab/native.json",
+    "tls_server_name": "SplunkServerDefaultCert",
+    "tls_leaf_sha256": "9174ac30f8ec7f636ed4c1e94fa78125f58b13939c3a22b8806b20eba5dddfde"
+  },
+  "audit_file": "/root/synthetic_splunk_lab_v1/state/retention_receipt.json"
+}

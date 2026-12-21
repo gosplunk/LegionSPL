@@ -1,0 +1,46 @@
+{
+  "schema": "ROOT_FIXED_FOCUSED_RESERVATION_INPUTS_V1",
+  "program_id": "lab_95e16491cfffb8e82ff8ab09381a7002",
+  "decision_session": "01a1a4d4-9832-7873-b6d8-e52daa579b82",
+  "installation_id": "139ebb8ad9ea45c3af60dfc8a22c9736",
+  "execution_enabled": false,
+  "data_admission": false,
+  "original_authorization_sha256": null,
+  "original_syllabus_sha256": null,
+  "plan_ref": {
+    "path": null,
+    "sha256": null
+  },
+  "runtime_package_ref": {
+    "path": null,
+    "sha256": null
+  },
+  "root_prospective_authority_ref": {
+    "path": null,
+    "sha256": null
+  },
+  "runtime_acceptance_ref": {
+    "path": null,
+    "sha256": null
+  },
+  "runtime_publication_ref": {
+    "path": null,
+    "sha256": null
+  },
+  "operations": {
+    "train": {
+      "kind": "train",
+      "run_id": null,
+      "configuration_projection_sha256": null,
+      "prospective_authority_sha256": null,
+      "configuration_derivation": "focused-worker-derived-v1"
+    },
+    "assess": {
+      "kind": "assess",
+      "run_id": null,
+      "configuration_projection_sha256": null,
+      "prospective_authority_sha256": null,
+      "configuration_derivation": "focused-worker-derived-v1"
+    }
+  }
+}

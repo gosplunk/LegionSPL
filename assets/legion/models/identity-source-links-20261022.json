@@ -1,0 +1,1010 @@
+{
+  "retrieved_at_utc": "2026-10-23T03:24:40.414787+00:00",
+  "scope": "Bounded public primary-source URL reachability; HEAD or first 4096 GET bytes only. This is separate from substantive model-card/document inspection. No authentication, model weights or inference requests.",
+  "records": [
+    {
+      "source_url": "https://about.google/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://about.google/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ai.google.dev/gemini-api/docs/models",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ai.google.dev/gemini-api/docs/models",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ai.meta.com/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ai.meta.com/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://allenai.org/olmo",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://allenai.org/olmo",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://cohere.com/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://cohere.com/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://cohere.com/research",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://cohere.com/research",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://deepmind.google/models/gemini/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://deepmind.google/models/gemini/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://deepmind.google/models/gemma/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://deepmind.google/models/gemma/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://docs.x.ai/developers/models",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://docs.x.ai/developers/models",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://docs.x.ai/developers/models/grok-4.7",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://docs.x.ai/developers/models/grok-4.7",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://github.com/01-ai/Yi",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://github.com/01-ai/Yi",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://github.com/MoonshotAI/Kimi-K2",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://github.com/MoonshotAI/Kimi-K2",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://github.com/QwenLM/Qwen3",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://github.com/QwenLM/Qwen3",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://github.com/UKPLab/sentence-transformers",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://github.com/huggingface/sentence-transformers",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://github.com/google-deepmind/gemma",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://github.com/google-deepmind/gemma",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://github.com/ibm-granite/granite-4.0-language-models",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://github.com/ibm-granite/granite-4.0-language-models",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://github.com/meta-llama/llama-models",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://github.com/meta-llama/llama-models",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://github.com/openai/gpt-oss",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://github.com/openai/gpt-oss",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://github.com/ornith-ai/Ornith-1",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://github.com/ornith-ai/Ornith-1",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://github.com/xai-org/grok-1",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://github.com/xai-org/grok-1",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://github.com/zai-org/GLM-4.5",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://github.com/zai-org/GLM-4.5",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/CohereLabs/North-Mini-Code-1.0",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/CohereLabs/North-Mini-Code-1.0",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/CohereLabs/c4ai-command-r-v01",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/CohereLabs/c4ai-command-r-v01",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/EchoLabs33/Zamba2-2.7B-Instruct-v2-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/EchoLabs33/Zamba2-2.7B-Instruct-v2-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/HuggingFaceTB",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/HuggingFaceTB",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/Intel/neural-chat-7b-v3-1",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/Intel/neural-chat-7b-v3-1",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/LiquidAI",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/LiquidAI",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/LiquidAI/LFM2.5-2.6B-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/LiquidAI/LFM2.5-2.6B-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/MaziyarPanahi/Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/MaziyarPanahi/Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/MiniMaxAI/MiniMax-M2",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/MiniMaxAI/MiniMax-M2",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/MoonshotAI/Kimi-K2-Base",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/moonshotai/Kimi-K2-Base",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/MoonshotAI/Kimi-K2-Instruct",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/moonshotai/Kimi-K2-Instruct",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/MoonshotAI/Kimi-K2.5",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/moonshotai/Kimi-K2.5",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/Qwen",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/Qwen",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/Snowflake/snowflake-arctic-instruct",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/Snowflake/snowflake-arctic-instruct",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/Zyphra/Zamba2-2.7B-instruct-v2",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/Zyphra/Zamba2-2.7B-Instruct-v2",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/allenai",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/allenai",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/bartowski/Ornith-1.5-9B-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/bartowski/Ornith-1.5-9B-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/bartowski/nvidia_OpenReasoning-Nemotron-1.5B-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/bartowski/nvidia_OpenReasoning-Nemotron-1.5B-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/bartowski/nvidia_OpenReasoning-Nemotron-7B-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/bartowski/nvidia_OpenReasoning-Nemotron-7B-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/bigcode",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/bigcode",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/bigcode/starcoder2-15b",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/bigcode/starcoder2-15b",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/deepseek-ai",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/deepseek-ai",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/dr-ry/Foundation-Sec-8B-Instruct-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/dr-ry/Foundation-Sec-8B-Instruct-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/fdtn-ai",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/fdtn-ai",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/fdtn-ai/Foundation-Sec-8B",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/fdtn-ai/Foundation-Sec-8B",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/ggml-org/SmolLM3-3B-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/ggml-org/SmolLM3-3B-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/ibm-research/granite-guardian-3.2-5b-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/ibm-research/granite-guardian-3.2-5b-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/mattjoyce/antares-1b-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/mattjoyce/antares-1b-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/meta-models",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/meta-models",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/meta-models/Muse-Glimmer-30B-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/meta-models/Muse-Glimmer-30B-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/microsoft",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/microsoft",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/mistralai",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/mistralai",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/mistralai/Codestral-22B-v0.1",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/mistralai/Codestral-22B-v0.1",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/mistralai/Devstral-Small-2507",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/mistralai/Devstral-Small-2507",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/mistralai/Ministral-3-3B-Reasoning-2512",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/mistralai/Ministral-3-3B-Reasoning-2512",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/mradermacher/OpenCodeReasoning-Nemotron-1.1-7B-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/mradermacher/OpenCodeReasoning-Nemotron-1.1-7B-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/nvidia",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/nvidia",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/ornith-ai",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/ornith-ai",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/poolside/Laguna-XS-2.1",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/poolside/Laguna-XS-2.1",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/second-state/NVIDIA-Nemotron-Nano-9B-v2-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/second-state/NVIDIA-Nemotron-Nano-9B-v2-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/tiiuae",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/tiiuae",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/tiiuae/Falcon-H1-3B-Instruct-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/tiiuae/Falcon-H1-3B-Instruct-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://huggingface.co/tiiuae/Falcon-H1R-7B-GGUF",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://huggingface.co/tiiuae/Falcon-H1R-7B-GGUF",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://mistral.ai",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://mistral.ai",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/codegemma:2b",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/codegemma:2b",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/deepseek-coder-v2:lite",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/deepseek-coder-v2:lite",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/devstral-small-2:24b-instruct-2512-q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/devstral-small-2:24b-instruct-2512-q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/embeddinggemma:300m",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/embeddinggemma:300m",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/gemma4:31b-it-q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/gemma4:31b-it-q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/gemma4:e2b-it-qat",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/gemma4:e2b-it-qat",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/gemma4:e4b-it-qat",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/gemma4:e4b-it-qat",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/gpt-oss:20b",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/gpt-oss:20b",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/granite4.2:30b",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/granite4.2:30b",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/granite4.2:3b",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/granite4.2:3b",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/granite4.2:8b",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/granite4.2:8b",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/granite4:3b-h",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/granite4:3b-h",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/laguna-xs-2.1:Q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/laguna-xs-2.1:q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/lfm2.5-thinking:1.2b-q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/lfm2.5-thinking:1.2b-q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/llama3.2:3b-instruct-q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/llama3.2:3b-instruct-q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/ministral-3:14b-instruct-2512-q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/ministral-3:14b-instruct-2512-q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/ministral-3:8b-instruct-2512-q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/ministral-3:8b-instruct-2512-q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/mistral:7b-instruct",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/mistral:7b-instruct",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/nemotron-3-nano:4b",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/nemotron-3-nano:4b",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/nemotron-mini:4b-instruct-q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/nemotron-mini:4b-instruct-q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/neural-chat:7b",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/neural-chat:7b",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/nomic-embed-text:latest",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/nomic-embed-text:latest",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/north-mini-code-1.0:Q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/north-mini-code-1.0:q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/phi4-mini-reasoning:3.8b-q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/phi4-mini-reasoning:3.8b-q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/phi4-mini:3.8b-q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/phi4-mini:3.8b-q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/qwen3.6:27b-q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/qwen3.6:27b-q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/qwen3.8",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/qwen3.8",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/qwen3.8:27b-q4_K_M",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/qwen3.8:27b-q4_K_M",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://ollama.com/library/starcoder2:15b-q2_K",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://ollama.com/library/starcoder2:15b-q2_K",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://openai.com/open-models/",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://openai.com/open-models/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://platform.claude.com/docs/en/models/overview",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://platform.claude.com/docs/en/models/overview",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://poolside.ai/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://poolside.ai/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.ai21.com/jamba/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.ai21.com/research/jamba-1-5-hybrid-transformer-mamba-models-at-scale/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.alibabagroup.com/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.alibabagroup.com/en-US/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.anthropic.com/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.anthropic.com/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.bigcode-project.org/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.bigcode-project.org/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.cisco.com/",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 403
+    },
+    {
+      "source_url": "https://www.databricks.com/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.databricks.com/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.databricks.com/blog/introducing-dbrx-new-state-art-open-llm",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.databricks.com/blog/introducing-dbrx-new-state-art-open-llm",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.deepseek.com/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.deepseek.com/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.ibm.com/granite",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.ibm.com/granite",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.intel.com/",
+      "method": "GET",
+      "content_inspected": false,
+      "status": 403
+    },
+    {
+      "source_url": "https://www.liquid.ai/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.liquid.ai/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.microsoft.com/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.microsoft.com/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.minimax.cn/brand-vi",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.minimax.cn/brand-vi",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.moonshot.ai/en",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.moonshot.ai/en",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.nomic.ai/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.nomic.ai/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.nvidia.com/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.nvidia.com/en-us/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.snowflake.com/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.snowflake.com/en/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.spacex.com/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.spacex.com/index.html",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.tii.ae/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.tii.ae/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://www.zyphra.com/",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://www.zyphra.com/",
+      "content_type": "text/html"
+    },
+    {
+      "source_url": "https://x.ai/company",
+      "method": "HEAD",
+      "content_inspected": false,
+      "status": 200,
+      "final_url": "https://x.ai/company",
+      "content_type": "text/html"
+    }
+  ]
+}

@@ -111,7 +111,7 @@ No new pip packages required beyond existing `requirements-docker.txt`. Notable 
 
 ## Related docs
 
-- [CHANGELOG.md](../../CHANGELOG.md)
+- [CHANGELOG.md](https://github.com/gosplunk/LegionSPL/blob/main/CHANGELOG.md)
 - [Initial Setup Guide](../runbooks/initial_setup.md)
 - [Local Splunk Dev](../runbooks/local_splunk_dev.md)
 - [Screenshot capture](../runbooks/screenshot_capture.md)

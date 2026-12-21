@@ -240,17 +240,6 @@ def determine_splunk_tool(question: str, intent: str) -> tuple[str, str, dict, s
         "instance info",
         "platform info",
     )
-    index_inventory_only_terms = (
-        "list indexes",
-        "show indexes",
-        "what indexes",
-        "indexes i can access",
-        "which indexes can i",
-        "which indexes do i",
-        "how many indexes",
-        "number of indexes",
-        "count of indexes",
-    )
     index_data_signal_terms = (
         "have data",
         "has data",
@@ -272,23 +261,17 @@ def determine_splunk_tool(question: str, intent: str) -> tuple[str, str, dict, s
         "today",
         "yesterday",
     )
-    from mcp_deterministic_routing import question_disqualified_for_deterministic
+    from mcp_deterministic_routing import index_catalog_request, metadata_scope_gap, question_disqualified_for_deterministic
 
     has_data_signal = any(term in question_lower for term in index_data_signal_terms) or bool(
         question_disqualified_for_deterministic(question)
     )
     has_time_window = any(term in question_lower for term in time_window_signal_terms)
-    if any(term in question_lower for term in index_inventory_only_terms) and not (
-        has_data_signal or has_time_window
-    ):
+    if index_catalog_request(question) and not (has_data_signal or has_time_window):
         selected_tool = "splunk_get_indexes"
         reason = "question_requests_index_inventory"
-    elif intent_lower == "top_indexes" and "most events" not in question_lower and "top" not in question_lower:
-        if has_data_signal or has_time_window:
-            reason = "intent_top_indexes_time_bounded_data_query"
-        else:
-            selected_tool = "splunk_get_indexes"
-            reason = "intent_top_indexes_with_inventory_wording"
+    elif intent_lower == "top_indexes" and (has_data_signal or has_time_window):
+        reason = "intent_top_indexes_time_bounded_data_query"
     elif any(term in question_lower for term in info_signal_terms):
         selected_tool = "splunk_get_info"
         reason = "question_requests_splunk_instance_info"
@@ -316,6 +299,10 @@ def determine_splunk_tool(question: str, intent: str) -> tuple[str, str, dict, s
         selected_tool = "splunk_get_indexes"
         reason = "question_requests_index_to_metadata_chain"
         tool_chain_mode = "indexes_to_metadata_sourcetypes"
+    if selected_tool != "splunk_run_query" and not tool_chain_mode:
+        gap = metadata_scope_gap(question, selected_tool)
+        if gap:
+            return "splunk_run_query", f"metadata_scope_mismatch:{gap}", {}, ""
     return selected_tool, reason, metadata_args, tool_chain_mode
 
 

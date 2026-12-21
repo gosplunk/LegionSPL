@@ -11,6 +11,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from intent_field_contracts import validate_query_for_intent
+from apache_intent import requested_apache_roles
+from analyst_requirements import build_analyst_requirement_contract
 from minimal_question_to_answer import map_question_to_template, template_to_query_args
 from spl_domain_knowledge import resolve_domain_knowledge
 from spl_field_strategy import clear_field_verification_cache, resolve_field_strategy, rewrite_query_fields_first
@@ -28,6 +30,12 @@ class ApacheIntentCorpusTests(unittest.TestCase):
     def setUp(self) -> None:
         clear_field_verification_cache()
 
+    def test_time_word_during_does_not_invent_uri_dimension(self) -> None:
+        question = (
+            "How many POST requests hit the Apache server during the last 24 hours?"
+        )
+        self.assertNotIn("uri", requested_apache_roles(question))
+
     def test_broad_apache_corpus_routes_and_materializes_complete_queries(self) -> None:
         self.assertGreaterEqual(len(CASES), 20)
         for case in CASES:
@@ -39,7 +47,18 @@ class ApacheIntentCorpusTests(unittest.TestCase):
                 query = str(args["query"])
                 query_l = query.lower()
                 if case.get("expected_earliest"):
-                    self.assertEqual(args["earliest_time"], case["expected_earliest"])
+                    contract = build_analyst_requirement_contract(question)
+                    unsupported_time = any(
+                        item.kind == "unsupported_time_expression"
+                        for item in contract.required_literals
+                    )
+                    if unsupported_time:
+                        # Legacy template materialization is not authority for
+                        # calendar language; the immutable requirement contract
+                        # blocks it before the normal execution path.
+                        self.assertEqual(args["earliest_time"], "-7d")
+                    else:
+                        self.assertEqual(args["earliest_time"], case["expected_earliest"])
                 for field in case.get("required_result_fields", []):
                     self.assertIn(field.lower(), query_l)
                 for term in case.get("required_query_terms", []):

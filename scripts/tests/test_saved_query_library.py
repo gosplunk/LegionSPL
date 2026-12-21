@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -21,9 +22,20 @@ class SavedQueryLibraryTests(unittest.TestCase):
     def setUp(self) -> None:
         self._tmpdir = tempfile.TemporaryDirectory()
         tmp_root = Path(self._tmpdir.name)
-        ll.LEARNING_ROOT = tmp_root / "learning"
-        ll.REGISTRY_PATH = ll.LEARNING_ROOT / "local_learning_registry.json"
-        ll.SPL_OPTIMIZATION_REPOSITORY_PATH = ll.LEARNING_ROOT / "spl_optimization_repository.json"
+        learning_root = tmp_root / "learning"
+        patches = [
+            mock.patch.multiple(ll, LEARNING_ROOT=learning_root,
+                REGISTRY_PATH=learning_root / "local_learning_registry.json",
+                SPL_OPTIMIZATION_REPOSITORY_PATH=learning_root / "spl_optimization_repository.json"),
+            mock.patch.dict(os.environ, {"SPL_EMBEDDING_INDEX_PATH": str(tmp_root / "index.json")}),
+            # Retrieval eligibility tests must not depend on installed embedding
+            # models or mutate the application's derivative index.
+            mock.patch("spl_embedding_rag.embed_query", return_value=[1.0, 0.0]),
+            mock.patch("spl_embedding_rag.embed_texts", side_effect=lambda texts, **kw: [[1.0, 0.0] for _ in texts]),
+        ]
+        for patcher in patches:
+            patcher.start()
+            self.addCleanup(patcher.stop)
         ll.ensure_learning_registry()
 
     def tearDown(self) -> None:

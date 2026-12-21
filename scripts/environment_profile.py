@@ -4,8 +4,11 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import re
+import stat
+from copy import deepcopy
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -22,12 +25,226 @@ PROFILE_PATH_DEFAULT = Path(
 ).expanduser()
 PROFILE_PATH_LEGACY = _PROFILE_REPO_ROOT / "docs/logs/environment_profile_latest.json"
 INDEX_ALIASES_OVERRIDE_PATH = _PROFILE_REPO_ROOT / "artifacts/environment/index_aliases_override.json"
+DATASET_PROVENANCE_PATH = _PROFILE_REPO_ROOT / 'config/dataset_provenance.json'
+
+
+def load_dataset_provenance_registry(environment_id: str | None = None) -> dict[str, Any]:
+    """Read operator-configured source ownership, never infer it from names.
+
+    The configuration and referenced local manifests are trusted deployment
+    inputs, not request/model/profile fields. Hashes bind the operator's exact
+    scope attestation to unchanged manifest bytes; they do not grant access,
+    event meaning, or complete-environment authority.
+    """
+    from coverage_runtime import environment_identity
+    from runtime_config import get_splunk_mcp_url
+    actual_environment = environment_id if environment_id is not None else environment_identity(get_splunk_mcp_url())
+    result = {'version': '1.0', 'status': 'invalid', 'reason': 'dataset_provenance_invalid',
+              'environment_id': actual_environment, 'records': [], 'registry_sha256': ''}
+    path = Path(os.getenv('AGTSMITH_DATASET_PROVENANCE_PATH', str(DATASET_PROVENANCE_PATH))).expanduser()
+
+    def bounded_bytes(source: Path, limit: int) -> bytes:
+        descriptor = os.open(source, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+        with os.fdopen(descriptor, 'rb') as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                raise ValueError('dataset_provenance_regular_file_required')
+            value = stream.read(limit + 1)
+        if len(value) > limit:
+            raise ValueError('dataset_provenance_size_limit')
+        return value
+
+    def exact_token(value: Any) -> bool:
+        return isinstance(value, str) and bool(re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.:-]{0,255}', value))
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('dataset_provenance_duplicate_key')
+            result[key] = value
+        return result
+
+    try:
+        try:
+            wire = bounded_bytes(path, 1024 * 1024)
+        except FileNotFoundError:
+            return {**result, 'status': 'missing', 'reason': 'dataset_provenance_not_configured'}
+        if not isinstance(actual_environment, str) or not re.fullmatch(r'splunk-endpoint-sha256:[0-9a-f]{64}', actual_environment):
+            raise ValueError('dataset_provenance_environment_identity_invalid')
+        result['registry_sha256'] = hashlib.sha256(wire).hexdigest()
+        payload = json.loads(wire, object_pairs_hook=unique_object)
+        if (not isinstance(payload, dict) or set(payload) != {'version', 'environment_id', 'manifests', 'records'}
+                or payload['version'] != '1.0'):
+            raise ValueError('dataset_provenance_schema_invalid')
+        if payload['environment_id'] != actual_environment:
+            return {**result, 'status': 'environment_mismatch', 'reason': 'dataset_provenance_environment_mismatch'}
+        if (not isinstance(payload['manifests'], list) or len(payload['manifests']) > 64
+                or not isinstance(payload['records'], list) or len(payload['records']) > 1024):
+            raise ValueError('dataset_provenance_record_limit')
+        manifests = {}
+        total_bytes = 0
+        for item in payload['manifests']:
+            if (not isinstance(item, dict) or set(item) != {'id', 'path', 'sha256', 'source'}
+                    or not exact_token(item['id']) or item['id'] in manifests
+                    or not isinstance(item['path'], str) or not item['path'].strip()
+                    or not isinstance(item['sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', item['sha256'])
+                    or not isinstance(item['source'], str) or not 1 <= len(item['source']) <= 1024
+                    or any(ord(char) < 32 for char in item['source'])):
+                raise ValueError('dataset_provenance_manifest_reference_invalid')
+            manifest_path = Path(item['path']).expanduser()
+            if not manifest_path.is_absolute():
+                manifest_path = path.parent / manifest_path
+            try:
+                contents = bounded_bytes(manifest_path, 4 * 1024 * 1024)
+            except OSError as exc:
+                raise ValueError('dataset_provenance_manifest_unavailable') from exc
+            total_bytes += len(contents)
+            if total_bytes > 8 * 1024 * 1024:
+                raise ValueError('dataset_provenance_size_limit')
+            if hashlib.sha256(contents).hexdigest() != item['sha256']:
+                raise ValueError('dataset_provenance_manifest_hash_mismatch')
+            manifests[item['id']] = {'manifest_id': item['id'], 'source': item['source'], 'sha256': item['sha256']}
+        normalized = []
+        for item in payload['records']:
+            exact_keys = {'index', 'sourcetype', 'kind', 'manifest_id'}
+            dedicated_keys = {'index', 'dedicated_index', 'kind', 'manifest_id'}
+            if (not isinstance(item, dict) or set(item) not in (exact_keys, dedicated_keys)
+                    or not exact_token(item.get('index')) or item.get('kind') not in {'synthetic', 'operational'}
+                    or not isinstance(item.get('manifest_id'), str) or item['manifest_id'] not in manifests
+                    or set(item) == exact_keys and not exact_token(item.get('sourcetype'))
+                    or set(item) == dedicated_keys and item.get('dedicated_index') is not True):
+                raise ValueError('dataset_provenance_scope_invalid')
+            normalized.append({'index': item['index'], 'sourcetype': item.get('sourcetype', ''),
+                               'dedicated_index': item.get('dedicated_index') is True, 'kind': item['kind'],
+                               'provenance': dict(manifests[item['manifest_id']])})
+        return {**result, 'status': 'available', 'reason': 'configured_manifest_hashes_verified', 'records': normalized}
+    except (OSError, ValueError, TypeError, UnicodeError) as exc:
+        # Invalid policy must be visible to the caller; treating this as a
+        # missing registry could silently re-admit known synthetic sources.
+        reason = str(exc) if isinstance(exc, ValueError) and str(exc).startswith('dataset_provenance_') else 'dataset_provenance_unreadable'
+        return {**result, 'status': 'invalid', 'reason': reason}
+
+
+def classify_dataset_provenance(dataset: dict[str, Any], registry: dict[str, Any]) -> dict[str, Any]:
+    """Return an ownership receipt, distinct from access and semantic evidence."""
+    status = registry.get('status', 'invalid') if isinstance(registry, dict) else 'invalid'
+    receipt = {'kind': 'unknown', 'registry_status': status, 'reason': 'dataset_provenance_unknown',
+               'provenance': [], 'scope': 'unknown',
+               'environment_id': registry.get('environment_id', '') if isinstance(registry, dict) else '',
+               'registry_sha256': registry.get('registry_sha256', '') if isinstance(registry, dict) else ''}
+    if status != 'available':
+        return {**receipt, 'reason': registry.get('reason', 'dataset_provenance_invalid') if isinstance(registry, dict) else 'dataset_provenance_invalid'}
+    if not isinstance(dataset, dict) or not isinstance(registry.get('records'), list):
+        return {**receipt, 'reason': 'dataset_provenance_scope_invalid'}
+    matches = [row for row in registry['records'] if isinstance(row, dict)
+               and row.get('index') == dataset.get('index')
+               and (row.get('dedicated_index') is True or row.get('sourcetype') == dataset.get('sourcetype'))]
+    if not matches:
+        return receipt
+    kinds = {row.get('kind') for row in matches}
+    provenance = [deepcopy(row['provenance']) for row in matches if isinstance(row.get('provenance'), dict)]
+    if len(kinds) != 1 or not kinds <= {'synthetic', 'operational'}:
+        return {**receipt, 'reason': 'dataset_provenance_conflict', 'provenance': provenance}
+    return {**receipt, 'kind': next(iter(kinds)), 'reason': 'configured_manifest_scope_match',
+            'scope': 'dedicated_index' if any(row.get('dedicated_index') for row in matches) else 'exact_dataset',
+            'provenance': provenance}
+
+
+def query_dataset_provenance(query: str, *, environment_id: str | None = None,
+                             registry: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Describe literal query input provenance; never authorize or confirm execution.
+
+    Unknown/complex input scope remains unresolved. This intentionally does not
+    infer scope from output fields, a model plan, names, or returned samples.
+    """
+    registry = load_dataset_provenance_registry(environment_id) if registry is None else registry
+    result = {'status': 'unresolved', 'reason': 'query_dataset_scope_unresolved', 'datasets': [],
+              'registry_status': registry.get('status', 'invalid') if isinstance(registry, dict) else 'invalid',
+              'source': 'literal_query_input_scope'}
+    if result['registry_status'] in {'invalid', 'environment_mismatch'}:
+        return {**result, 'reason': registry.get('reason', 'dataset_provenance_invalid')}
+    if not isinstance(query, str) or not query.strip() or len(query) > 65536:
+        return result
+    # Conservative metadata parsing: macros, subsearches and new data inputs
+    # cannot inherit the first search's source ownership.
+    if any(token in query for token in ('[', ']', '`')):
+        return result
+    from spl_semantic_coverage import _predicate_stages
+    from selection_ast import parse_selection, SelectionSyntaxError
+    stages = list(_predicate_stages(query))
+    if not stages:
+        return result
+    first = stages[0].strip().split(None, 1)
+    if len(first) != 2 or first[0].casefold() != 'search':
+        return result
+    # These commands consume only the already selected events. Their output is
+    # not used to infer dataset identity or the meaning/completeness of results.
+    local_commands = {'search', 'where', 'table', 'fields', 'head', 'tail', 'sort',
+                      'dedup', 'stats', 'chart', 'timechart', 'eventstats', 'streamstats'}
+    if any(not stage.strip() or stage.strip().split(None, 1)[0].casefold() not in local_commands
+           for stage in stages[1:]):
+        return result
+    try:
+        branches = parse_selection(first[1]).branches(casefold_fields=False)
+    except (SelectionSyntaxError, ValueError, TypeError):
+        return result
+    if not branches or len(branches) > 16:
+        return result
+    datasets = set()
+    for branch in branches:
+        selected = {}
+        for field, operator, value in branch:
+            if field.casefold() not in {'index', 'sourcetype'}:
+                continue
+            key = field.casefold()
+            if (operator != '=' or not isinstance(value, str) or not value
+                    or any(char in value for char in '*?') or key in selected and selected[key] != value):
+                return result
+            selected[key] = value
+        if set(selected) != {'index', 'sourcetype'}:
+            return result
+        datasets.add((selected['index'], selected['sourcetype']))
+    receipts = []
+    for index, sourcetype in sorted(datasets):
+        dataset = {'index': index, 'sourcetype': sourcetype}
+        receipts.append({'dataset': dataset, **classify_dataset_provenance(dataset, registry)})
+    return {**result, 'status': 'available', 'reason': 'exact_literal_query_inputs', 'datasets': receipts}
 
 SRC_PRETRAINED = "https://docs.splunk.com/Documentation/Splunk/9.4.2/Data/Listofpretrainedsourcetypes"
 SRC_WIN_ADDON = "https://docs.splunk.com/Documentation/WindowsAddOn/8.1.2/User/SourcetypesandCIMdatamodelinfo"
 SRC_WIN_HOSTMON = "https://docs.splunk.com/Documentation/Splunk/9.4.2/Data/MonitorWindowshostinformation"
 SRC_ADDON_NAMING = "https://docs.splunk.com/Documentation/AddOns/released/Overview/Sourcetypes"
 SRC_UNIX_ADDON = "https://docs.splunk.com/Documentation/UnixAddOn/6.0.0/User/SourcetypesandCIMdatamodelinfo"
+
+# Offline protocol knowledge, not environment coverage or a sourcetype alias.
+# Applicability requires the native record envelope and extracted values to
+# agree; names such as index/sourcetype are deliberately absent.
+KNOWN_EVENT_FORMAT_SEMANTICS = {
+    "linux_audit_user_auth": {
+        "version": "2",
+        "parser": "audit_nested_message_v1",
+        # libaudit's user-message envelope and res encoding are shared by
+        # authentication and other user-space audit record types. Applicability
+        # can be established from that schema without observing USER_AUTH.
+        "family_schema": {
+            "version": "audit_user_message_v1",
+            "required_outer_fields": ["pid", "uid", "auid"],
+            "required_message_fields": ["exe", "res"],
+            "context_location": "record_header",
+            "outcome_location": "message",
+        },
+        "context": {"field": "type", "value": "USER_AUTH"},
+        "outcome": {"field": "res", "values": {"success": ["success"], "failure": ["failed"]}},
+        "required_outer_fields": ["pid", "uid", "auid"],
+        "required_message_fields": ["op", "exe", "res"],
+        "sources": [
+            "https://github.com/linux-audit/audit-userspace/blob/280cb8c07c431439ff85771988b9656780b8ef2b/lib/audit-records.h",
+            "https://github.com/linux-audit/audit-userspace/blob/280cb8c07c431439ff85771988b9656780b8ef2b/lib/audit_logging.c",
+            "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/security_guide/sec-understanding_audit_log_files",
+        ],
+        "meaning": "Authentication result records, not unique attempts or a complete login/session universe.",
+    },
+}
 
 KNOWN_SOURCETYPE_SEMANTICS: dict[str, dict[str, Any]] = {
     "_audit": {
@@ -148,6 +365,22 @@ KNOWN_SOURCETYPE_SEMANTICS: dict[str, dict[str, Any]] = {
             "username": ["TargetUserName", "SubjectUserName", "user", "Account_Name"],
             "src_ip": ["IpAddress", "Source_Network_Address", "src"],
             "event_code": ["EventCode", "EventID"],
+            "process_name": ["Image", "New_Process_Name", "NewProcessName", "ProcessName"],
+            "process_path": ["Image", "New_Process_Name", "NewProcessName"],
+        },
+        "semantic_mappings": {
+            "process_name": {
+                "kind": "basename",
+                "fields": ["Image", "New_Process_Name", "NewProcessName", "ProcessName"],
+                "binding_kind": "registered_native",
+                "mapping_version": "windows_current_process_v1",
+            },
+            "process_path": {
+                "kind": "native",
+                "fields": ["Image", "New_Process_Name", "NewProcessName"],
+                "binding_kind": "registered_native",
+                "mapping_version": "windows_current_process_path_v1",
+            },
         },
         "confidence": "high",
         "sources": [SRC_WIN_ADDON],
@@ -176,6 +409,8 @@ KNOWN_SOURCETYPE_SEMANTICS: dict[str, dict[str, Any]] = {
         "description": "AWS CloudTrail API activity and service events.",
         "use_cases": ["aws_cloudtrail_activity", "cloud_api_activity"],
         "field_aliases": {
+            # Approved authoring playbook identifies eventName as the API action.
+            "operation": ["eventName"],
             "src_ip": ["sourceIPAddress", "src_ip", "src"],
             "username": ["userIdentity.arn", "userIdentity.principalId", "principal"],
         },
@@ -188,6 +423,7 @@ KNOWN_SOURCETYPE_SEMANTICS: dict[str, dict[str, Any]] = {
         "field_aliases": {
             "src_ip": ["src_ip", "srcaddr", "src"],
             "dest_ip": ["dest_ip", "dstaddr", "dest"],
+            "src_port": ["src_port", "srcport"],
             "dest_port": ["dest_port", "dstport"],
         },
         "confidence": "high",
@@ -219,6 +455,22 @@ KNOWN_SOURCETYPE_SEMANTICS: dict[str, dict[str, Any]] = {
         "field_aliases": {
             "src_ip": ["addr", "src", "src_ip", "rhost", "ip"],
             "username": ["acct", "auid", "uid", "user"],
+            "process_name": ["exe", "comm", "process_name"],
+            "process_path": ["exe"],
+        },
+        "semantic_mappings": {
+            "process_name": {
+                "kind": "basename",
+                "fields": ["exe", "comm", "process_name"],
+                "binding_kind": "registered_native",
+                "mapping_version": "linux_audit_current_process_v1",
+            },
+            "process_path": {
+                "kind": "native",
+                "fields": ["exe"],
+                "binding_kind": "registered_native",
+                "mapping_version": "linux_audit_current_process_path_v1",
+            },
         },
         "confidence": "high",
         "sources": [SRC_UNIX_ADDON],
@@ -229,6 +481,22 @@ KNOWN_SOURCETYPE_SEMANTICS: dict[str, dict[str, Any]] = {
         "field_aliases": {
             "src_ip": ["addr", "src", "src_ip", "rhost", "ip"],
             "username": ["acct", "auid", "uid", "user"],
+            "process_name": ["exe", "comm", "process_name"],
+            "process_path": ["exe"],
+        },
+        "semantic_mappings": {
+            "process_name": {
+                "kind": "basename",
+                "fields": ["exe", "comm", "process_name"],
+                "binding_kind": "registered_native",
+                "mapping_version": "linux_audit_current_process_v1",
+            },
+            "process_path": {
+                "kind": "native",
+                "fields": ["exe"],
+                "binding_kind": "registered_native",
+                "mapping_version": "linux_audit_current_process_path_v1",
+            },
         },
         "confidence": "high",
         "sources": [SRC_UNIX_ADDON],
@@ -239,6 +507,30 @@ KNOWN_SOURCETYPE_SEMANTICS: dict[str, dict[str, Any]] = {
         "field_aliases": {
             "username": ["TargetUserName", "user", "Account_Name"],
             "src_ip": ["IpAddress", "Source_Network_Address", "src"],
+            "process_name": ["New_Process_Name", "NewProcessName", "Process_Name"],
+            "process_path": ["New_Process_Name", "NewProcessName", "Process_Name"],
+        },
+        "semantic_mappings": {
+            "process_name": {
+                "kind": "basename",
+                "fields": ["New_Process_Name", "NewProcessName", "Process_Name"],
+                "binding_kind": "registered_native",
+                "mapping_version": "windows_security_current_process_v1",
+            },
+            "process_path": {
+                "kind": "native",
+                "fields": ["New_Process_Name", "NewProcessName", "Process_Name"],
+                "binding_kind": "registered_native",
+                "mapping_version": "windows_security_current_process_path_v1",
+            },
+            "authentication_outcome": {
+                "kind": "event_code",
+                "fields": ["EventCode", "EventID"],
+                "values": {"success": [4624], "failure": [4625]},
+                "scope_to_values": True,
+                "complete_attempt_universe": True,
+                "mapping_version": "windows_security_logon_v1",
+            }
         },
         "confidence": "high",
         "sources": [SRC_WIN_ADDON],
@@ -249,6 +541,30 @@ KNOWN_SOURCETYPE_SEMANTICS: dict[str, dict[str, Any]] = {
         "field_aliases": {
             "username": ["TargetUserName", "user", "Account_Name"],
             "src_ip": ["IpAddress", "Source_Network_Address", "src"],
+            "process_name": ["New_Process_Name", "NewProcessName", "Process_Name"],
+            "process_path": ["New_Process_Name", "NewProcessName", "Process_Name"],
+        },
+        "semantic_mappings": {
+            "process_name": {
+                "kind": "basename",
+                "fields": ["New_Process_Name", "NewProcessName", "Process_Name"],
+                "binding_kind": "registered_native",
+                "mapping_version": "windows_security_current_process_v1",
+            },
+            "process_path": {
+                "kind": "native",
+                "fields": ["New_Process_Name", "NewProcessName", "Process_Name"],
+                "binding_kind": "registered_native",
+                "mapping_version": "windows_security_current_process_path_v1",
+            },
+            "authentication_outcome": {
+                "kind": "event_code",
+                "fields": ["EventCode", "EventID"],
+                "values": {"success": [4624], "failure": [4625]},
+                "scope_to_values": True,
+                "complete_attempt_universe": True,
+                "mapping_version": "windows_security_logon_v1",
+            }
         },
         "confidence": "high",
         "sources": [SRC_WIN_ADDON],
@@ -341,25 +657,55 @@ def _merge_profile_index_aliases(profile: dict[str, Any]) -> dict[str, Any]:
 
 
 @lru_cache(maxsize=8)
-def _load_environment_profile_cached(path_str: str) -> dict[str, Any]:
-    p = Path(path_str)
-    if not p.exists():
-        legacy = PROFILE_PATH_LEGACY
-        if p == PROFILE_PATH_DEFAULT and legacy.exists():
-            p = legacy
-        else:
-            return {}
+def _load_environment_profile_cached(
+    path_str: str, revision: tuple[int, int, int, int, int]
+) -> dict[str, Any]:
+    # The revision makes refreshes (including atomic replacement) invalidate the
+    # parsed snapshot. Exceptions are not cached, so transient reads can recover.
+    data = json.loads(Path(path_str).read_text(encoding="utf-8"))
+    return data if isinstance(data, dict) else {}
+
+
+def _environment_profile_snapshot(path: str | Path) -> dict[str, Any] | None:
+    """Internal read-only parsed snapshot, refreshed against file identity."""
+    p = Path(path).expanduser().resolve()
+    if not p.exists() and p == PROFILE_PATH_DEFAULT.expanduser().resolve():
+        p = PROFILE_PATH_LEGACY.expanduser().resolve()
     try:
-        data = json.loads(p.read_text(encoding="utf-8"))
-        if not isinstance(data, dict):
-            return {}
-        return _merge_profile_index_aliases(data)
-    except Exception:
-        return {}
+        stat = p.stat()
+        revision = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+        return _load_environment_profile_cached(str(p), revision)
+    except (OSError, ValueError):
+        return None
+
+
+def load_environment_index_names(path: str | Path = PROFILE_PATH_DEFAULT) -> tuple[str, ...]:
+    """Immutable inventory spelling only, without copying unrelated schemas.
+
+    Every call checks the same file revision as the full profile loader. This
+    projection grants no search permission and performs no alias substitution.
+    The internal cached dictionaries are never exposed to callers.
+    """
+    from scripts.investigation_context import SOURCE_ENVIRONMENT
+    scoped = SOURCE_ENVIRONMENT.get()
+    rows = (scoped if scoped is not None else _environment_profile_snapshot(path) or {}).get('indexes', [])
+    return tuple(row['index'] for row in rows if isinstance(row, dict)
+                 and isinstance(row.get('index'), str) and row['index']) if isinstance(rows, list) else ()
 
 
 def load_environment_profile(path: str | Path = PROFILE_PATH_DEFAULT) -> dict[str, Any]:
-    return _load_environment_profile_cached(str(Path(path)))
+    from scripts.investigation_context import SOURCE_ENVIRONMENT
+    scoped = SOURCE_ENVIRONMENT.get()
+    if scoped is not None:
+        return json.loads(json.dumps(scoped))
+    data = scoped if scoped is not None else _environment_profile_snapshot(path)
+    if data is None:
+        return {}
+    # This private snapshot came from JSON, so a C JSON roundtrip preserves its
+    # values while avoiding Python deepcopy's per-field recursion on large
+    # inventories. Every caller still owns independent nested containers, and
+    # aliases are reapplied after the same per-read file revision check.
+    return _merge_profile_index_aliases(json.loads(json.dumps(data)))
 
 
 def profile_age_minutes(profile: dict[str, Any] | None = None, *, profile_path: str | Path = PROFILE_PATH_DEFAULT) -> float | None:
@@ -435,20 +781,12 @@ def profile_can_answer_inventory(
         return False, "missing_profile"
     if not profile_is_fresh(payload, max_age_minutes=max_age_minutes):
         return False, "stale_profile"
-    q = (question or "").lower()
-    inventory_signals = (
-        "index",
-        "indexes",
-        "have data",
-        "has data",
-        "with data",
-        "event volume",
-        "most events",
-        "busiest",
-    )
-    if not any(term in q for term in inventory_signals):
+    from intent_scope import is_index_activity_inventory_question
+    if not is_index_activity_inventory_question(question):
         return False, "not_inventory_question"
-    earliest, _latest = infer_time_window(question)
+    earliest, latest = infer_time_window(question)
+    if latest != "now":
+        return False, "profile_window_mismatch"
     activity = payload.get("index_activity", {})
     windows = activity.get("windows", {}) if isinstance(activity, dict) else {}
     if not isinstance(windows, dict) or earliest not in windows:
@@ -1294,7 +1632,7 @@ def _fallback_domains_from_profile(
     return domains
 
 
-def _domain_embedding_index_scores(question: str) -> dict[str, float]:
+def _domain_embedding_index_scores(question: str, *, profile: dict[str, Any] | None = None) -> dict[str, float]:
     """Best-effort index-level embedding retrieval scores for `question`.
 
     Enriches the retrieval query with the optional edge-model classifier's
@@ -1319,7 +1657,7 @@ def _domain_embedding_index_scores(question: str) -> dict[str, float]:
                 query_hint = question_query_hint(question)
         except Exception:
             query_hint = ""
-        domain_scores = retrieve_domain_scores(question, query_hint=query_hint)
+        domain_scores = retrieve_domain_scores(question, query_hint=query_hint, profile=profile)
         return index_level_scores(domain_scores) if domain_scores else {}
     except Exception:
         return {}
@@ -1345,10 +1683,22 @@ def resolve_authoritative_domains_for_question(
     if not isinstance(indexes, list) or not indexes:
         return []
 
+    from question_intelligence import extract_explicit_dataset_locks
+    locks = extract_explicit_dataset_locks(question)
+    locked_indexes = locks.get("indexes", [])
+    locked_sourcetypes = locks.get("sourcetypes", [])
+    has_locks = bool(locked_indexes or locked_sourcetypes)
+
+    def matches_lock(value: str, patterns: list[str]) -> bool:
+        # Profile hints cannot change a literal identity (including its case).
+        # A user wildcard filters observed profile identities, not authorization.
+        return not patterns or any(re.fullmatch(re.escape(pattern).replace(r"\*", ".*"), value)
+                                   for pattern in patterns)
+
     tokens = _question_tokens(question)
     target_use_cases = _intent_use_cases(intent, question)
     explicit_internal = any(tok in str(question or "").lower() for tok in ("_audit", "_internal", "splunk internal"))
-    embed_index_scores = _domain_embedding_index_scores(question)
+    embed_index_scores = _domain_embedding_index_scores(question, profile=profile)
 
     scored: list[tuple[int, dict[str, Any]]] = []
     for row in indexes:
@@ -1356,9 +1706,12 @@ def resolve_authoritative_domains_for_question(
             continue
         idx = str(row.get("index", "")).strip()
         sourcetypes = [str(st).strip() for st in row.get("sourcetypes", []) if str(st).strip()]
-        if not idx or not sourcetypes:
+        if not idx or not sourcetypes or not matches_lock(idx, locked_indexes):
             continue
-        if not _domain_supports_intent(intent, idx, sourcetypes, semantics, field_inventory, index_sourcetype_inventory):
+        sourcetypes = [st for st in sourcetypes if matches_lock(st, locked_sourcetypes)]
+        if not sourcetypes:
+            continue
+        if not has_locks and not _domain_supports_intent(intent, idx, sourcetypes, semantics, field_inventory, index_sourcetype_inventory):
             continue
 
         score = 0
@@ -1446,7 +1799,7 @@ def resolve_authoritative_domains_for_question(
         chosen = [row for score, row in positive][: max(1, max_domains)]
         if not chosen:
             chosen = [row for _score, row in scored[: max(1, max_domains)]]
-    if not chosen:
+    if not chosen and not has_locks:
         chosen = _fallback_domains_from_profile(profile, intent, question, max_domains=max_domains)
     return chosen
 
@@ -1858,9 +2211,27 @@ def apply_environment_query_constraints(
     rendered = str(query or "").strip()
     if not rendered:
         return rendered
+    original_indexes = re.findall(
+        r"\bindex\s*=\s*([A-Za-z0-9_.*:-]+)", rendered, re.IGNORECASE
+    )
+    original_generic_index = bool(original_indexes) and all(
+        value.casefold() in {
+            "linux", "windows", "windows_sysmon", "winnetmon", "main",
+            "botsv3", "soc_windows",
+        }
+        for value in original_indexes
+    )
     intent = canonicalize_intent(intent, question)
 
     profile = attach_semantics(load_environment_profile(profile_path))
+    rendered = normalize_query_sourcetype_identities(rendered, profile)
+    # An explicit dataset pair already owns its population. Domain similarity
+    # must not replace it with a template's union or attached-document indexes.
+    # Conflicting model proposals remain visible to the independent validator.
+    from question_intelligence import extract_explicit_dataset_locks
+    locks = extract_explicit_dataset_locks(question)
+    if locks.get("indexes") and locks.get("sourcetypes"):
+        return rendered
     semantics = profile.get("sourcetype_semantics", {}) if isinstance(profile.get("sourcetype_semantics"), dict) else {}
     domains = resolve_authoritative_domains_for_question(question, intent, profile_path=profile_path, max_domains=4)
     if not domains:
@@ -2021,6 +2392,45 @@ def apply_environment_query_constraints(
                 flags=re.IGNORECASE,
             )
 
+    # A canonical query that names one observed sourcetype has stronger
+    # dataset-pair evidence than a generic platform index selected from domain
+    # similarity. Reconcile only generic template indexes, and never override
+    # an index the analyst named explicitly.
+    explicit_question_index = bool(re.search(
+        r"\bindex\s*(?:=\s*|\s+)(?:[\"'][^\"']+[\"']|[A-Za-z0-9_.*:-]+)",
+        str(question or ""),
+        re.IGNORECASE,
+    ))
+    rendered_sourcetypes = {
+        match.group(1) or match.group(2)
+        for match in re.finditer(
+            r"\bsourcetype\s*=\s*(?:[\"']([^\"']+)[\"']|([A-Za-z0-9_.:+-]+))",
+            rendered,
+            re.IGNORECASE,
+        )
+    }
+    if not explicit_question_index and len(rendered_sourcetypes) == 1:
+        requested_sourcetype = next(iter(rendered_sourcetypes))
+        sourcetype_map = profile.get("sourcetype_to_indexes", {})
+        matching_indexes = next((
+            values for name, values in sourcetype_map.items()
+            if str(name).casefold() == requested_sourcetype.casefold()
+            and isinstance(values, list)
+        ), []) if isinstance(sourcetype_map, dict) else []
+        unique_indexes = list(dict.fromkeys(
+            str(value).strip() for value in matching_indexes if str(value).strip()
+        ))
+        current_indexes = re.findall(
+            r"\bindex\s*=\s*([A-Za-z0-9_.*:-]+)", rendered, re.IGNORECASE
+        )
+        if len(unique_indexes) == 1 and original_generic_index and len(set(current_indexes)) == 1:
+            rendered = re.sub(
+                rf"\bindex={re.escape(current_indexes[0])}\b",
+                f"index={unique_indexes[0]}",
+                rendered,
+                flags=re.IGNORECASE,
+            )
+
     rendered = re.sub(r"\(index=([A-Za-z0-9_:-]+)\s+OR\s+index=\1\)", r"index=\1", rendered, flags=re.IGNORECASE)
 
     def _collapse_uniform_index_or(match: re.Match[str]) -> str:
@@ -2039,7 +2449,7 @@ def apply_environment_query_constraints(
     )
 
     rendered = re.sub(r"\s{2,}", " ", rendered).strip()
-    return rendered
+    return normalize_query_sourcetype_identities(rendered, profile)
 
 
 def build_tag_context(
@@ -2333,6 +2743,11 @@ def infer_index_aliases_from_profile(profile: dict[str, Any] | None) -> dict[str
             if alias_name and canonical_name:
                 aliases[alias_name] = canonical_name
 
+    if str((profile.get('inventory_receipt') or {}).get('version', '')).startswith('source-inventory/'):
+        # Fresh request inventories never synthesize compatibility aliases from
+        # names or the fact that only one index happens to be visible.
+        return aliases
+
     known = {
         str(row.get("index", "")).strip()
         for row in profile.get("indexes", [])
@@ -2461,6 +2876,42 @@ def _environment_query_segments(query: str) -> list[str]:
     return segments or [text]
 
 
+def normalize_query_sourcetype_identities(query: str, profile: dict[str, Any]) -> str:
+    """Resolve spelling only against unique observed metadata identities.
+
+    Case variants are aliases only when inventory proves a unique identity
+    within the query's concrete indexes (or globally for an unscoped query);
+    ambiguous case collisions and unobserved sourcetypes remain untouched.
+    """
+    query_indexes = extract_indexes_from_query(query)
+    concrete_indexes = ({value.casefold() for value in query_indexes}
+                        if query_indexes and not any("*" in value for value in query_indexes)
+                        else set())
+    aliases = build_index_alias_map(profile)
+    concrete_indexes = {str(aliases.get(value, value)).casefold() for value in concrete_indexes}
+    mapping = profile.get("sourcetype_to_indexes", {})
+    names = {
+        str(value) for value, indexes in mapping.items()
+        if not concrete_indexes or (isinstance(indexes, list) and
+            concrete_indexes.intersection(str(index).casefold() for index in indexes))
+    } if isinstance(mapping, dict) else set()
+    for row in profile.get("indexes", []):
+        if isinstance(row, dict) and (not concrete_indexes or str(row.get("index", "")).casefold() in concrete_indexes):
+            names.update(str(value) for value in row.get("sourcetypes", []))
+    identities: dict[str, set[str]] = {}
+    for name in names:
+        identities.setdefault(name.casefold(), set()).add(name)
+    def resolve(match: re.Match[str]) -> str:
+        value = next(part for part in match.groups() if part is not None)
+        known = identities.get(value.casefold(), set())
+        if value in names or len(known) != 1:
+            return match.group(0)
+        canonical = next(iter(known))
+        return "sourcetype=" + json.dumps(canonical)
+    return re.sub(r"\bsourcetype\s*=\s*(?:\"([^\"]+)\"|'([^']+)'|([^\s|()]+))",
+                  resolve, str(query or ""), flags=re.IGNORECASE)
+
+
 def _validate_environment_segment(
     segment: str,
     *,
@@ -2516,7 +2967,7 @@ def validate_query_against_environment(query_args: dict[str, Any], *, profile_pa
     if not profile:
         return True, "environment_profile_missing_skip"
 
-    query = normalize_query_index_aliases(query, profile)
+    query = normalize_query_sourcetype_identities(normalize_query_index_aliases(query, profile), profile)
     query_args = dict(query_args)
     query_args["query"] = query
 

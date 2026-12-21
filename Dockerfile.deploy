@@ -15,7 +15,39 @@ COPY requirements-docker.txt /tmp/requirements-docker.txt
 RUN python -m pip install --upgrade pip \
     && python -m pip install -r /tmp/requirements-docker.txt
 
-COPY . /app
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openssh-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Stable runtime resources get independent layers; a Python edit must not copy
+# the entire documentation/screenshot corpus into another application layer.
+COPY assets /app/assets
+COPY docs/images /app/docs/images
+COPY docs/architecture /app/docs/architecture
+COPY docs/evaluation /app/docs/evaluation
+COPY docs/model-lab /app/docs/model-lab
+COPY docs/project /app/docs/project
+COPY docs/reference /app/docs/reference
+COPY docs/runbooks /app/docs/runbooks
+COPY docs/training-control /app/docs/training-control
+COPY docs/whitepapers /app/docs/whitepapers
+COPY docs/*.md docs/*.json docs/*.png /app/docs/
+COPY benchmarks /app/benchmarks
+COPY data /app/data
+COPY splunk_app /app/splunk_app
+COPY config /app/config
+COPY .cursor /app/.cursor
+COPY core /app/core
+COPY integrations /app/integrations
+COPY scripts /app/scripts
+COPY services /app/services
+COPY spl_qlora_model_lab /app/spl_qlora_model_lab
+RUN mkdir -p /app/private_workers
+COPY tools /app/tools
+COPY ops /app/ops
+COPY deploy /app/deploy
+COPY packaging /app/packaging
+COPY *.py *.md *.txt VERSION Makefile package.json package-lock.json mkdocs.yml /app/
 
 ARG AGTSMITH_SOURCE_REVISION=unknown
 ARG AGTSMITH_BUILD_ID=unknown
