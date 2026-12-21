@@ -17,12 +17,12 @@ This document is the concise implementation reference for Legion. It describes t
 flowchart LR
     A[Analyst Question] --> B[Linux Controller Host]
     B --> C[LangGraph Orchestration]
-    C --> D[Ministral Planner + Ornith Writer + Foundation-Sec Review]
+    C --> D[Ministral Planner + Gemma 4 31B Writer + Foundation-Sec Review]
     D --> E[Deterministic Policy Gate]
     E --> F[Splunk MCP]
     F --> G[Splunk Data]
     G --> H[Evidence Reviewer<br/>Foundation-Sec]
-    H --> I[Continuation Control<br/>Foundation-Sec]
+    H --> I[Continuation Control<br/>Gemma 4 31B]
     I --> J[Final Summary<br/>Foundation-Sec]
     J --> K[Analyst UI]
 ```
@@ -61,16 +61,21 @@ flowchart LR
 - Every investigation and follow-up pivot can be reopened from saved state without rerunning Splunk
 - The Investigation Drawer and Case Workspace both render this durable case memory as analyst workflow state rather than transient browser state
 
-## Active Model Roles (v2.0.0 defaults)
-- Planner: Ministral-3B-Reasoning (`TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M`; fallback `ministral-3:3b`)
-- SPL Writer / Repair: Ornith 1.5 35B-A3B (`hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M`)
-- Security Reviewer: Foundation-Sec-8B
-- Peer Reviewer 1 when needed: Gemma 3 (`gemma3:4b`)
-- Peer Reviewer 2 when needed: Gemma 3 (`gemma3:4b`)
-- Evidence Reviewer: Foundation-Sec-8B
-- Continuation Reviewer: Foundation-Sec-8B
-- Final Summary: Foundation-Sec-8B
-- Optional Edge Router / Splitter
+## Recommended model roles
+
+**Recommended for SPL generation, query repair and inherited Regex / REX extraction: Gemma 4 31B** (`gemma4:31b-it-q4_K_M`). The other roles use the assignments below. A compiled search can skip model generation.
+
+| Role | Expected Ollama tag |
+| --- | --- |
+| SPL Writer, Query Repair and inherited Regex / REX | `gemma4:31b-it-q4_K_M` |
+| Planner | `ministral-3:14b-instruct-2512-q4_K_M` |
+| Planner Fallback and Analyst Reviewer | `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` |
+| Peer Reviewer 1 | `gpt-oss:20b` |
+| Peer Reviewer 2 and Continuation Reviewer | `gemma4:31b` |
+| Security Reviewer, Evidence Reviewer and Final Summary | `hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest` |
+
+
+See [model strategy](../model_strategy.md) for version scope, profiles and installation commands.
 
 ## Control Model
 - Agent roles collaborate, critique, and summarize
@@ -95,7 +100,7 @@ flowchart TD
     P2 --> G
     G --> X[Splunk MCP Execution]
     X --> E[Evidence Reviewer<br/>Foundation-Sec]
-    E --> C[Continuation Reviewer<br/>Foundation-Sec]
+    E --> C[Continuation Reviewer<br/>Gemma 4 31B]
     C -->|one auto follow-up max| G
     C -->|deeper than first follow-up| A[Analyst Approval]
     C --> F[Final Summary<br/>Foundation-Sec]

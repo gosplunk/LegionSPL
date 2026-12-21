@@ -115,7 +115,7 @@ MODEL_QUERY_PLANNER = get_model_assignment(
 )
 MODEL_QUERY_WRITER = get_model_assignment("OLLAMA_MODEL_QUERY_WRITER", DEFAULT_MODEL_QUERY_WRITER)
 MODEL_SECURITY_REVIEWER = get_model_assignment("OLLAMA_MODEL_SECURITY_REVIEWER", DEFAULT_MODEL_SECURITY_REVIEWER)
-# Operational SPL validation + evidence review (defaults to QUERY_PLANNER / ministral stack).
+# Operational SPL validation + evidence review (uses the configured analyst reviewer).
 MODEL_ANALYST_REVIEWER = get_model_assignment(
     "OLLAMA_MODEL_ANALYST_REVIEWER",
     os.getenv("OLLAMA_MODEL_QUERY_PLANNER", DEFAULT_MODEL_ANALYST_REVIEWER),
@@ -3630,7 +3630,7 @@ def writer_node(state: MultiModelState) -> MultiModelState:
     # A lexical template may have the right dataset but the wrong analytical
     # shape (for example clientip/status/count for an avg-by-host request).
     # Do not present that query as a canonical anchor when it cannot satisfy
-    # the immutable contract; let Ornith reason from the contract instead.
+    # the immutable contract; let the selected writer reason from the contract instead.
     try:
         from analyst_requirements import evaluate_candidate_requirements
         if canonical_query and not evaluate_candidate_requirements(

@@ -104,23 +104,34 @@ class RuntimeConfigDefaultsTests(unittest.TestCase):
             self.assertIn("EXISTING=value", content)
             self.assertIn("NEW_SETTING=enabled", content)
 
-    def test_v15_us_primary_stack(self) -> None:
-        self.assertEqual(
-            DEFAULT_MODEL_QUERY_PLANNER,
-            "TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M",
-        )
-        self.assertEqual(DEFAULT_MODEL_QUERY_PLANNER_FALLBACK, "ministral-3:3b")
-        self.assertEqual(DEFAULT_MODEL_QUERY_WRITER, QUALITY_MODEL_QUERY_WRITER)
-        self.assertEqual(DEFAULT_MODEL_QUERY_REPAIR, QUALITY_MODEL_QUERY_WRITER)
-        self.assertEqual(DEFAULT_MODEL_US_PEER, "gemma3:4b")
-        self.assertEqual(DEFAULT_MODEL_PEER_REVIEWER, "gemma3:4b")
-        self.assertEqual(DEFAULT_MODEL_PEER_REVIEWER_2, "gemma3:4b")
+    def test_recommended_role_tags(self):
+        expected = {
+            "OLLAMA_MODEL_QUERY_PLANNER": "ministral-3:14b-instruct-2512-q4_K_M",
+            "OLLAMA_MODEL_QUERY_PLANNER_FALLBACK": "TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M",
+            "OLLAMA_MODEL_QUERY_WRITER": "gemma4:31b-it-q4_K_M",
+            "OLLAMA_MODEL_QUERY_REPAIR": "gemma4:31b-it-q4_K_M",
+            "OLLAMA_MODEL_EVIDENCE_REVIEWER": "hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest",
+            "OLLAMA_MODEL_ANALYST_REVIEWER": "TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M",
+            "OLLAMA_MODEL_SECURITY_REVIEWER": "hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest",
+            "OLLAMA_MODEL_PEER_REVIEWER": "gpt-oss:20b",
+            "OLLAMA_MODEL_PEER_REVIEWER_2": "gemma4:31b",
+            "OLLAMA_MODEL_AGENTIC_CONTINUATION_REVIEWER": "gemma4:31b",
+            "OLLAMA_MODEL_FINAL_SUMMARY": "hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest"
+        }
+        self.assertEqual(resolve_effective_model_assignments({}), expected)
+        self.assertEqual(set(expected_ollama_models({})), set(expected.values()))
+        assigned, _ = auto_assign_recommended_model_stack({}, list(set(expected.values())))
+        self.assertEqual(assigned, expected)
+        custom = {"OLLAMA_MODEL_QUERY_WRITER": "custom", "OLLAMA_MODEL_PEER_REVIEWER_2": "other"}
+        assigned, _ = auto_assign_recommended_model_stack(custom, list(set(expected.values())))
+        self.assertEqual(assigned["OLLAMA_MODEL_QUERY_REPAIR"], "custom")
+        self.assertEqual(assigned["OLLAMA_MODEL_PEER_REVIEWER_2"], "other")
 
     def test_legacy_v14_constants_preserved(self) -> None:
         self.assertIn("Qwen3-30B-A3B", LEGACY_V14_MODEL_QUERY_PLANNER)
         self.assertEqual(LEGACY_V14_MODEL_QUERY_WRITER, "deepseek-coder-v2:lite")
 
-    def test_expected_ollama_models_use_v151_stack(self) -> None:
+    def test_expected_ollama_models_use_recommended_stack(self) -> None:
         models = expected_ollama_models()
         self.assertIn(DEFAULT_MODEL_QUERY_PLANNER, models)
         self.assertIn(DEFAULT_MODEL_QUERY_PLANNER_FALLBACK, models)
@@ -147,7 +158,7 @@ class RuntimeConfigDefaultsTests(unittest.TestCase):
         self.assertFalse([key for key in MODEL_ASSIGNMENT_KEYS if not effective.get(key)])
         self.assertEqual(
             effective["OLLAMA_MODEL_ANALYST_REVIEWER"],
-            effective["OLLAMA_MODEL_QUERY_PLANNER"],
+            effective["OLLAMA_MODEL_QUERY_PLANNER_FALLBACK"],
         )
 
     def test_clean_first_run_auto_assigns_installed_recommended_stack(self) -> None:

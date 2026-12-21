@@ -181,18 +181,22 @@ Verify Splunk Search, choose **Build Data Domains**, and review the discovered s
 
 ## Model Assignments and Profiles
 
-These are the built-in v2.0.0 runtime defaults. Saved assignments and profiles can override them. Check **Configuration → Models** for the assignments on your installation.
+**Recommended for SPL generation, query repair and inherited Regex / REX extraction: Gemma 4 31B** (`gemma4:31b-it-q4_K_M`). The other roles use the assignments below. A compiled search can skip model generation.
 
-| Responsibility | Built-in model tag |
+| Role | Expected Ollama tag |
 | --- | --- |
-| Planner and Analyst Reviewer | `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` |
-| Planner Fallback | `ministral-3:3b` |
-| SPL Writer and Query Repair | `hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M` |
-| Peer Reviewers 1 and 2 | `gemma3:4b` |
-| Security, Evidence, Continuation, and Final Summary | `hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest` |
-| Optional edge helper | `gemma3:1b` |
+| SPL Writer, Query Repair and inherited Regex / REX | `gemma4:31b-it-q4_K_M` |
+| Planner | `ministral-3:14b-instruct-2512-q4_K_M` |
+| Planner Fallback and Analyst Reviewer | `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` |
+| Peer Reviewer 1 | `gpt-oss:20b` |
+| Peer Reviewer 2 and Continuation Reviewer | `gemma4:31b` |
+| Security Reviewer, Evidence Reviewer and Final Summary | `hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest` |
 
-The **Quality** and **Balanced** profiles currently resolve to the same built-in writer and repair tags. **Constrained** selects `hf.co/ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M` for those two jobs. A custom configuration lets you choose your own assignments. See [runtime configuration](scripts/runtime_config.py) for the exact definitions.
+The two Gemma tags are separate inventory entries. Install the exact tags assigned to your provider. The optional edge helper (`gemma3:1b`) and independent Ask Model preference (`inkling-2-mini:latest`) are outside this six-tag investigation stack.
+
+These recommendations apply to the current main branch. The original v2.0.0 tag predates this change. Check saved roles in **Settings → Configuration → Models** before upgrading. Explicit provider assignments take precedence. Quality and Balanced select Gemma 4 31B for writing and repair. Constrained remains an opt-in Ornith 9B alternative for smaller hosts.
+
+[Full model setup and pull commands](docs/model_strategy.md)
 
 On a smaller machine, start by measuring one question twice. Record cold-start time separately from a warm response. If switching between reviewers causes repeated model loads, try sharing a model across roles and compare both latency and answer quality. Keep the question, search window, and dataset fixed.
 

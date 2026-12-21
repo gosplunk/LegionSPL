@@ -1599,7 +1599,7 @@ assert.strictEqual(trailCancelSent,true);
                          'mcp-writer', 'mcp-runtime', 'mcp-rag', 'mcp-json',
                          'mcp-chat', 'mcp-spl-format', 'mcp-spl-history']:
             self.assertIn(f'id="{identity}"', page)
-        self.assertIn('LegionMcpResponse.begin(replying)', page)
+        self.assertIn('LegionMcpResponse.begin(replying && !interveningTurns.childElementCount)', page)
         self.assertIn('LegionMcpResponse.update(data, false, mcpAwaitingReply)', page)
         self.assertIn('class="mcp-composer-bottom"', page)
         self.assertIn(wus.MCP_DEFAULT_QUESTION, page)

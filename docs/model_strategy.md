@@ -2,20 +2,38 @@
 
 A role describes a job. The assigned tag identifies a model on a particular provider. The workflow decides whether to call it. For a supported compiled search, changing the writer may have no effect at all.
 
-## Writer and repair profiles
+## Recommended roles
 
-| Profile | Built-in writer and repair tag |
+**Recommended for SPL generation, query repair and inherited Regex / REX extraction: Gemma 4 31B** (`gemma4:31b-it-q4_K_M`). The other roles use the assignments below. A compiled search can skip model generation.
+
+| Role | Expected Ollama tag |
 | --- | --- |
-| Quality | `hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M` |
-| Balanced | Same tag as Quality in 2.0.0 |
-| Constrained | `hf.co/ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M` |
-| Custom | Inspect the saved assignments on the selected provider |
+| SPL Writer, Query Repair and inherited Regex / REX | `gemma4:31b-it-q4_K_M` |
+| Planner | `ministral-3:14b-instruct-2512-q4_K_M` |
+| Planner Fallback and Analyst Reviewer | `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` |
+| Peer Reviewer 1 | `gpt-oss:20b` |
+| Peer Reviewer 2 and Continuation Reviewer | `gemma4:31b` |
+| Security Reviewer, Evidence Reviewer and Final Summary | `hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest` |
 
-These values come from [runtime_config.py](https://github.com/gosplunk/LegionSPL/blob/v2.0.0/scripts/runtime_config.py). Changing between Quality and Balanced alone is not a comparison of different writers. A profile does not download weights or guarantee a model will fit.
+The two Gemma tags are separate inventory entries. Install the exact tags assigned to your provider. The optional edge helper (`gemma3:1b`) and independent Ask Model preference (`inkling-2-mini:latest`) are outside this six-tag investigation stack.
 
-## Other responsibilities
+These recommendations apply to the current main branch. The original v2.0.0 tag predates this change. Check saved roles in **Settings → Configuration → Models** before upgrading. Explicit provider assignments take precedence. Quality and Balanced select Gemma 4 31B for writing and repair. Constrained remains an opt-in Ornith 9B alternative for smaller hosts.
 
-The built-in planner and analyst reviewer use Ministral 3B Reasoning. The fallback planner uses `ministral-3:3b`. Both peer slots use `gemma3:4b`. Security review, evidence review, continuation review and final summary default to Foundation-Sec 8B Reasoning. The [Regex specialist](regex-sme.md) can inherit the writer or use a dedicated assignment.
+## Install the expected models
+
+Run these on the Ollama server if all roles share one provider. For distributed inference, pull each tag only on its assigned server.
+
+```bash
+ollama pull ministral-3:14b-instruct-2512-q4_K_M
+ollama pull gemma4:31b-it-q4_K_M
+ollama pull hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest
+ollama pull TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M
+ollama pull gpt-oss:20b
+ollama pull gemma4:31b
+ollama list
+```
+
+Use `make model-show` for local runtime assignments. A Docker instance has its own saved configuration. Check the UI there.
 
 Ask Model has a separate assignment. A successful general chat only confirms that path. See the [role reference](models-role-reference.md) for when each reviewer participates.
 

@@ -69,22 +69,20 @@ DEFAULT_DATE_ORDER = "MDY"
 DEFAULT_FISCAL_YEAR_START_MONTH = "1"
 DEFAULT_FISCAL_YEAR_LABEL = "end"
 
-# v1.5.x stack — split planner / writer.  The demo writer/repair role is
-# intentionally sized for the RTX 3090 target; smaller profiles remain an
-# explicit operator choice rather than silently changing SPL authority.
-DEFAULT_MODEL_QUERY_PLANNER = "TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M"
+# Public recommendations. Explicit constrained and custom profiles remain available.
+DEFAULT_MODEL_QUERY_PLANNER = "ministral-3:14b-instruct-2512-q4_K_M"
 PLANNER_BAKEOFF_WINNER_ARTIFACT = "hf.co/EnlistedGhost/Ministral-3-3B-Reasoning-2512-GGUF:Q5_K_M"
-DEFAULT_MODEL_QUERY_PLANNER_FALLBACK = "ministral-3:3b"
-QUALITY_MODEL_QUERY_WRITER = "hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M"
+DEFAULT_MODEL_QUERY_PLANNER_FALLBACK = "TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M"
+QUALITY_MODEL_QUERY_WRITER = "gemma4:31b-it-q4_K_M"
 DEFAULT_MODEL_QUERY_WRITER = QUALITY_MODEL_QUERY_WRITER
-DEFAULT_MODEL_US_PEER = "gemma3:4b"
-DEFAULT_MODEL_REASONING = "hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest"
+DEFAULT_MODEL_US_PEER = "gpt-oss:20b"
+DEFAULT_MODEL_REASONING = "hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest"
 DEFAULT_MODEL_SECURITY_REVIEWER = DEFAULT_MODEL_REASONING
 DEFAULT_MODEL_EVIDENCE_REVIEWER = DEFAULT_MODEL_REASONING
-DEFAULT_MODEL_ANALYST_REVIEWER = DEFAULT_MODEL_QUERY_PLANNER
+DEFAULT_MODEL_ANALYST_REVIEWER = DEFAULT_MODEL_QUERY_PLANNER_FALLBACK
 DEFAULT_MODEL_PEER_REVIEWER = DEFAULT_MODEL_US_PEER
-DEFAULT_MODEL_PEER_REVIEWER_2 = DEFAULT_MODEL_US_PEER
-DEFAULT_MODEL_AGENTIC_CONTINUATION_REVIEWER = DEFAULT_MODEL_REASONING
+DEFAULT_MODEL_PEER_REVIEWER_2 = "gemma4:31b"
+DEFAULT_MODEL_AGENTIC_CONTINUATION_REVIEWER = DEFAULT_MODEL_PEER_REVIEWER_2
 DEFAULT_MODEL_FINAL_SUMMARY = DEFAULT_MODEL_REASONING
 DEFAULT_MODEL_QUERY_REPAIR = DEFAULT_MODEL_QUERY_WRITER
 CONSTRAINED_MODEL_QUERY_WRITER = "hf.co/ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M"
@@ -442,7 +440,12 @@ def resolve_effective_model_assignments(
                 if not mirror_key:
                     continue
                 covered.add(mirror_key)
-                model = str(source.get(mirror_key, "")).strip() or family_model
+                # Distinct reviewer recommendations apply to the built-in stack.
+                # Custom families retain their legacy inheritance behavior.
+                model = str(source.get(mirror_key, "")).strip()
+                if not model and family_model == DEFAULT_MODEL_ASSIGNMENTS.get(env_key):
+                    model = DEFAULT_MODEL_ASSIGNMENTS.get(mirror_key, "")
+                model = model or family_model
                 if not model and include_defaults:
                     model = str(DEFAULT_MODEL_ASSIGNMENTS.get(mirror_key, "")).strip()
                 if model:

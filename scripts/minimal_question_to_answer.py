@@ -51,8 +51,8 @@ from runtime_config import (
 )
 
 OLLAMA_HOST = get_ollama_host()
-DEFAULT_OLLAMA_MODEL_PRIMARY = "granite4:3b"
-DEFAULT_OLLAMA_MODEL_REASONING = "hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest"
+DEFAULT_OLLAMA_MODEL_PRIMARY = "gemma4:31b-it-q4_K_M"
+DEFAULT_OLLAMA_MODEL_REASONING = "hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest"
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL_PRIMARY", DEFAULT_OLLAMA_MODEL_PRIMARY)
 OLLAMA_REASONING_MODEL = os.getenv("OLLAMA_MODEL_REASONING", DEFAULT_OLLAMA_MODEL_REASONING)
 

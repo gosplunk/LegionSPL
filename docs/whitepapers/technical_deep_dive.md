@@ -87,29 +87,22 @@ LangGraph no longer works alone for continuity. The live product now persists a 
 - the Investigation Timeline can show how evidence and confidence changed over time
 
 ## 4. Current Model Architecture
-The current SPL path is intentionally split across specialized roles (`v2.0.0` defaults).
 
-Primary model roles:
-- `Planner`: `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` (fallback: `ministral-3:3b`)
-- `SPL Writer` / `Query Repair`: `hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M`
-- `Security Review / Evidence Review / Continuation Review / Final Summary`: `hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest`
-- `Peer Review`: `gemma3:4b` (both peer slots)
+**Recommended for SPL generation, query repair and inherited Regex / REX extraction: Gemma 4 31B** (`gemma4:31b-it-q4_K_M`). The other roles use the assignments below. A compiled search can skip model generation.
 
-Current reasoning for that split:
-- Ministral-3B-Reasoning is better at intent interpretation and structured search planning
-- The writer generates SPL from the plan and field context when model generation is selected
-- Foundation-Sec is better at security-oriented critique, evidence judgment, continuation decisions, and analyst-facing security summaries
-- Gemma 3 provides US peer diversity when writer and security reviewer disagree
-- deterministic validation is still trusted more than any model
+| Role | Expected Ollama tag |
+| --- | --- |
+| SPL Writer, Query Repair and inherited Regex / REX | `gemma4:31b-it-q4_K_M` |
+| Planner | `ministral-3:14b-instruct-2512-q4_K_M` |
+| Planner Fallback and Analyst Reviewer | `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` |
+| Peer Reviewer 1 | `gpt-oss:20b` |
+| Peer Reviewer 2 and Continuation Reviewer | `gemma4:31b` |
+| Security Reviewer, Evidence Reviewer and Final Summary | `hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest` |
 
-This keeps the project from asking one model to:
-- understand the question
-- write SPL
-- critique itself
-- repair itself
-- decide whether execution is safe
 
-That single-model pattern is harder to debug and easier to fool.
+See [model strategy](../model_strategy.md) for version scope, profiles and installation commands.
+
+The planner structures the question. The writer and repair roles use the same SPL model. Separate peer assignments allow a disputed search to be evaluated by different models. The continuation reviewer assesses whether more work is warranted. Foundation-Sec handles the evidence and final narrative.
 
 ## 5. Investigation Lifecycle
 The live request path now looks like this:
@@ -129,7 +122,7 @@ flowchart TD
     V -->|blocked| X[Fail Closed]
     V -->|approved| M[Splunk MCP Execution]
     M --> EV[Evidence Review<br/>Foundation-Sec]
-    EV --> C[Continuation Review<br/>Foundation-Sec]
+    EV --> C[Continuation Review<br/>Gemma 4 31B]
     C -->|one bounded follow-up| V
     C -->|anything deeper| A[Require Analyst Approval]
     C --> S[Final Summary<br/>Foundation-Sec]

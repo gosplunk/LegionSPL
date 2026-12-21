@@ -29,7 +29,7 @@ CONFIGURE_UI_TAG ?= configure-ui-dev
 CONFIGURE_UI_BASELINE ?= configure-ui-p0
 CASES ?= benchmarks/spl_cases.json
 OUT ?= artifacts/benchmark
-UNKNOWN_ENV_MODEL ?= granite4:3b
+UNKNOWN_ENV_MODEL ?= gemma4:31b-it-q4_K_M
 ROLLOUT_MODE ?= observe
 SPL_SCENARIO_PROFILE ?= benchmarks/fixtures/scenario_environment_profile.json
 SPL_LIVE_SCENARIO_PROFILE ?= artifacts/environment/environment_profile_latest.json
@@ -926,19 +926,7 @@ agentic-demo-ready: agentic-check agentic-demo agentic-session-demo agentic-stat
 	@echo "[agentic-demo-ready] complete"
 
 model-show:
-	@echo "=== Model Configuration (v1.5.x US-primary defaults) ==="
-	@echo "OLLAMA_MODEL_PRIMARY=$${OLLAMA_MODEL_PRIMARY:-granite4:3b}"
-	@echo "OLLAMA_MODEL_REASONING=$${OLLAMA_MODEL_REASONING:-hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest}"
-	@echo "OLLAMA_MODEL_AGENTIC_SUMMARY=$${OLLAMA_MODEL_AGENTIC_SUMMARY:-$${OLLAMA_MODEL_REASONING:-hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest}}"
-	@echo "OLLAMA_MODEL_QUERY_PLANNER=$${OLLAMA_MODEL_QUERY_PLANNER:-TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M}"
-	@echo "OLLAMA_MODEL_QUERY_PLANNER_FALLBACK=$${OLLAMA_MODEL_QUERY_PLANNER_FALLBACK:-ministral-3:3b}"
-	@echo "OLLAMA_MODEL_QUERY_WRITER=$${OLLAMA_MODEL_QUERY_WRITER:-granite4:3b}"
-	@echo "OLLAMA_MODEL_QUERY_REPAIR=$${OLLAMA_MODEL_QUERY_REPAIR:-granite4:3b}"
-	@echo "OLLAMA_MODEL_SECURITY_REVIEWER=$${OLLAMA_MODEL_SECURITY_REVIEWER:-$${OLLAMA_MODEL_REASONING:-hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest}}"
-	@echo "OLLAMA_MODEL_PEER_REVIEWER=$${OLLAMA_MODEL_PEER_REVIEWER:-gemma3:4b}"
-	@echo "OLLAMA_MODEL_PEER_REVIEWER_2=$${OLLAMA_MODEL_PEER_REVIEWER_2:-gemma3:4b}"
-	@echo "OLLAMA_MODEL_AGENTIC_CONTINUATION_REVIEWER=$${OLLAMA_MODEL_AGENTIC_CONTINUATION_REVIEWER:-$${OLLAMA_MODEL_REASONING:-hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest}}"
-	@echo "OLLAMA_MODEL_FINAL_SUMMARY=$${OLLAMA_MODEL_FINAL_SUMMARY:-$${OLLAMA_MODEL_REASONING:-hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest}}"
+	@PYTHONPATH=.:scripts $(PYTHON_BIN) -c 'import runtime_config as r; print("=== Effective model assignments (local configuration) ==="); [print(k+"="+r.get_model_assignment(k)) for k in r.DEFAULT_MODEL_ASSIGNMENTS]'
 
 model-smoke:
 	@echo "[model-smoke] running connectivity and model generation checks"
@@ -947,7 +935,7 @@ model-smoke:
 
 model-spl-eval:
 	@echo "[model-spl-eval] full spl_cases.json writer benchmark (few-shot prompts)"
-	@PYTHONPATH=.:scripts .venv/bin/python scripts/evaluate_spl_writer_models.py --cases benchmarks/spl_cases.json --models "$${OLLAMA_MODEL_QUERY_WRITER:-granite4:3b}"
+	@PYTHONPATH=.:scripts .venv/bin/python scripts/evaluate_spl_writer_models.py --cases benchmarks/spl_cases.json --models "$${OLLAMA_MODEL_QUERY_WRITER:-gemma4:31b-it-q4_K_M}"
 	@echo "[model-spl-eval] complete"
 
 model-spl-eval-quick:

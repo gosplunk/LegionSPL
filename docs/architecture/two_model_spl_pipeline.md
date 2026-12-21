@@ -4,12 +4,19 @@
 
 ## Overview
 
-Legion uses a split-role path for SPL generation and security review (`v2.0.0` built-in defaults):
+**Recommended for SPL generation, query repair and inherited Regex / REX extraction: Gemma 4 31B** (`gemma4:31b-it-q4_K_M`). The other roles use the assignments below. A compiled search can skip model generation.
 
-- `Planner`: `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` (FR / Mistral AI)
-- `SPL Writer` / `Query Repair`: `hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M`
-- `Peer Review`: `gemma3:4b` (US / Google)
-- `Security Review / Evidence Review / Final Summary`: `hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest` (US / Foundation)
+| Role | Expected Ollama tag |
+| --- | --- |
+| SPL Writer, Query Repair and inherited Regex / REX | `gemma4:31b-it-q4_K_M` |
+| Planner | `ministral-3:14b-instruct-2512-q4_K_M` |
+| Planner Fallback and Analyst Reviewer | `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` |
+| Peer Reviewer 1 | `gpt-oss:20b` |
+| Peer Reviewer 2 and Continuation Reviewer | `gemma4:31b` |
+| Security Reviewer, Evidence Reviewer and Final Summary | `hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest` |
+
+
+See [model strategy](../model_strategy.md) for version scope, profiles and installation commands.
 
 An optional helper layer can sit in front of that path:
 - `Edge Router / Splitter`: small LLM on an edge device for cheap question classification and cross-platform split hints
@@ -27,13 +34,13 @@ In the UI, the live workflow view is available from:
 ```mermaid
 flowchart LR
     A[Analyst Question] --> R[Optional Edge Router<br/>Small LLM]
-    R --> B[Planner Node<br/>Ministral-3B-Reasoning]
+    R --> B[Planner Node<br/>Ministral 14B]
     A -->|edge helper disabled| B
-    B --> C[Writer Node<br/>Ornith 1.5 35B-A3B]
+    B --> C[Writer Node<br/>Gemma 4 31B]
     C --> D[Reviewer Node<br/>Foundation-Sec]
     D -->|clean approval| G[Deterministic Validation]
-    D -->|contested or revised| E[Peer Review 1<br/>Gemma 3]
-    E --> F[Peer Review 2<br/>Gemma 3]
+    D -->|contested or revised| E[Peer Review 1<br/>GPT-OSS 20B]
+    E --> F[Peer Review 2<br/>Gemma 4 31B]
     F --> G
     G -->|approved| H[Splunk MCP Read-Only Execution]
     G -->|blocked| I[Fail Closed]
@@ -107,16 +114,17 @@ If any layer fails:
 Primary environment variables:
 
 ```bash
-OLLAMA_MODEL_QUERY_PLANNER=TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M
-OLLAMA_MODEL_QUERY_PLANNER_FALLBACK=ministral-3:3b
-OLLAMA_MODEL_QUERY_WRITER=hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M
-OLLAMA_MODEL_QUERY_REPAIR=hf.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M
-OLLAMA_MODEL_SECURITY_REVIEWER=hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest
-OLLAMA_MODEL_EVIDENCE_REVIEWER=hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest
-OLLAMA_MODEL_PEER_REVIEWER=gemma3:4b
-OLLAMA_MODEL_PEER_REVIEWER_2=gemma3:4b
-OLLAMA_MODEL_AGENTIC_CONTINUATION_REVIEWER=hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest
-OLLAMA_MODEL_FINAL_SUMMARY=hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:latest
+OLLAMA_MODEL_QUERY_PLANNER=ministral-3:14b-instruct-2512-q4_K_M
+OLLAMA_MODEL_QUERY_PLANNER_FALLBACK=TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M
+OLLAMA_MODEL_QUERY_WRITER=gemma4:31b-it-q4_K_M
+OLLAMA_MODEL_QUERY_REPAIR=gemma4:31b-it-q4_K_M
+OLLAMA_MODEL_EVIDENCE_REVIEWER=hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest
+OLLAMA_MODEL_ANALYST_REVIEWER=TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M
+OLLAMA_MODEL_SECURITY_REVIEWER=hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest
+OLLAMA_MODEL_PEER_REVIEWER=gpt-oss:20b
+OLLAMA_MODEL_PEER_REVIEWER_2=gemma4:31b
+OLLAMA_MODEL_AGENTIC_CONTINUATION_REVIEWER=gemma4:31b
+OLLAMA_MODEL_FINAL_SUMMARY=hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest
 ```
 
 Optional edge-helper variables supported now:
