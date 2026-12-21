@@ -114,12 +114,17 @@ class RuntimeConfigDefaultsTests(unittest.TestCase):
             "OLLAMA_MODEL_ANALYST_REVIEWER": "TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M",
             "OLLAMA_MODEL_SECURITY_REVIEWER": "hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest",
             "OLLAMA_MODEL_PEER_REVIEWER": "gpt-oss:20b",
-            "OLLAMA_MODEL_PEER_REVIEWER_2": "gemma4:31b",
-            "OLLAMA_MODEL_AGENTIC_CONTINUATION_REVIEWER": "gemma4:31b",
+            "OLLAMA_MODEL_PEER_REVIEWER_2": "gemma4:31b-it-q4_K_M",
+            "OLLAMA_MODEL_AGENTIC_CONTINUATION_REVIEWER": "gemma4:31b-it-q4_K_M",
             "OLLAMA_MODEL_FINAL_SUMMARY": "hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest"
         }
         self.assertEqual(resolve_effective_model_assignments({}), expected)
-        self.assertEqual(set(expected_ollama_models({})), set(expected.values()))
+        inventory = expected_ollama_models({})
+        self.assertEqual(set(inventory), set(expected.values()))
+        self.assertEqual(len(inventory), 5)
+        self.assertEqual([m for m in inventory if m.startswith("gemma4:")], ["gemma4:31b-it-q4_K_M"])
+        custom_peer = {"OLLAMA_MODEL_PEER_REVIEWER_2": "gemma4:31b"}
+        self.assertIn("gemma4:31b", expected_ollama_models(custom_peer))
         assigned, _ = auto_assign_recommended_model_stack({}, list(set(expected.values())))
         self.assertEqual(assigned, expected)
         custom = {"OLLAMA_MODEL_QUERY_WRITER": "custom", "OLLAMA_MODEL_PEER_REVIEWER_2": "other"}

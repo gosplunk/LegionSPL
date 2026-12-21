@@ -189,12 +189,12 @@ Verify Splunk Search, choose **Build Data Domains**, and review the discovered s
 | Planner | `ministral-3:14b-instruct-2512-q4_K_M` |
 | Planner Fallback and Analyst Reviewer | `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` |
 | Peer Reviewer 1 | `gpt-oss:20b` |
-| Peer Reviewer 2 and Continuation Reviewer | `gemma4:31b` |
+| Peer Reviewer 2 and Continuation Reviewer | `gemma4:31b-it-q4_K_M` |
 | Security Reviewer, Evidence Reviewer and Final Summary | `hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest` |
 
-The two Gemma tags are separate inventory entries. Install the exact tags assigned to your provider. The optional edge helper (`gemma3:1b`) and independent Ask Model preference (`inkling-2-mini:latest`) are outside this six-tag investigation stack.
+On one Ollama host, install `gemma4:31b-it-q4_K_M` once for all Gemma roles. The shorter `gemma4:31b` can resolve to a different build. The optional edge helper (`gemma3:1b`) and independent Ask Model preference (`inkling-2-mini:latest`) are outside this five-tag investigation stack.
 
-These recommendations ship with v2.0.1. The original v2.0.0 tag predates this change. Check saved roles in **Settings → Configuration → Models** before upgrading. Explicit provider assignments take precedence. Quality and Balanced select Gemma 4 31B for writing and repair. Constrained remains an opt-in Ornith 9B alternative for smaller hosts.
+The main branch uses one Gemma build. In v2.0.1, select `gemma4:31b-it-q4_K_M` for Peer Reviewer 2 and Continuation Reviewer to avoid a second Gemma download. Check saved roles in **Settings → Configuration → Models** before upgrading. Explicit provider assignments take precedence. Quality and Balanced select Gemma 4 31B for writing and repair. Constrained remains an opt-in Ornith 9B alternative for smaller hosts.
 
 [Full model setup and pull commands](docs/model_strategy.md)
 

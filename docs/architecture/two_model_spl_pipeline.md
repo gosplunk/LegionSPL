@@ -12,7 +12,7 @@
 | Planner | `ministral-3:14b-instruct-2512-q4_K_M` |
 | Planner Fallback and Analyst Reviewer | `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` |
 | Peer Reviewer 1 | `gpt-oss:20b` |
-| Peer Reviewer 2 and Continuation Reviewer | `gemma4:31b` |
+| Peer Reviewer 2 and Continuation Reviewer | `gemma4:31b-it-q4_K_M` |
 | Security Reviewer, Evidence Reviewer and Final Summary | `hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest` |
 
 
@@ -122,8 +122,8 @@ OLLAMA_MODEL_EVIDENCE_REVIEWER=hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0
 OLLAMA_MODEL_ANALYST_REVIEWER=TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M
 OLLAMA_MODEL_SECURITY_REVIEWER=hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest
 OLLAMA_MODEL_PEER_REVIEWER=gpt-oss:20b
-OLLAMA_MODEL_PEER_REVIEWER_2=gemma4:31b
-OLLAMA_MODEL_AGENTIC_CONTINUATION_REVIEWER=gemma4:31b
+OLLAMA_MODEL_PEER_REVIEWER_2=gemma4:31b-it-q4_K_M
+OLLAMA_MODEL_AGENTIC_CONTINUATION_REVIEWER=gemma4:31b-it-q4_K_M
 OLLAMA_MODEL_FINAL_SUMMARY=hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest
 ```
 

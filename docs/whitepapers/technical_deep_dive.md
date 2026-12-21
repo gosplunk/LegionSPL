@@ -96,7 +96,7 @@ LangGraph no longer works alone for continuity. The live product now persists a 
 | Planner | `ministral-3:14b-instruct-2512-q4_K_M` |
 | Planner Fallback and Analyst Reviewer | `TechyShishy/ministral-3:3b-reasoning-2512-q4_K_M` |
 | Peer Reviewer 1 | `gpt-oss:20b` |
-| Peer Reviewer 2 and Continuation Reviewer | `gemma4:31b` |
+| Peer Reviewer 2 and Continuation Reviewer | `gemma4:31b-it-q4_K_M` |
 | Security Reviewer, Evidence Reviewer and Final Summary | `hf.co/fdtn-ai/Foundation-Sec-1.1-8B-Instruct-Q8_0-GGUF:latest` |
 
 
